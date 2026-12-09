@@ -1,0 +1,207 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Chess } from "chess.js";
+import { io } from "socket.io-client";
+
+const API = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const TOKEN_KEY = "ftbchess_token";
+const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
+const squareNames = "abcdefgh";
+const MATERIAL = { p:100, n:320, b:335, r:500, q:900, k:20000 };
+function evaluatePosition(chess) {
+  if (chess.isCheckmate()) return chess.turn()==="w" ? -100000 : 100000;
+  if (chess.isDraw()) return 0;
+  let score=0;
+  const board=chess.board();
+  for(let r=0;r<8;r++) for(let f=0;f<8;f++) {
+    const p=board[r][f]; if(!p) continue;
+    const sign=p.color==="w"?1:-1;
+    const center=(3.5-Math.abs(3.5-f))+(3.5-Math.abs(3.5-r));
+    let positional=0;
+    if(p.type==="n"||p.type==="b") positional=center*7;
+    if(p.type==="p") positional=(p.color==="w"?(6-r):(r-1))*5+center*2;
+    if(p.type==="q") positional=center*2;
+    score+=sign*(MATERIAL[p.type]+positional);
+  }
+  return chess.turn()==="w"?score:-score;
+}
+function searchPosition(chess,depth,alpha,beta) {
+  if(depth===0||chess.isGameOver()) return evaluatePosition(chess);
+  const moves=chess.moves({verbose:true});
+  moves.sort((a,b)=>(b.captured?MATERIAL[b.captured]:0)-(a.captured?MATERIAL[a.captured]:0));
+  let best=-Infinity;
+  for(const move of moves) {
+    const child=new Chess(chess.fen()); child.move(move);
+    const score=-searchPosition(child,depth-1,-beta,-alpha);
+    best=Math.max(best,score); alpha=Math.max(alpha,score);
+    if(alpha>=beta) break;
+  }
+  return best;
+}
+function chooseEngineMove(chess,level) {
+  const depth=level==="easy"?1:level==="medium"?2:3;
+  const moves=chess.moves({verbose:true});
+  if(!moves.length)return null;
+  if(level==="easy") return moves[Math.floor(Math.random()*moves.length)];
+  let best=-Infinity, choices=[];
+  for(const move of moves) {
+    const child=new Chess(chess.fen()); child.move(move);
+    const score=-searchPosition(child,depth-1,-Infinity,Infinity);
+    if(score>best){best=score;choices=[move];}
+    else if(score===best)choices.push(move);
+  }
+  return choices[Math.floor(Math.random()*choices.length)];
+}
+function App() {
+  const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
+  const [user,setUser] = useState(null);
+  const [page,setPage] = useState("home");
+  const [theme,setTheme] = useState(localStorage.getItem("ftbchess_theme") || "dark");
+  const [authMode,setAuthMode] = useState("login");
+  const [form,setForm] = useState({ login:"",username:"",email:"",password:"" });
+  const [error,setError] = useState("");
+  const [notice,setNotice] = useState("");
+  const [board,setBoard] = useState(new Chess().fen());
+  const [selected,setSelected] = useState(null);
+  const [moves,setMoves] = useState([]);
+  const [difficulty,setDifficulty] = useState("easy");
+  const [roomCode,setRoomCode] = useState("");
+  const [room,setRoom] = useState(null);
+  const [socket,setSocket] = useState(null);
+  const [leaderboard,setLeaderboard] = useState([]);
+  const [friends,setFriends] = useState([]);
+  const [friendRequests,setFriendRequests] = useState([]);
+  const [friendName,setFriendName] = useState("");
+  const [matchHistory,setMatchHistory] = useState([]);
+  const [chatMessages,setChatMessages] = useState([]);
+  const [chatText,setChatText] = useState("");
+  const game = useMemo(()=>new Chess(board),[board]);
+  const turn = game.turn() === "w" ? "Beyaz" : "Siyah";
+
+  useEffect(()=>{ document.documentElement.dataset.theme=theme; localStorage.setItem("ftbchess_theme",theme); },[theme]);
+  useEffect(()=>{
+    if (!token) { setUser(null); return; }
+    fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()).then(d=>{ if(d.user)setUser(d.user); else logout(); }).catch(()=>setError("Sunucuya bağlanılamadı."));
+  },[token]);
+  useEffect(()=>{
+    if (!token) return;
+    const s=io(API,{auth:{token}}); setSocket(s);
+    s.on("room:update",r=>{setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);});
+    s.on("room:error",setError); s.on("game:error",setError);
+    s.on("room:chat",m=>setChatMessages(v=>[...v,m].slice(-100)));
+    return ()=>s.disconnect();
+  },[token]);
+  function logout(){localStorage.removeItem(TOKEN_KEY);setToken("");setUser(null);setPage("home");setRoom(null);}
+  async function submitAuth(e){
+    e.preventDefault();setError("");
+    try{
+      const endpoint=authMode==="login"?"/api/login":"/api/register";
+      const body=authMode==="login"?{login:form.login,password:form.password}:{username:form.username,email:form.email,password:form.password};
+      const r=await fetch(API+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||"İşlem başarısız.");
+      localStorage.setItem(TOKEN_KEY,d.token);setToken(d.token);setUser(d.user);setPage("home");setNotice("Hesabına giriş yaptın.");
+    }catch(e){setError(e.message);}
+  }
+  async function createRoom(){
+    setError("");try{const r=await fetch(API+"/api/rooms",{method:"POST",headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok)throw new Error(d.error);setRoomCode(d.room.code);setRoom(d.room);socket?.emit("room:join",{code:d.room.code});setPage("room");}catch(e){setError(e.message);}
+  }
+  function joinRoom(){
+    if(!roomCode.trim())return setError("Oda kodunu gir.");
+    setError("");socket?.emit("room:join",{code:roomCode.trim().toUpperCase()});setPage("room");
+  }
+  function startLocal(){setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
+  function localMove(from,to){
+    const c=new Chess(board);
+    try{const m=c.move({from,to,promotion:"q"});if(!m)return;setBoard(c.fen());setMoves(v=>[...v,m.san]);setSelected(null);if(page==="game"&& !c.isGameOver() && page!=="local")setTimeout(()=>aiMove(c),250);}catch{}
+  }
+  function aiMove(current){
+    const c=new Chess(current.fen());
+    const chosen=chooseEngineMove(c,difficulty);
+    if(!chosen)return;
+    c.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||"q"});
+    setBoard(c.fen());setMoves(v=>[...v,chosen.san]);
+  }
+  function clickSquare(square){
+    if(page==="room"||game.isGameOver())return;
+    const p=game.get(square);
+    if(selected){const possible=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(possible){localMove(selected,square);return;}}
+    if(p&&p.color===game.turn()&&(page!=="game"||p.color==="w"))setSelected(square);else setSelected(null);
+  }
+  function playRoomMove(from,to){
+    socket?.emit("game:move",{code:room?.code,from,to,promotion:"q"});setSelected(null);
+  }
+  async function loadFriends(){
+    try{const r=await fetch(API+"/api/friends",{headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok)throw new Error(d.error);setFriends(d.friends||[]);setFriendRequests(d.requests||[]);setPage("friends");}catch(e){setError(e.message);}
+  }
+  async function sendFriendRequest(e){
+    e.preventDefault();try{const r=await fetch(API+"/api/friends/request",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({username:friendName})});const d=await r.json();if(!r.ok)throw new Error(d.error);setNotice(d.message);setFriendName("");}catch(e){setError(e.message);}
+  }
+  async function acceptFriend(userId){
+    try{const r=await fetch(API+"/api/friends/accept",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({userId})});const d=await r.json();if(!r.ok)throw new Error(d.error);loadFriends();}catch(e){setError(e.message);}
+  }
+  async function showHistory(){
+    try{const r=await fetch(API+"/api/matches",{headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok)throw new Error(d.error);setMatchHistory(d.matches||[]);setPage("history");}catch(e){setError(e.message);}
+  }
+  async function showLeaderboard(){
+    try{const r=await fetch(API+"/api/leaderboard");const d=await r.json();setLeaderboard(d.users||[]);setPage("leaderboard");}catch{setError("Sıralama yüklenemedi.");}
+  }
+  const boardFen = page==="room"&&room?.fen ? room.fen : board;
+  const displayGame = useMemo(()=>new Chess(boardFen),[boardFen]);
+  function renderBoard(interactive=true){
+    const rows=[];
+    for(let rank=8;rank>=1;rank--)for(let file=0;file<8;file++){
+      const sq=squareNames[file]+rank, p=displayGame.get(sq), legal=selected?displayGame.moves({square:selected,verbose:true}).some(m=>m.to===sq):false;
+      rows.push(<button key={sq} className={`square ${(rank+file)%2===0?"light":"dark"} ${selected===sq?"selected":""} ${legal?"legal":""}`} onClick={()=>{if(!interactive)return;if(page==="room"){const myColor=room?.host?.id===user?.id?"w":"b";if(displayGame.turn()!==myColor)return;if(selected){const m=displayGame.moves({square:selected,verbose:true}).find(x=>x.to===sq);if(m)playRoomMove(selected,sq);else if(p&&p.color===myColor)setSelected(sq);else setSelected(null);}else if(p&&p.color===myColor)setSelected(sq);}else clickSquare(sq);}} aria-label={sq}>
+        {p&&<span className={p.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[p.color+p.type]}</span>}
+        {file===0&&<small className="rank">{rank}</small>}{rank===1&&<small className="file">{squareNames[file]}</small>}
+      </button>);
+    }
+    return <div className="chessboard">{rows}</div>;
+  }
+  const status=displayGame.isCheckmate()?"Şah mat":displayGame.isDraw()?"Berabere":displayGame.isCheck()?"Şah!":`${displayGame.turn()==="w"?"Beyaz":"Siyah"} oynuyor`;
+  return <div className="app-shell">
+    <aside className="sidebar">
+      <div className="brand"><div className="brand-icon">♟</div><div><b>ftbChess</b><small>PLAY • THINK • WIN</small></div></div>
+      <nav>
+        <button className={page==="home"?"active":""} onClick={()=>setPage("home")}>⌂ <span>Ana sayfa</span></button>
+        <button onClick={()=>setPage("game")}>♟ <span>Bilgisayara karşı</span></button>
+        <button onClick={()=>setPage("online")}>◎ <span>Online 1v1</span></button>
+        <button onClick={startLocal}>▦ <span>Çevrimdışı 1v1</span></button>
+        <button onClick={showLeaderboard}>♜ <span>Sıralama</span></button>
+        <button onClick={loadFriends}>♧ <span>Arkadaşlar</span></button>
+        <button onClick={showHistory}>◷ <span>Maç geçmişi</span></button>
+      </nav>
+      <div className="sidebar-bottom">
+        <button onClick={()=>setTheme(theme==="dark"?"light":"dark")}>◐ <span>{theme==="dark"?"Açık tema":"Koyu tema"}</span></button>
+        {user?<div className="user-card"><div className="avatar">{user.username[0].toUpperCase()}</div><div className="user-info"><b>{user.username}</b><small>{user.rating} ELO</small></div><button className="logout" onClick={logout}>↪</button></div>:<button onClick={()=>{setAuthMode("login");setPage("auth")}}>⇥ <span>Giriş yap</span></button>}
+      </div>
+    </aside>
+    <main className="main-content">
+      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
+      {error&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
+      {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
+      {page==="home"&&<div className="page">
+        <section className="hero"><div><span className="pill">♟ YENİ NESİL SATRANÇ</span><h2>Her hamle<br/><em>bir strateji.</em></h2><p>Arkadaşlarınla yarış, yapay zekâya karşı geliş ve sıralamada yüksel.</p><div className="hero-actions"><button className="primary" onClick={()=>setPage("online")}>Online oyna <b>→</b></button><button className="secondary" onClick={()=>{setPage("game");setBoard(new Chess().fen());setMoves([]);}}>Bilgisayara karşı</button></div></div><div className="hero-art"><div className="hero-orbit">♞</div><div className="hero-caption">THINK TWO MOVES AHEAD</div></div></section>
+        <div className="section-heading"><div><span className="eyebrow">OYUN MODLARI</span><h2>Nasıl oynamak istersin?</h2></div></div>
+        <div className="mode-grid">
+          <button className="mode-card featured" onClick={()=>setPage("online")}><span className="mode-icon">◎</span><b>Online 1v1</b><small>Bir oda oluştur veya kodla katıl.</small><span className="card-arrow">↗</span></button>
+          <button className="mode-card" onClick={()=>setPage("game")}><span className="mode-icon">♟</span><b>Bilgisayara karşı</b><small>Kolay, orta ve zor seviyelerde pratik yap.</small><span className="card-arrow">↗</span></button>
+          <button className="mode-card" onClick={startLocal}><span className="mode-icon">▦</span><b>Yerel 1v1</b><small>Aynı cihazda arkadaşınla oyna.</small><span className="card-arrow">↗</span></button>
+          <button className="mode-card" onClick={showLeaderboard}><span className="mode-icon">♜</span><b>Sıralama</b><small>En iyi oyuncuları keşfet.</small><span className="card-arrow">↗</span></button>
+        </div>
+        <div className="bottom-note"><span>✦</span> Hesabın web ve Windows uygulamasında aynı kalır. <b>Tek hesap, her yerde.</b></div>
+      </div>}
+      {page==="auth"&&<div className="center-page"><div className="panel auth-panel"><span className="eyebrow">FTBCHESS HESABI</span><h2>{authMode==="login"?"Tekrar hoş geldin":"Aramıza katıl"}</h2><p>İlerlemen ve puanların hesabında saklansın.</p><div className="tabs"><button className={authMode==="login"?"selected-tab":""} onClick={()=>setAuthMode("login")}>Giriş yap</button><button className={authMode==="register"?"selected-tab":""} onClick={()=>setAuthMode("register")}>Kayıt ol</button></div><form onSubmit={submitAuth}>{authMode==="login"? <label>Kullanıcı adı veya e-posta<input required value={form.login} onChange={e=>setForm({...form,login:e.target.value})}/></label>:<><label>Kullanıcı adı<input required minLength="3" value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></label><label>E-posta<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></>}<label>Şifre<input required type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label><button className="primary full">{authMode==="login"?"Giriş yap":"Hesap oluştur"} →</button></form><small className="muted">Şifreler sunucuda bcrypt ile hashlenerek saklanır.</small></div></div>}
+      {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç veya arkadaşının gönderdiği oda kodunu gir.</p><button className="primary full" onClick={createRoom}>＋ Oda oluştur</button><div className="or"><span>VEYA</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Online odalar için hesabınla giriş yapmalısın.</div></div></div>}
+      {page==="room"&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">ÖZEL ODA</span><h2>{room?.code||roomCode}</h2></div><button className="secondary" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Kodu kopyala</button></div>{renderBoard(true)}<div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":"Rakip bekleniyor..."}</span><span>{status}</span></div></div><div className="panel game-info"><h3>Oda bilgileri</h3><div className="player-row"><div className="avatar">♔</div><div><b>{room?.host?.username||user?.username}</b><small>Beyaz</small></div><span className="online-dot"/></div><div className="player-row"><div className="avatar muted-avatar">♚</div><div><b>{room?.guest?.username||"Rakip bekleniyor..."}</b><small>Siyah</small></div>{room?.guest&&<span className="online-dot"/>}</div><div className="move-list"><b>Hamle geçmişi</b>{(moves||[]).map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div>
+        <div className="chat-box"><b>Oda sohbeti</b><div className="chat-messages">{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={e=>{e.preventDefault();if(chatText.trim()){socket?.emit("room:chat",{code:room?.code,message:chatText});setChatText("");}}}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..."/><button className="primary">Gönder</button></form></div>
+        {room?.status==="playing"&&<button className="secondary full" onClick={()=>socket?.emit("game:resign",{code:room?.code})}>Pes et</button>}
+        <button className="secondary full" onClick={()=>{socket?.emit("room:leave",{code:room?.code});setPage("online");setRoom(null);setChatMessages([]);}}>Odadan ayrıl</button></div></div>}
+      {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{renderBoard(true)}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info"><h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button><small className="muted">Bilgisayar rakibi dahili alfa-beta arama kullanır. Stockfish motoru sonraki sürümde eklenecek.</small></div></div>}
+      {page==="leaderboard"&&<div className="panel leaderboard"><span className="eyebrow">REKABET</span><h2>Oyuncu sıralaması</h2><div className="leader-head"><span>#</span><span>Oyuncu</span><span>ELO</span><span>Galibiyet</span></div>{leaderboard.map((u,i)=><div className="leader-row" key={u.id}><span>{i+1}</span><b>{u.username}{u.id===user?.id?" (Sen)":""}</b><strong>{u.rating}</strong><span>{u.wins}</span></div>)}{!leaderboard.length&&<p className="muted">Henüz sıralamada oyuncu yok. İlk hesabı açanlardan biri ol!</p>}</div>}
+      {page==="friends"&&<div className="panel leaderboard"><span className="eyebrow">TOPLULUK</span><h2>Arkadaşlar</h2><form className="friend-form" onSubmit={sendFriendRequest}><label>Kullanıcı adıyla arkadaş ekle<input value={friendName} onChange={e=>setFriendName(e.target.value)} placeholder="Kullanıcı adı"/></label><button className="primary">İstek gönder</button></form><h3>Gelen istekler</h3>{friendRequests.map(f=><div className="leader-row" key={f.id}><b>{f.username}</b><span>{f.rating} ELO</span><button className="primary" onClick={()=>acceptFriend(f.id)}>Kabul et</button></div>)}{!friendRequests.length&&<p className="muted">Bekleyen arkadaşlık isteği yok.</p>}<h3>Arkadaş listen</h3>{friends.map(f=><div className="leader-row" key={f.id}><b>{f.username}</b><strong>{f.rating} ELO</strong><span>{f.wins} galibiyet</span></div>)}{!friends.length&&<p className="muted">Henüz arkadaş eklemedin.</p>}</div>}
+      {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white.username}</b> <span>vs</span> <b>{m.black.username}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?m.white.username+" kazandı":m.black.username+" kazandı"}</strong><small>Oda: {m.roomCode} · {m.moves.length} yarım hamle</small></div>)}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış online maçın yok.</p>}</div>}
+      <footer>© 2026 ftbChess <span>Think. Plan. Win.</span><span>Geliştirme sürümü 0.1.0</span></footer>
+    </main>
+  </div>;
+}
+export default App;
