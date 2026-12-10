@@ -179,13 +179,26 @@ io.use((socket,next)=>{
   catch{next(new Error("AUTH_REQUIRED"));}
 });
 io.on("connection",socket=>{
-  socket.on("room:join",({code}={})=>{
+  socket.on("room:join",({code}={},ack)=>{
     const room=activeRooms.get(String(code||"").toUpperCase());
-    if(!room)return socket.emit("room:error","Oda bulunamadı.");
-    if(room.host.id!==socket.user.id&&room.guest&&room.guest.id!==socket.user.id)return socket.emit("room:error","Oda dolu.");
+    if(!room){
+      const message="Oda bulunamadı veya sunucu yeniden başladı.";
+      ack?.({ok:false,error:message});
+      return socket.emit("room:error",message);
+    }
+    if(room.host.id!==socket.user.id&&room.guest&&room.guest.id!==socket.user.id){
+      const message="Oda dolu.";
+      ack?.({ok:false,error:message});
+      return socket.emit("room:error",message);
+    }
     if(room.host.id!==socket.user.id&&!room.guest){room.guest={id:socket.user.id,username:socket.user.username};room.status="playing";}
-    socket.join(room.code);
-    io.to(room.code).emit("room:update",roomView(room));
+    Promise.resolve(socket.join(room.code)).then(()=>{
+      io.to(room.code).emit("room:update",roomView(room));
+      ack?.({ok:true,room:roomView(room)});
+    }).catch(err=>{
+      console.error("Odaya katılma hatası:",err);
+      ack?.({ok:false,error:"Odaya katılırken bağlantı hatası oluştu."});
+    });
   });
   socket.on("game:move",({code,from,to,promotion}={})=>{
     const room=activeRooms.get(String(code||"").toUpperCase());
@@ -234,11 +247,23 @@ io.on("connection",socket=>{
       io.to(room.code).emit("room:error","Oda sahibi odadan ayrıldı; oda kapatıldı.");
     }
   });
-  socket.on("room:chat",({code,message}={})=>{
+  socket.on("room:chat",({code,message}={},ack)=>{
     const room=activeRooms.get(String(code||"").toUpperCase());
-    if(!room||!socket.rooms.has(room.code)||typeof message!=="string")return;
-    const clean=message.trim().slice(0,300);if(!clean)return;
+    if(!room||!socket.rooms.has(room.code)){
+      ack?.({ok:false,error:"Sohbet için önce odaya katılmalısın."});
+      return;
+    }
+    if(typeof message!=="string"){
+      ack?.({ok:false,error:"Geçersiz mesaj."});
+      return;
+    }
+    const clean=message.trim().slice(0,300);
+    if(!clean){
+      ack?.({ok:false,error:"Boş mesaj gönderilemez."});
+      return;
+    }
     io.to(room.code).emit("room:chat",{username:socket.user.username,message:clean,at:new Date().toISOString()});
+    ack?.({ok:true});
   });
 });
 
