@@ -70,6 +70,8 @@ function App() {
   const socketRef = useRef(null);
   const currentRoomCode = useRef(null);
   const [socketStatus,setSocketStatus] = useState("offline");
+  const [publicRooms,setPublicRooms] = useState([]);
+  const [roomsLoading,setRoomsLoading] = useState(false);
   const [leaderboard,setLeaderboard] = useState([]);
   const [friends,setFriends] = useState([]);
   const [friendRequests,setFriendRequests] = useState([]);
@@ -85,6 +87,12 @@ function App() {
     if (!token) { setUser(null); return; }
     fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()).then(d=>{ if(d.user)setUser(d.user); else logout(); }).catch(()=>setError("Sunucuya bağlanılamadı."));
   },[token]);
+  useEffect(()=>{
+    if(page!=="online"||!token) return;
+    loadPublicRooms();
+    const refreshId=setInterval(()=>loadPublicRooms(true),8000);
+    return ()=>clearInterval(refreshId);
+  },[page,token]);
   useEffect(()=>{
     if (!token) {
       socketRef.current?.disconnect();
@@ -154,6 +162,20 @@ function App() {
       });
     });
   }
+  async function loadPublicRooms(silent=false){
+    if(!token) return;
+    if(!silent) setRoomsLoading(true);
+    try{
+      const r=await fetch(API+"/api/rooms/public",{headers:{Authorization:"Bearer "+token}});
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.error||"Açık odalar yüklenemedi.");
+      setPublicRooms(d.rooms||[]);
+    }catch(e){
+      if(!silent) setError(e.message);
+    }finally{
+      if(!silent) setRoomsLoading(false);
+    }
+  }
   async function createRoom(){
     setError("");
     try{
@@ -166,16 +188,20 @@ function App() {
       setRoomCode(d.room.code);setRoom(joined.room||d.room);setChatMessages([]);setPage("room");
     }catch(e){setError(e.message);}
   }
-  async function joinRoom(){
-    if(!roomCode.trim()) return setError("Oda kodunu gir.");
+  async function joinRoomByCode(rawCode){
+    if(!String(rawCode||"").trim()) return setError("Oda kodunu gir.");
     setError("");
     try{
       const s=await ensureSocketConnected();
-      const code=roomCode.trim().toUpperCase();
+      const code=String(rawCode).trim().toUpperCase();
       const joined=await emitSocketAck(s,"room:join",{code});
       currentRoomCode.current=code;
       setRoomCode(code);setRoom(joined.room);setChatMessages([]);setPage("room");
+      setPublicRooms(rooms=>rooms.filter(item=>item.code!==code));
     }catch(e){setError(e.message);}
+  }
+  function joinRoom(){
+    return joinRoomByCode(roomCode);
   }
   async function sendRoomChat(e){
     e.preventDefault();
@@ -271,7 +297,7 @@ function App() {
         <div className="bottom-note"><span>✦</span> Hesabın web ve Windows uygulamasında aynı kalır. <b>Tek hesap, her yerde.</b></div>
       </div>}
       {page==="auth"&&<div className="center-page"><div className="panel auth-panel"><span className="eyebrow">FTBCHESS HESABI</span><h2>{authMode==="login"?"Tekrar hoş geldin":"Aramıza katıl"}</h2><p>İlerlemen ve puanların hesabında saklansın.</p><div className="tabs"><button className={authMode==="login"?"selected-tab":""} onClick={()=>setAuthMode("login")}>Giriş yap</button><button className={authMode==="register"?"selected-tab":""} onClick={()=>setAuthMode("register")}>Kayıt ol</button></div><form onSubmit={submitAuth}>{authMode==="login"? <label>Kullanıcı adı veya e-posta<input required value={form.login} onChange={e=>setForm({...form,login:e.target.value})}/></label>:<><label>Kullanıcı adı<input required minLength="3" value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></label><label>E-posta<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></>}<label>Şifre<input required type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label><button className="primary full">{authMode==="login"?"Giriş yap":"Hesap oluştur"} →</button></form><small className="muted">Şifreler sunucuda bcrypt ile hashlenerek saklanır.</small></div></div>}
-      {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç veya arkadaşının gönderdiği oda kodunu gir.</p><button className="primary full" onClick={createRoom}>＋ Oda oluştur</button><div className="or"><span>VEYA</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Online odalar için hesabınla giriş yapmalısın.</div></div></div>}
+      {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç, açık odaları keşfet veya arkadaşının gönderdiği kodla katıl.</p><button className="primary full" onClick={createRoom}>＋ Oda oluştur</button><div className="or"><span>ODA BUL</span></div><div className="open-rooms-head"><b>Açık odalar</b><button className="secondary refresh-rooms" onClick={()=>loadPublicRooms()} disabled={roomsLoading}>{roomsLoading?"Yükleniyor…":"↻ Yenile"}</button></div><div className="open-room-list">{!publicRooms.length?<p className="muted room-empty">{roomsLoading?"Açık odalar aranıyor…":"Şu anda katılabileceğin açık oda yok."}</p>:publicRooms.map(item=><div className="open-room-item" key={item.code}><div className="open-room-meta"><b>{item.host.username}</b><small>{item.code} · Bekliyor</small></div><button className="primary join-open-room" onClick={()=>joinRoomByCode(item.code)}>Katıl</button></div>)}</div><div className="or"><span>KODLA KATIL</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Açık odalar otomatik olarak 8 saniyede bir yenilenir.</div></div></div>}
       {page==="room"&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">ÖZEL ODA</span><h2>{room?.code||roomCode}</h2></div><button className="secondary" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Kodu kopyala</button></div>{renderBoard(true)}<div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":"Rakip bekleniyor..."}</span><span>{status}</span></div></div><div className="panel game-info"><h3>Oda bilgileri</h3><div className="player-row"><div className="avatar">♔</div><div><b>{room?.host?.username||user?.username}</b><small>Beyaz</small></div><span className="online-dot"/></div><div className="player-row"><div className="avatar muted-avatar">♚</div><div><b>{room?.guest?.username||"Rakip bekleniyor..."}</b><small>Siyah</small></div>{room?.guest&&<span className="online-dot"/>}</div><div className="move-list"><b>Hamle geçmişi</b>{(moves||[]).map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div>
         <div className="chat-box"><b>Oda sohbeti</b><div className="chat-messages">{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={sendRoomChat}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..." disabled={socketStatus!=="connected"}/><button className="primary" disabled={socketStatus!=="connected"||!chatText.trim()}>Gönder</button></form><small className="muted">Sohbet bağlantısı: {socketStatus==="connected"?"Bağlı":socketStatus==="connecting"?"Bağlanıyor...":socketStatus==="disconnected"?"Bağlantı kesildi":"Bağlantı hatası"}</small></div>
         {room?.status==="playing"&&<button className="secondary full" onClick={()=>socket?.emit("game:resign",{code:room?.code})}>Pes et</button>}
