@@ -168,6 +168,18 @@ app.post("/api/rooms",auth,(req,res)=>{
   const room={code:makeCode(),host:{id:req.user.id,username:req.user.username},guest:null,fen:new Chess().fen(),moves:[],status:"waiting",createdAt:Date.now(),resultSaved:false};
   activeRooms.set(room.code,room);res.json({room:roomView(room)});
 });
+app.get("/api/rooms/public",auth,(req,res)=>{
+  const rooms=[...activeRooms.values()]
+    .filter(room=>room.status==="waiting"&&!room.guest&&room.host.id!==req.user.id)
+    .sort((a,b)=>a.createdAt-b.createdAt)
+    .map(room=>({
+      code:room.code,
+      host:{username:room.host.username},
+      status:room.status,
+      createdAt:room.createdAt
+    }));
+  res.json({rooms});
+});
 app.get("/api/rooms/:code",auth,(req,res)=>{
   const room=activeRooms.get(req.params.code.toUpperCase());
   if(!room)return res.status(404).json({error:"Oda bulunamadı veya sunucu yeniden başladı."});
