@@ -298,13 +298,32 @@ function App() {
   const displayGame = useMemo(()=>new Chess(boardFen),[boardFen]);
   function renderBoard(interactive=true){
     const rows=[];
-    for(let rank=8;rank>=1;rank--)for(let file=0;file<8;file++){
-      const sq=squareNames[file]+rank, p=displayGame.get(sq), legal=selected?displayGame.moves({square:selected,verbose:true}).some(m=>m.to===sq):false;
-      rows.push(<button key={sq} className={`square ${(rank+file)%2===0?"light":"dark"} ${selected===sq?"selected":""} ${legal?"legal":""}`} onClick={()=>{if(!interactive)return;if(page==="room"){const myColor=room?.host?.id===user?.id?"w":"b";if(displayGame.turn()!==myColor)return;if(selected){const m=displayGame.moves({square:selected,verbose:true}).find(x=>x.to===sq);if(m)playRoomMove(selected,sq);else if(p&&p.color===myColor)setSelected(sq);else setSelected(null);}else if(p&&p.color===myColor)setSelected(sq);}else clickSquare(sq);}} aria-label={sq}>
+    // Online maçta siyah oyuncu tahtayı kendi tarafından görür.
+    const blackPerspective=page==="room"&&room?.guest?.id===user?.id;
+    const ranks=blackPerspective?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
+    const files=blackPerspective?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+    ranks.forEach((rank,rowIndex)=>files.forEach((file,columnIndex)=>{
+      const sq=squareNames[file]+rank;
+      const p=displayGame.get(sq);
+      const legal=selected?displayGame.moves({square:selected,verbose:true}).some(m=>m.to===sq):false;
+      rows.push(<button key={sq} className={`square ${(rank+file)%2===0?"light":"dark"} ${selected===sq?"selected":""} ${legal?"legal":""}`} onClick={()=>{
+        if(!interactive)return;
+        if(page==="room"){
+          const myColor=room?.host?.id===user?.id?"w":"b";
+          if(displayGame.turn()!==myColor)return;
+          if(selected){
+            const m=displayGame.moves({square:selected,verbose:true}).find(x=>x.to===sq);
+            if(m)playRoomMove(selected,sq);
+            else if(p&&p.color===myColor)setSelected(sq);
+            else setSelected(null);
+          }else if(p&&p.color===myColor)setSelected(sq);
+        }else clickSquare(sq);
+      }} aria-label={sq}>
         {p&&<span className={p.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[p.color+p.type]}</span>}
-        {file===0&&<small className="rank">{rank}</small>}{rank===1&&<small className="file">{squareNames[file]}</small>}
+        {columnIndex===0&&<small className="rank">{rank}</small>}
+        {rowIndex===7&&<small className="file">{squareNames[file]}</small>}
       </button>);
-    }
+    }));
     return <div className="chessboard">{rows}</div>;
   }
   const status=displayGame.isCheckmate()?"Şah mat":displayGame.isDraw()?"Berabere":displayGame.isCheck()?"Şah!":`${displayGame.turn()==="w"?"Beyaz":"Siyah"} oynuyor`;
