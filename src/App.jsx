@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import { io } from "socket.io-client";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:3001";
+const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ftbchess.onrender.com" : "http://localhost:3001")).replace(/\/+$/, "");
 const TOKEN_KEY = "ftbchess_token";
 const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
