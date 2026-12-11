@@ -245,3 +245,17 @@
  .practice-filters button{padding:8px 10px;font-size:11px}
  .practice-training-layout{grid-template-columns:minmax(0,1fr);padding-top:14px}
 }
+
+
+/* Pawn promotion selection dialog */
+.promotion-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:#07110dcc;backdrop-filter:blur(5px)}
+.promotion-dialog{width:min(100%,430px);padding:26px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px #0008;text-align:center}
+.promotion-dialog h2{margin:8px 0;font:800 23px Manrope}
+.promotion-dialog>p{margin:0 0 20px;color:var(--muted);font-size:13px}
+.promotion-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.promotion-choice{display:grid;justify-items:center;gap:9px;padding:13px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);transition:border-color .15s,transform .15s}
+.promotion-choice:hover{border-color:var(--accent);transform:translateY(-2px)}
+.promotion-choice>span{font-size:clamp(35px,8vw,50px);line-height:1.2}
+.promotion-choice>b{font-size:12px}
+.promotion-cancel{width:100%;margin-top:17px}
+@media(max-width:420px){.promotion-dialog{padding:20px 14px}.promotion-choices{gap:6px}.promotion-choice{padding:11px 3px}}
