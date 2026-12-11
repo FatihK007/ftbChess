@@ -6,7 +6,6 @@ const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ft
 const TOKEN_KEY = "ftbchess_token";
 const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
-const LOCAL_COACH_MODEL = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
 function App() {
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
@@ -25,10 +24,6 @@ function App() {
   const [coachChat,setCoachChat] = useState([]);
   const [coachBusy,setCoachBusy] = useState(false);
   const [coachError,setCoachError] = useState("");
-  const [coachAiStatus,setCoachAiStatus] = useState("idle");
-  const [coachAiProgress,setCoachAiProgress] = useState("");
-  const localAiEngineRef = useRef(null);
-  const localAiLoadRef = useRef(null);
   const [selected,setSelected] = useState(null);
   const [moves,setMoves] = useState([]);
   const movesRef = useRef(moves);
@@ -41,6 +36,8 @@ function App() {
   const activeEngineFenRef = useRef(null);
   const activeEnginePurposeRef = useRef("move");
   const pendingEnginePurposeRef = useRef("move");
+  const activeCoachPresetRef = useRef(null);
+  const pendingCoachPresetRef = useRef(null);
   const latestEngineInfoRef = useRef(null);
   const lastPositionEvalRef = useRef(null);
   const pageRef = useRef(page);
@@ -80,72 +77,6 @@ function App() {
     window.setTimeout(()=>{
       setPieceFlight(current=>current?.id===id?null:current);
     },390);
-  }
-  async function getLocalCoachEngine(){
-    if(localAiEngineRef.current) return localAiEngineRef.current;
-    if(!navigator.gpu){
-      setCoachAiStatus("unsupported");
-      throw new Error("Bu tarayıcı WebGPU desteklemiyor. ftbChess'i güncel Google Chrome veya Edge ile, donanım hızlandırma açıkken kullan.");
-    }
-    if(!localAiLoadRef.current){
-      setCoachAiStatus("loading");
-      setCoachAiProgress("Ücretsiz yapay zekâ modeli hazırlanıyor…");
-      localAiLoadRef.current=(async()=>{
-        const {CreateMLCEngine}=await import("@mlc-ai/web-llm");
-        return CreateMLCEngine(LOCAL_COACH_MODEL,{
-          initProgressCallback:progress=>{
-            setCoachAiStatus("loading");
-            setCoachAiProgress(progress?.text||"Model indiriliyor ve hazırlanıyor…");
-          }
-        });
-      })();
-    }
-    try{
-      const engine=await localAiLoadRef.current;
-      localAiEngineRef.current=engine;
-      setCoachAiStatus("ready");
-      setCoachAiProgress("Hazır. Model bu cihazda önbelleğe alınır.");
-      return engine;
-    }catch(error){
-      localAiLoadRef.current=null;
-      setCoachAiStatus("error");
-      const detail=error?.message||"Model yüklenemedi.";
-      throw new Error("Ücretsiz yerel AI başlatılamadı. WebGPU desteğini ve ekran kartı belleğini kontrol et. "+detail);
-    }
-  }
-  async function requestCoachAnswer({question,mode="chat",fen=board,moveList=moves,history=coachChat,onToken}){
-    const engine=await getLocalCoachEngine();
-    let position;
-    try{position=new Chess(fen);}catch{throw new Error("Koça geçerli bir satranç konumu gönderilemedi.");}
-    const context=[
-      "FEN: "+position.fen(),
-      "Sıra: "+(position.turn()==="w"?"Beyaz":"Siyah"),
-      "Durum: "+(position.isCheckmate()?"şah mat":position.isDraw()?"berabere":position.isCheck()?"şah çekilmiş":"oyun devam ediyor"),
-      "Yasal hamleler: "+position.moves().slice(0,35).join(", "),
-      "Son hamleler: "+((moveList||[]).slice(-12).join(" ")||"yok"),
-      "Soru: "+(question||"Konumu kısaca açıkla.")
-    ].join("\n");
-    const messages=[
-      {role:"system",content:"Sen ftbChess'in hızlı, ücretsiz Türkçe satranç koçusun. Kısa ve doğru cevap ver. FEN ve yasal hamlelere bağlı kal; taş veya hamle uydurma. En fazla 3 kısa cümle kullan."},
-      ...(history||[]).slice(-4).filter(item=>item&&["user","assistant"].includes(item.role)).map(item=>({role:item.role,content:String(item.content||"").slice(0,350)})),
-      {role:"user",content:context}
-    ];
-    const stream=await engine.chat.completions.create({
-      messages,
-      temperature:0.2,
-      max_tokens:140,
-      stream:true
-    });
-    let answer="";
-    for await(const chunk of stream){
-      const tokenText=chunk?.choices?.[0]?.delta?.content||"";
-      if(tokenText){
-        answer+=tokenText;
-        onToken?.(answer);
-      }
-    }
-    if(!answer.trim()) throw new Error("Yerel AI boş yanıt verdi. Tekrar dene.");
-    return answer.trim();
   }
   function evaluationForWhite(fen,info){
     if(!info) return null;
@@ -201,38 +132,48 @@ function App() {
     const qualityText=quality?` Son hamlen: ${quality.label}. ${quality.detail}`:"";
     return `Hızlı analiz: ${scoreText}. En iyi devam: ${bestMove}.${qualityText}`;
   }
-  async function runCoachPreset(question){
+  function getPrincipalVariation(fen,info,maxMoves=3){
+    if(!info?.pv) return [];
+    const position=new Chess(fen);
+    const movesOut=[];
+    for(const uci of info.pv.trim().split(/\s+/).slice(0,maxMoves)){
+      if(!uci||uci.length<4) break;
+      try{
+        const move=position.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});
+        if(!move) break;
+        movesOut.push(move.san);
+      }catch{break;}
+    }
+    return movesOut;
+  }
+  function presetFeedback(preset,fen,info,quality){
+    const line=getPrincipalVariation(fen,info,3);
+    const best=line[0]||"—";
+    const score=engineFeedback(fen,info,null).split(".")[0].replace("Hızlı analiz: ","");
+    if(preset==="review"){
+      return quality
+        ? `Son hamlen: ${quality.label}. ${quality.detail}`
+        : `Konum: ${score}. En iyi hamle: ${best}.`;
+    }
+    if(preset==="best"){
+      return `En iyi hamle: ${best}.${line.length>1?" Devam: "+line.slice(1).join(" ")+".":""}`;
+    }
+    if(preset==="threat"){
+      return `Tehdide karşı en iyi cevap: ${best}.${line.length>1?" Devam: "+line.slice(1).join(" ")+".":""}`;
+    }
+    return `Plan: ${line.length?line.join(" → "):best}. ${score}.`;
+  }
+  function runCoachPreset(preset){
     if(coachBusy) return;
-    const nextHistory=[...coachChat,{role:"user",content:question}].slice(-10);
-    setCoachChat(nextHistory);
+    const currentFen=page==="room"&&room?.fen?room.fen:board;
     setCoachBusy(true);
     setCoachError("");
-    try{
-      const answer=await requestCoachAnswer({
-        question,
-        mode:"chat",
-        fen:page==="room"&&room?.fen?room.fen:board,
-        moveList:moves,
-        history:coachChat,
-        onToken:partial=>setCoachChat([...nextHistory,{role:"assistant",content:partial}].slice(-12))
-      });
-      setCoachChat(previous=>{
-        const updated=[...previous];
-        if(updated[updated.length-1]?.role==="assistant") updated[updated.length-1]={role:"assistant",content:answer};
-        else updated.push({role:"assistant",content:answer});
-        return updated.slice(-12);
-      });
-      setCoachMessage(answer);
-    }catch(error){
-      setCoachError(error.message);
-      setCoachChat(previous=>[...previous,{role:"assistant",content:"Şu anda yanıt veremedim: "+error.message}].slice(-12));
-    }finally{
-      setCoachBusy(false);
-    }
+    setCoachMessage("Hızlıca hesaplanıyor…");
+    startStockfishSearch(currentFen,true,preset);
   }
   function coachPanel(){
     return <section className={`coach-card ${coachTalking?"coach-speaking":""}`}>
-      <div className="coach-card-head"><span className="coach-live-dot"></span><span>FTBCHESS KOÇU</span><small>{coachAiStatus==="ready"?"YEREL AI HAZIR":coachAiStatus==="loading"?"AI YÜKLENİYOR":"ÜCRETSİZ YEREL AI"}</small></div>
+      <div className="coach-card-head"><span className="coach-live-dot"></span><span>FTBCHESS KOÇU</span><small>STOCKFISH HIZLI KOÇ</small></div>
       <div className="coach-card-body">
         <div className="coach-mascot" aria-label="Animasyonlu satranç atı koçu"><span className="coach-horse">♞</span><span className="coach-mouth"></span><i className="coach-spark coach-spark-one"></i><i className="coach-spark coach-spark-two"></i></div>
         <div className="coach-bubble"><span className="coach-bubble-tail"></span><p>{coachMessage}</p><div className="coach-voice-bars"><i></i><i></i><i></i><i></i></div></div>
@@ -245,15 +186,15 @@ function App() {
       <div className="coach-quick-title">Hazır koç seçenekleri</div>
       <div className="coach-quick-actions">
         {[
-          ["♟","Son hamlemi değerlendir","Son oynadığım hamleyi değerlendir. Neyi iyi yaptım, neyi daha iyi yapabilirdim?"],
-          ["◎","En iyi devamı göster","Bu konumda en güçlü devam planı nedir? Nedenini kısa anlat."],
-          ["⚠","Rakibin tehdidini bul","Rakibimin şu anki en önemli tehdidi nedir? Nelere dikkat etmeliyim?"],
-          ["✦","Bana bir plan öner","Bu konum için 2-3 hamlelik basit bir plan öner."]
-        ].map(([icon,label,question])=><button key={label} type="button" className="coach-quick-button" onClick={()=>runCoachPreset(question)} disabled={coachBusy}>
+          ["♟","Son hamlemi değerlendir","review"],
+          ["◎","En iyi devamı göster","best"],
+          ["⚠","Rakibin tehdidini bul","threat"],
+          ["✦","Bana bir plan öner","plan"]
+        ].map(([icon,label,preset])=><button key={label} type="button" className="coach-quick-button" onClick={()=>runCoachPreset(preset)} disabled={coachBusy}>
           <span>{icon}</span>{label}
         </button>)}
       </div>
-      <div className="coach-tip"><span>✦</span> {coachAiStatus==="loading"?(coachAiProgress||"Model hazırlanıyor…"):coachAiStatus==="ready"?"Ücretsiz AI bu cihazda çalışıyor. Model sonraki açılışlarda önbellekten yüklenir.":coachAiStatus==="unsupported"?"Bu tarayıcı WebGPU desteklemiyor. Güncel Chrome veya Edge kullan.":"API anahtarı ve abonelik yok. İlk mesajda model bu cihaza indirilir."}</div>
+      <div className="coach-tip"><span>✦</span> Ücretsiz Stockfish analizi. Model indirme veya uzun AI cevabı yok.</div>
     </section>;
   }
 
@@ -278,8 +219,9 @@ function App() {
           const pending=pendingEngineFenRef.current;
           if(pending){
             const purpose=pendingEnginePurposeRef.current;
+            const preset=pendingCoachPresetRef.current;
             pendingEngineFenRef.current=null;
-            startStockfishSearch(pending,purpose==="analysis");
+            startStockfishSearch(pending,purpose!=="move",preset);
           }else{
             const openingFen=pageRef.current==="room"?(room?.fen||board):board;
             if(openingFen) startStockfishSearch(openingFen,true);
@@ -312,6 +254,14 @@ function App() {
           const info=latestEngineInfoRef.current;
           const quality=classifyLastMove(fen,info);
           lastPositionEvalRef.current={fen,info};
+          if(purpose==="coach"){
+            const answer=presetFeedback(activeCoachPresetRef.current,fen,info,quality);
+            setCoachMessage(answer);
+            setCoachChat(previous=>[...previous,{role:"assistant",content:answer}].slice(-4));
+            setCoachBusy(false);
+            setEngineStatus("ready");
+            return;
+          }
           if(purpose==="analysis"||pageRef.current!=="game"){
             if(pageRef.current!=="game") setCoachMessage(engineFeedback(fen,info,quality));
             setEngineStatus("ready");
@@ -350,11 +300,13 @@ function App() {
       worker.onerror=()=>{
         engineReadyRef.current=false;
         setEngineStatus("error");
+        setCoachBusy(false);
         setError("Stockfish yüklenemedi. Sayfayı yenileyip tekrar dene.");
       };
       worker.postMessage("uci");
     }catch(error){
       setEngineStatus("error");
+      setCoachBusy(false);
       setError("Stockfish başlatılamadı: "+error.message);
     }
     return ()=>{
@@ -559,25 +511,29 @@ function App() {
     }catch(e){setError(e.message);}
   }
   function startLocal(){latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
-  function startStockfishSearch(fen,analysisOnly=false){
+  function startStockfishSearch(fen,analysisOnly=false,coachPreset=null){
     if(!["game","local","room"].includes(pageRef.current)) return;
     if(!analysisOnly&&pageRef.current!=="game") return;
     const worker=stockfishRef.current;
     if(!worker){
       pendingEngineFenRef.current=fen;
-      pendingEnginePurposeRef.current=analysisOnly?"analysis":"move";
+      pendingEnginePurposeRef.current=analysisOnly?(coachPreset?"coach":"analysis"):"move";
+      pendingCoachPresetRef.current=coachPreset;
       setEngineStatus("loading");
       return;
     }
     if(!engineReadyRef.current){
       pendingEngineFenRef.current=fen;
-      pendingEnginePurposeRef.current=analysisOnly?"analysis":"move";
+      pendingEnginePurposeRef.current=analysisOnly?(coachPreset?"coach":"analysis"):"move";
+      pendingCoachPresetRef.current=coachPreset;
       setEngineStatus("loading");
       return;
     }
     pendingEngineFenRef.current=null;
     activeEngineFenRef.current=fen;
-    activeEnginePurposeRef.current=analysisOnly?"analysis":"move";
+    activeEnginePurposeRef.current=analysisOnly?(coachPreset?"coach":"analysis"):"move";
+    activeCoachPresetRef.current=coachPreset;
+    pendingCoachPresetRef.current=null;
     latestEngineInfoRef.current=null;
     const profile={
       easy:{skill:2,depth:9},
