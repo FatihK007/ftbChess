@@ -35,12 +35,11 @@ The installer is written to `release/`.
 - Leaderboard
 - Friend requests, accept requests, friend list API and UI
 - Local two-player chess
-- Computer practice with a built-in alpha-beta search opponent (three selectable levels)
+- Computer practice powered by Stockfish.js 19.0.2 WebAssembly (three selectable skill levels)
 - Light/dark theme
 - Electron desktop packaging configuration
 
 ## Still to build for the full product
-- Stockfish integration (the current computer opponent is a built-in search engine, not Stockfish)
 - PostgreSQL production database and migrations
 - Password reset email flow, email verification, account recovery
 - Online matchmaking/quick pairing, reconnection and persistent rooms
