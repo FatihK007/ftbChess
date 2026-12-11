@@ -43,6 +43,7 @@ function App() {
   const activeEnginePurposeRef = useRef("move");
   const pendingEnginePurposeRef = useRef("move");
   const latestEngineInfoRef = useRef(null);
+  const lastPositionEvalRef = useRef(null);
   const pageRef = useRef(page);
   const difficultyRef = useRef(difficulty);
   pageRef.current=page;
@@ -147,7 +148,35 @@ function App() {
     if(!answer.trim()) throw new Error("Yerel AI boş yanıt verdi. Tekrar dene.");
     return answer.trim();
   }
-  function engineFeedback(fen,info){
+  function evaluationForWhite(fen,info){
+    if(!info) return null;
+    let side;
+    try{side=new Chess(fen).turn();}catch{return null;}
+    const sign=side==="w"?1:-1;
+    if(info.mate!==null&&info.mate!==undefined) return sign*Math.sign(info.mate||1)*10000;
+    return sign*(info.cp||0);
+  }
+  function classifyLastMove(fen,info){
+    const previous=lastPositionEvalRef.current;
+    if(!previous||!info) return null;
+    let current;
+    try{current=new Chess(fen);}catch{return null;}
+    const mover=current.turn()==="w"?"b":"w";
+    let previousTurn;
+    try{previousTurn=new Chess(previous.fen).turn();}catch{return null;}
+    if(previousTurn!==mover) return null;
+    const before=evaluationForWhite(previous.fen,previous.info);
+    const after=evaluationForWhite(fen,info);
+    if(before===null||after===null) return null;
+    const loss=mover==="w"?before-after:after-before;
+    const lossCp=Math.max(0,loss);
+    if(lossCp<=10) return {label:"En iyi",detail:"Çok güçlü hamle.",loss:lossCp};
+    if(lossCp<=30) return {label:"İyi",detail:"Konumunu büyük ölçüde korudun.",loss:lossCp};
+    if(lossCp<=70) return {label:"Dikkatsizlik",detail:"Daha güçlü bir seçenek varmış.",loss:lossCp};
+    if(lossCp<=140) return {label:"Hata",detail:"Bu hamle avantajını azalttı.",loss:lossCp};
+    return {label:"Büyük hata",detail:"Bu hamle ciddi bir avantaj kaybına yol açtı.",loss:lossCp};
+  }
+  function engineFeedback(fen,info,quality){
     if(!info) return "Stockfish konumu hızlıca değerlendiriyor…";
     let position;
     try{position=new Chess(fen);}catch{return "Hamle değerlendirildi.";}
@@ -155,7 +184,7 @@ function App() {
     const whiteScore=info.mate!==null&&info.mate!==undefined
       ? (sideToMove==="w"?1:-1)*Math.sign(info.mate||1)*100
       : (sideToMove==="w"?1:-1)*(info.cp||0);
-    const advantaged=whiteScore>0.15?"Beyaz":whiteScore< -0.15?"Siyah":"denge";
+    const advantaged=whiteScore>15?"Beyaz":whiteScore< -15?"Siyah":"denge";
     const scoreText=info.mate!==null&&info.mate!==undefined
       ? `${advantaged} için yaklaşık mat ${Math.abs(info.mate)}`
       : advantaged==="denge"?"Konum dengede":`${advantaged} lehine +${(Math.abs(whiteScore)/100).toFixed(1)}`;
@@ -170,7 +199,8 @@ function App() {
         }catch{}
       }
     }
-    return `Stockfish hızlı analiz: ${scoreText}. Önerilen devam: ${bestMove}. Bu değerlendirme hamle derinliği arttıkça netleşebilir.`;
+    const qualityText=quality?` Son hamlen: ${quality.label}. ${quality.detail}`:"";
+    return `Hızlı analiz: ${scoreText}. En iyi devam: ${bestMove}.${qualityText}`;
   }
   async function sendCoachMessage(event){
     event.preventDefault();
@@ -274,8 +304,10 @@ function App() {
             return;
           }
           const info=latestEngineInfoRef.current;
+          const quality=classifyLastMove(fen,info);
+          lastPositionEvalRef.current={fen,info};
           if(purpose==="analysis"||pageRef.current!=="game"){
-            setCoachMessage(engineFeedback(fen,info));
+            if(pageRef.current!=="game") setCoachMessage(engineFeedback(fen,info,quality));
             setEngineStatus("ready");
             return;
           }
@@ -296,8 +328,9 @@ function App() {
               const engineMoves=[...movesRef.current,move.san];
               setBoard(next.fen());
               setMoves(engineMoves);
-              setCoachMessage(engineFeedback(fen,info));
+              setCoachMessage(engineFeedback(fen,info,quality));
               setEngineStatus("ready");
+              if(!next.isGameOver()) window.setTimeout(()=>startStockfishSearch(next.fen(),true),80);
             }else{
               setEngineStatus("error");
               setError("Stockfish geçerli bir hamle döndürmedi.");
@@ -324,6 +357,8 @@ function App() {
       engineReadyRef.current=false;
       pendingEngineFenRef.current=null;
       activeEngineFenRef.current=null;
+      latestEngineInfoRef.current=null;
+      lastPositionEvalRef.current=null;
       latestEngineInfoRef.current=null;
     };
   },[page]);
@@ -546,7 +581,7 @@ function App() {
     worker.postMessage("stop");
     worker.postMessage(`setoption name Skill Level value ${profile.skill}`);
     worker.postMessage(`position fen ${fen}`);
-    worker.postMessage(`go depth ${analysisOnly?9:profile.depth}`);
+    worker.postMessage(`go depth ${analysisOnly?7:profile.depth}`);
     setEngineStatus("thinking");
   }
   function cancelStockfishSearch(){
