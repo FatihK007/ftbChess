@@ -135,3 +135,19 @@
  .square span,.piece-flight span{font-size:clamp(18px,min(7vw,7vh),42px)}
  .board-footer{gap:8px;flex-wrap:wrap}
 }
+
+/* Live Stockfish evaluation bar beside the chessboard. */
+.board-with-evaluation{display:flex;align-items:stretch;justify-content:center;gap:9px;width:100%;max-width:560px;margin:0 auto}
+.board-and-score{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.board-with-evaluation .chessboard{width:100%;max-width:none;min-width:0}
+.evaluation-bar{width:15px;flex:0 0 15px;min-height:100px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border-radius:4px;background:#20252b;border:1px solid #66717d;box-shadow:inset 0 0 3px #0008}
+.evaluation-white{width:100%;background:#f4f1e8;transition:height .35s ease}
+.evaluation-black{flex:1;background:#252b32}
+.evaluation-caption{display:flex;justify-content:space-between;gap:8px;padding:7px 2px 0;color:var(--muted);font-size:10px}
+.evaluation-caption b{color:var(--text);font-size:12px}
+@media(max-width:700px){
+ .board-with-evaluation{gap:6px;width:100%}
+ .evaluation-bar{width:11px;flex-basis:11px}
+ .evaluation-caption{font-size:9px}
+ .evaluation-caption b{font-size:11px}
+}
