@@ -165,6 +165,10 @@ function App() {
   }
   function runCoachPreset(preset){
     if(coachBusy) return;
+    if(page==="game"&&game.turn()==="b"){
+      setCoachMessage("Bilgisayar hamlesini tamamlasın, sonra tekrar deneyebilirsin.");
+      return;
+    }
     const currentFen=page==="room"&&room?.fen?room.fen:board;
     setCoachBusy(true);
     setCoachError("");
@@ -190,7 +194,7 @@ function App() {
           ["◎","En iyi devamı göster","best"],
           ["⚠","Rakibin tehdidini bul","threat"],
           ["✦","Bana bir plan öner","plan"]
-        ].map(([icon,label,preset])=><button key={label} type="button" className="coach-quick-button" onClick={()=>runCoachPreset(preset)} disabled={coachBusy}>
+        ].map(([icon,label,preset])=><button key={label} type="button" className="coach-quick-button" onClick={()=>runCoachPreset(preset)} disabled={coachBusy||(page==="game"&&engineStatus==="thinking"&&game.turn()==="b")}>
           <span>{icon}</span>{label}
         </button>)}
       </div>
