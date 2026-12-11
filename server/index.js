@@ -301,11 +301,22 @@ app.get("/api/me",auth,(req,res)=>{
   if(!user)return res.status(404).json({error:"Kullanıcı bulunamadı."});
   res.json({user:safeUser(user)});
 });
+const adminLoginAttempts=new Map();
 app.post("/api/admin/login",(req,res)=>{
   const expected=Buffer.from(String(process.env.FTB_ADMIN_PASSWORD||""));
-  const supplied=Buffer.from(String(req.body?.password||""));
   if(!expected.length)return res.status(503).json({error:"Yönetici şifresi sunucuda ayarlanmamış. Render ortam değişkenlerine FTB_ADMIN_PASSWORD ekle."});
-  if(expected.length!==supplied.length||!crypto.timingSafeEqual(expected,supplied))return res.status(401).json({error:"Yönetici şifresi hatalı."});
+  const ip=req.ip||req.socket.remoteAddress||"unknown";
+  const now=Date.now(),attempt=adminLoginAttempts.get(ip)||{count:0,blockedUntil:0};
+  if(attempt.blockedUntil>now)return res.status(429).json({error:"Çok fazla hatalı deneme. Bir süre sonra tekrar dene."});
+  const supplied=Buffer.from(String(req.body?.password||""));
+  const matches=expected.length===supplied.length&&crypto.timingSafeEqual(expected,supplied);
+  if(!matches){
+    attempt.count++;
+    if(attempt.count>=5){attempt.count=0;attempt.blockedUntil=now+15*60*1000;}
+    adminLoginAttempts.set(ip,attempt);
+    return res.status(401).json({error:"Yönetici şifresi hatalı."});
+  }
+  adminLoginAttempts.delete(ip);
   const token=jwt.sign({id:"ftb-admin",username:"Yönetici",role:"admin"},SECRET,{expiresIn:"8h"});
   res.json({token,expiresIn:28800});
 });
@@ -320,6 +331,15 @@ app.patch("/api/admin/users/:id/ban",adminAuth,(req,res)=>{
   target.banReason=String(req.body?.reason||"Topluluk kuralları ihlali.").trim().slice(0,300);
   target.bannedAt=new Date().toISOString();
   writeDB(db);
+  for(const room of activeRooms.values()){
+    if(room.status!=="playing"||!room.guest)continue;
+    const bannedWhite=room.host.id===target.id,bannedBlack=room.guest.id===target.id;
+    if(!bannedWhite&&!bannedBlack)continue;
+    room.status="finished";
+    if(room.clock){room.clock.running=false;room.clock.turnStartedAt=null;}
+    updateResult(room,new Chess(room.fen),bannedWhite?"black":"white");
+    io.to(room.code).emit("room:update",roomView(room));
+  }
   io.in("user:"+target.id).disconnectSockets(true);
   res.json({ok:true,user:{...safeUser(target),banned:true,banReason:target.banReason}});
 });
