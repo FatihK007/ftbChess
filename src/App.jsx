@@ -23,7 +23,6 @@ function App() {
   const [coachMessage,setCoachMessage] = useState("Merhaba! Ben ftbChess koçun. Merkeze hâkim ol, taşlarını geliştir ve şahını güvene al.");
   const [coachTalking,setCoachTalking] = useState(false);
   const [coachChat,setCoachChat] = useState([]);
-  const [coachInput,setCoachInput] = useState("");
   const [coachBusy,setCoachBusy] = useState(false);
   const [coachError,setCoachError] = useState("");
   const [coachAiStatus,setCoachAiStatus] = useState("idle");
@@ -202,13 +201,10 @@ function App() {
     const qualityText=quality?` Son hamlen: ${quality.label}. ${quality.detail}`:"";
     return `Hızlı analiz: ${scoreText}. En iyi devam: ${bestMove}.${qualityText}`;
   }
-  async function sendCoachMessage(event){
-    event.preventDefault();
-    const question=coachInput.trim();
-    if(!question||coachBusy) return;
+  async function runCoachPreset(question){
+    if(coachBusy) return;
     const nextHistory=[...coachChat,{role:"user",content:question}].slice(-10);
     setCoachChat(nextHistory);
-    setCoachInput("");
     setCoachBusy(true);
     setCoachError("");
     try{
@@ -246,10 +242,17 @@ function App() {
         {coachBusy&&<div className="coach-chat-message assistant"><b>Koç</b><p>Konumu inceliyor…</p></div>}
       </div>
       {coachError&&<p className="coach-error">{coachError}</p>}
-      <form className="coach-ask-form" onSubmit={sendCoachMessage}>
-        <input value={coachInput} onChange={e=>setCoachInput(e.target.value)} placeholder="Bu hamle neden iyi? Bana anlat..." maxLength={1200}/>
-        <button className="primary" disabled={coachBusy||!coachInput.trim()}>{coachBusy?"…":"Sor"}</button>
-      </form>
+      <div className="coach-quick-title">Hazır koç seçenekleri</div>
+      <div className="coach-quick-actions">
+        {[
+          ["♟","Son hamlemi değerlendir","Son oynadığım hamleyi değerlendir. Neyi iyi yaptım, neyi daha iyi yapabilirdim?"],
+          ["◎","En iyi devamı göster","Bu konumda en güçlü devam planı nedir? Nedenini kısa anlat."],
+          ["⚠","Rakibin tehdidini bul","Rakibimin şu anki en önemli tehdidi nedir? Nelere dikkat etmeliyim?"],
+          ["✦","Bana bir plan öner","Bu konum için 2-3 hamlelik basit bir plan öner."]
+        ].map(([icon,label,question])=><button key={label} type="button" className="coach-quick-button" onClick={()=>runCoachPreset(question)} disabled={coachBusy}>
+          <span>{icon}</span>{label}
+        </button>)}
+      </div>
       <div className="coach-tip"><span>✦</span> {coachAiStatus==="loading"?(coachAiProgress||"Model hazırlanıyor…"):coachAiStatus==="ready"?"Ücretsiz AI bu cihazda çalışıyor. Model sonraki açılışlarda önbellekten yüklenir.":coachAiStatus==="unsupported"?"Bu tarayıcı WebGPU desteklemiyor. Güncel Chrome veya Edge kullan.":"API anahtarı ve abonelik yok. İlk mesajda model bu cihaza indirilir."}</div>
     </section>;
   }
