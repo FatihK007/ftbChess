@@ -6,6 +6,8 @@ const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ft
 const TOKEN_KEY = "ftbchess_token";
 const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
+const LOCAL_COACH_MODEL = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
 function App() {
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
   const [user,setUser] = useState(null);
@@ -24,6 +26,10 @@ function App() {
   const [coachInput,setCoachInput] = useState("");
   const [coachBusy,setCoachBusy] = useState(false);
   const [coachError,setCoachError] = useState("");
+  const [coachAiStatus,setCoachAiStatus] = useState("idle");
+  const [coachAiProgress,setCoachAiProgress] = useState("");
+  const localAiEngineRef = useRef(null);
+  const localAiLoadRef = useRef(null);
   const [selected,setSelected] = useState(null);
   const [moves,setMoves] = useState([]);
   const movesRef = useRef(moves);
@@ -72,28 +78,77 @@ function App() {
       setPieceFlight(current=>current?.id===id?null:current);
     },390);
   }
+  async function getLocalCoachEngine(){
+    if(localAiEngineRef.current) return localAiEngineRef.current;
+    if(!navigator.gpu){
+      setCoachAiStatus("unsupported");
+      throw new Error("Bu tarayıcı WebGPU desteklemiyor. ftbChess'i güncel Google Chrome veya Edge ile, donanım hızlandırma açıkken kullan.");
+    }
+    if(!localAiLoadRef.current){
+      setCoachAiStatus("loading");
+      setCoachAiProgress("Ücretsiz yapay zekâ modeli hazırlanıyor…");
+      localAiLoadRef.current=(async()=>{
+        const {CreateMLCEngine}=await import("@mlc-ai/web-llm");
+        return CreateMLCEngine(LOCAL_COACH_MODEL,{
+          initProgressCallback:progress=>{
+            setCoachAiStatus("loading");
+            setCoachAiProgress(progress?.text||"Model indiriliyor ve hazırlanıyor…");
+          }
+        });
+      })();
+    }
+    try{
+      const engine=await localAiLoadRef.current;
+      localAiEngineRef.current=engine;
+      setCoachAiStatus("ready");
+      setCoachAiProgress("Hazır. Model bu cihazda önbelleğe alınır.");
+      return engine;
+    }catch(error){
+      localAiLoadRef.current=null;
+      setCoachAiStatus("error");
+      const detail=error?.message||"Model yüklenemedi.";
+      throw new Error("Ücretsiz yerel AI başlatılamadı. WebGPU desteğini ve ekran kartı belleğini kontrol et. "+detail);
+    }
+  }
   async function requestCoachAnswer({question,mode="chat",fen=board,moveList=moves,history=coachChat}){
-    if(!token) throw new Error("Gerçek AI koçunu kullanmak için hesabına giriş yapmalısın.");
-    const headers={"Content-Type":"application/json"};
-    if(token) headers.Authorization="Bearer "+token;
-    const response=await fetch(API+"/api/coach",{
-      method:"POST",
-      headers,
-      body:JSON.stringify({
-        question,
-        mode,
-        fen,
-        moves:moveList,
-        history:history.slice(-8)
-      })
+    const engine=await getLocalCoachEngine();
+    let position;
+    try{position=new Chess(fen);}catch{throw new Error("Koça geçerli bir satranç konumu gönderilemedi.");}
+    const legalMoves=position.moves().slice(0,60);
+    const gameStatus=position.isCheckmate()?"şah mat":
+      position.isDraw()?"berabere":
+      position.isCheck()?"şah çekilmiş":
+      "oyun devam ediyor";
+    const context=[
+      "Güncel FEN: "+position.fen(),
+      "Hamle sırası: "+(position.turn()==="w"?"Beyaz":"Siyah"),
+      "Oyun durumu: "+gameStatus,
+      "Yasal hamleler: "+legalMoves.join(", "),
+      "Son hamleler: "+((moveList||[]).slice(-30).join(" ")||"Henüz hamle yapılmadı"),
+      "Oyuncunun isteği: "+(question||"Son konumu kısaca yorumla.")
+    ].join("\n");
+    const messages=[
+      {
+        role:"system",
+        content:"Sen ftbChess'in ücretsiz, cihaz üzerinde çalışan Türkçe satranç koçusun. Doğal, anlaşılır ve öğretici konuş. Oyuncunun sorusunu cevapla; hamlenin fikrini, taktik tehdidi ve planı açıkla. FEN'i ve hamle geçmişini dikkate al. Tahtada olmayan taş veya oynanmamış hamle uydurma. Hamle önereceksen yalnızca verilen yasal hamlelerden seç. Emin değilsen bunu açıkça söyle. Yanıtlarını Türkçe ve kısa tut."
+      },
+      ...(history||[]).slice(-6).filter(item=>item&&["user","assistant"].includes(item.role)).map(item=>({
+        role:item.role,
+        content:String(item.content||"").slice(0,700)
+      })),
+      {role:"user",content:(mode==="commentary"?"Son hamleyi yorumla. En fazla iki kısa cümle.\n":"")+context}
+    ];
+    const result=await engine.chat.completions.create({
+      messages,
+      temperature:0.35,
+      max_tokens:mode==="commentary"?110:220
     });
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(data.error||"AI koçu şu anda yanıt veremiyor.");
-    if(typeof data.answer!=="string"||!data.answer.trim()) throw new Error("AI koçu boş yanıt döndürdü.");
-    return data.answer.trim();
+    const answer=result?.choices?.[0]?.message?.content;
+    if(typeof answer!=="string"||!answer.trim()) throw new Error("Yerel AI boş yanıt verdi. Tekrar dene.");
+    return answer.trim();
   }
   async function requestMoveComment(fen,moveList,moveSan,source){
-    setCoachMessage("Tahtayı ve son hamleyi analiz ediyorum…");
+    setCoachMessage("Tahtayı ücretsiz yerel yapay zekâ ile inceliyorum…");
     setCoachBusy(true);
     setCoachError("");
     try{
@@ -107,7 +162,7 @@ function App() {
       setCoachMessage(answer);
     }catch(error){
       setCoachError(error.message);
-      setCoachMessage("AI koçu şu anda ulaşılamıyor. Sohbet alanından tekrar deneyebilirsin.");
+      setCoachMessage("Yerel AI şu anda yanıt veremedi. "+error.message);
     }finally{
       setCoachBusy(false);
     }
@@ -140,7 +195,7 @@ function App() {
   }
   function coachPanel(){
     return <section className={`coach-card ${coachTalking?"coach-speaking":""}`}>
-      <div className="coach-card-head"><span className="coach-live-dot"></span><span>FTBCHESS KOÇU</span><small>OYUN ASİSTANI</small></div>
+      <div className="coach-card-head"><span className="coach-live-dot"></span><span>FTBCHESS KOÇU</span><small>{coachAiStatus==="ready"?"YEREL AI HAZIR":coachAiStatus==="loading"?"AI YÜKLENİYOR":"ÜCRETSİZ YEREL AI"}</small></div>
       <div className="coach-card-body">
         <div className="coach-mascot" aria-label="Animasyonlu satranç atı koçu"><span className="coach-horse">♞</span><span className="coach-mouth"></span><i className="coach-spark coach-spark-one"></i><i className="coach-spark coach-spark-two"></i></div>
         <div className="coach-bubble"><span className="coach-bubble-tail"></span><p>{coachMessage}</p><div className="coach-voice-bars"><i></i><i></i><i></i><i></i></div></div>
@@ -154,7 +209,7 @@ function App() {
         <input value={coachInput} onChange={e=>setCoachInput(e.target.value)} placeholder="Bu hamle neden iyi? Bana anlat..." maxLength={1200}/>
         <button className="primary" disabled={coachBusy||!coachInput.trim()}>{coachBusy?"…":"Sor"}</button>
       </form>
-      <div className="coach-tip"><span>✦</span> Gerçek yapay zekâ koçu · Tahtayı ve hamle geçmişini dikkate alır.</div>
+      <div className="coach-tip"><span>✦</span> {coachAiStatus==="loading"?(coachAiProgress||"Model hazırlanıyor…"):coachAiStatus==="ready"?"Ücretsiz AI bu cihazda çalışıyor. Model sonraki açılışlarda önbellekten yüklenir.":coachAiStatus==="unsupported"?"Bu tarayıcı WebGPU desteklemiyor. Güncel Chrome veya Edge kullan.":"API anahtarı ve abonelik yok. İlk mesajda model bu cihaza indirilir."}</div>
     </section>;
   }
 
@@ -514,6 +569,35 @@ function App() {
   }
   const boardFen = page==="room"&&room?.fen ? room.fen : board;
   const displayGame = useMemo(()=>new Chess(boardFen),[boardFen]);
+  const materialTotals = useMemo(()=>{
+    const totals={w:0,b:0};
+    const replay=new Chess();
+    for(const san of moves||[]){
+      try{
+        const move=replay.move(san);
+        if(move?.captured) totals[move.color]+=PIECE_POINTS[move.captured]||0;
+      }catch{
+        break;
+      }
+    }
+    return totals;
+  },[moves]);
+  function renderMaterialScore(){
+    const userColor=page==="room"&&room?.guest?.id===user?.id?"b":"w";
+    const otherColor=userColor==="w"?"b":"w";
+    const labels=page==="local"
+      ? [{label:"Beyaz",score:materialTotals.w},{label:"Siyah",score:materialTotals.b}]
+      : [
+          {label:`Sen · ${userColor==="w"?"Beyaz":"Siyah"}`,score:materialTotals[userColor]},
+          {label:`Rakip · ${otherColor==="w"?"Beyaz":"Siyah"}`,score:materialTotals[otherColor]}
+        ];
+    const difference=labels[0].score-labels[1].score;
+    return <div className="material-scoreboard" aria-label="Alınan taş puanları">
+      {labels.map(item=><div className="material-score" key={item.label}><span>{item.label}</span><strong>{item.score} <small>puan</small></strong></div>)}
+      <div className="material-difference">Puan farkı: {difference>0?"+":""}{difference}</div>
+      <small className="material-legend">Piyon 1 · At 3 · Fil 3 · Kale 5 · Vezir 9</small>
+    </div>;
+  }
   function renderBoard(interactive=true){
     const rows=[];
     // Online maçta siyah oyuncu tahtayı kendi tarafından görür.
@@ -593,11 +677,11 @@ function App() {
       </div>}
       {page==="auth"&&<div className="center-page"><div className="panel auth-panel"><span className="eyebrow">FTBCHESS HESABI</span><h2>{authMode==="login"?"Tekrar hoş geldin":"Aramıza katıl"}</h2><p>İlerlemen ve puanların hesabında saklansın.</p><div className="tabs"><button className={authMode==="login"?"selected-tab":""} onClick={()=>setAuthMode("login")}>Giriş yap</button><button className={authMode==="register"?"selected-tab":""} onClick={()=>setAuthMode("register")}>Kayıt ol</button></div><form onSubmit={submitAuth}>{authMode==="login"? <label>Kullanıcı adı veya e-posta<input required value={form.login} onChange={e=>setForm({...form,login:e.target.value})}/></label>:<><label>Kullanıcı adı<input required minLength="3" value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></label><label>E-posta<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></>}<label>Şifre<input required type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label><button className="primary full">{authMode==="login"?"Giriş yap":"Hesap oluştur"} →</button></form><small className="muted">Şifreler sunucuda bcrypt ile hashlenerek saklanır.</small></div></div>}
       {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç, açık odaları keşfet veya arkadaşının gönderdiği kodla katıl.</p><button className="primary full" onClick={createRoom}>＋ Oda oluştur</button><div className="or"><span>ODA BUL</span></div><div className="open-rooms-head"><b>Açık odalar</b><button className="secondary refresh-rooms" onClick={()=>loadPublicRooms()} disabled={roomsLoading}>{roomsLoading?"Yükleniyor…":"↻ Yenile"}</button></div><div className="open-room-list">{!publicRooms.length?<p className="muted room-empty">{roomsLoading?"Açık odalar aranıyor…":"Şu anda katılabileceğin açık oda yok."}</p>:publicRooms.map(item=><div className="open-room-item" key={item.code}><div className="open-room-meta"><b>{item.host.username}</b><small>{item.code} · Bekliyor</small></div><button className="primary join-open-room" onClick={()=>joinRoomByCode(item.code)}>Katıl</button></div>)}</div><div className="or"><span>KODLA KATIL</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Açık odalar otomatik olarak 8 saniyede bir yenilenir.</div></div></div>}
-      {page==="room"&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">ÖZEL ODA</span><h2>{room?.code||roomCode}</h2></div><button className="secondary" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Kodu kopyala</button></div><div className="room-invite"><small>Arkadaşlarını bu bağlantıyla davet et</small><a href={roomInviteUrl} target="_blank" rel="noreferrer">{roomInviteUrl}</a><button className="primary" onClick={copyRoomInviteLink}>Bağlantıyı kopyala</button></div>{renderBoard(true)}<div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":"Rakip bekleniyor..."}</span><span>{status}</span></div></div><div className="panel game-info">{coachPanel()}<h3>Oda bilgileri</h3><div className="player-row"><div className="avatar">♔</div><div><b>{room?.host?.username||user?.username}</b><small>Beyaz</small></div><span className="online-dot"/></div><div className="player-row"><div className="avatar muted-avatar">♚</div><div><b>{room?.guest?.username||"Rakip bekleniyor..."}</b><small>Siyah</small></div>{room?.guest&&<span className="online-dot"/>}</div><div className="move-list"><b>Hamle geçmişi</b>{(moves||[]).map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div>
+      {page==="room"&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">ÖZEL ODA</span><h2>{room?.code||roomCode}</h2></div><button className="secondary" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Kodu kopyala</button></div><div className="room-invite"><small>Arkadaşlarını bu bağlantıyla davet et</small><a href={roomInviteUrl} target="_blank" rel="noreferrer">{roomInviteUrl}</a><button className="primary" onClick={copyRoomInviteLink}>Bağlantıyı kopyala</button></div>{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":"Rakip bekleniyor..."}</span><span>{status}</span></div></div><div className="panel game-info">{coachPanel()}<h3>Oda bilgileri</h3><div className="player-row"><div className="avatar">♔</div><div><b>{room?.host?.username||user?.username}</b><small>Beyaz</small></div><span className="online-dot"/></div><div className="player-row"><div className="avatar muted-avatar">♚</div><div><b>{room?.guest?.username||"Rakip bekleniyor..."}</b><small>Siyah</small></div>{room?.guest&&<span className="online-dot"/>}</div><div className="move-list"><b>Hamle geçmişi</b>{(moves||[]).map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div>
         <div className="chat-box"><b>Oda sohbeti</b><div className="chat-messages">{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={sendRoomChat}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..." disabled={socketStatus!=="connected"}/><button className="primary" disabled={socketStatus!=="connected"||!chatText.trim()}>Gönder</button></form><small className="muted">Sohbet bağlantısı: {socketStatus==="connected"?"Bağlı":socketStatus==="connecting"?"Bağlanıyor...":socketStatus==="disconnected"?"Bağlantı kesildi":"Bağlantı hatası"}</small></div>
         {room?.status==="playing"&&<button className="secondary full" onClick={()=>socket?.emit("game:resign",{code:room?.code})}>Pes et</button>}
         <button className="secondary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;setPage("online");setRoom(null);setChatMessages([]);}}>Odadan ayrıl</button></div></div>}
-      {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{renderBoard(true)}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info">{coachPanel()}<h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>{page==="game"&&<small className="muted">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle hesaplıyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}. İlk açılışta yaklaşık 1,7 MB indirilir.</small>}</div></div>}
+      {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info">{coachPanel()}<h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>{page==="game"&&<small className="muted">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle hesaplıyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}. İlk açılışta yaklaşık 1,7 MB indirilir.</small>}</div></div>}
       {page==="leaderboard"&&<div className="panel leaderboard"><span className="eyebrow">REKABET</span><h2>Oyuncu sıralaması</h2><div className="leader-head"><span>#</span><span>Oyuncu</span><span>ELO</span><span>Galibiyet</span></div>{leaderboard.map((u,i)=><div className="leader-row" key={u.id}><span>{i+1}</span><b>{u.username}{u.id===user?.id?" (Sen)":""}</b><strong>{u.rating}</strong><span>{u.wins}</span></div>)}{!leaderboard.length&&<p className="muted">Henüz sıralamada oyuncu yok. İlk hesabı açanlardan biri ol!</p>}</div>}
       {page==="friends"&&<div className="panel leaderboard"><span className="eyebrow">TOPLULUK</span><h2>Arkadaşlar</h2><form className="friend-form" onSubmit={sendFriendRequest}><label>Kullanıcı adıyla arkadaş ekle<input value={friendName} onChange={e=>setFriendName(e.target.value)} placeholder="Kullanıcı adı"/></label><button className="primary">İstek gönder</button></form><h3>Gelen istekler</h3>{friendRequests.map(f=><div className="leader-row" key={f.id}><b>{f.username}</b><span>{f.rating} ELO</span><button className="primary" onClick={()=>acceptFriend(f.id)}>Kabul et</button></div>)}{!friendRequests.length&&<p className="muted">Bekleyen arkadaşlık isteği yok.</p>}<h3>Arkadaş listen</h3>{friends.map(f=><div className="leader-row" key={f.id}><b>{f.username}</b><strong>{f.rating} ELO</strong><span>{f.wins} galibiyet</span></div>)}{!friends.length&&<p className="muted">Henüz arkadaş eklemedin.</p>}</div>}
       {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white.username}</b> <span>vs</span> <b>{m.black.username}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?m.white.username+" kazandı":m.black.username+" kazandı"}</strong><small>Oda: {m.roomCode} · {m.moves.length} yarım hamle</small></div>)}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış online maçın yok.</p>}</div>}
