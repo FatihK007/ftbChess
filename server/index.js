@@ -130,8 +130,11 @@ function dedupeDuplicateUsers(db) {
 
 async function initializeDatabase() {
   if (!pool) {
-    if (dedupeDuplicateUsers(memoryDB)) {
-      console.log("Yinelenen hesaplar birleştirildi.");
+    const deduped = dedupeDuplicateUsers(memoryDB);
+    const ratingsMigrated = migrateInitialRatings(memoryDB);
+    if (deduped || ratingsMigrated) {
+      if (deduped) console.log("Yinelenen hesaplar birleştirildi.");
+      if (ratingsMigrated) console.log("Başlangıç ELO değerleri bir kez güncellendi.");
       writeDB(memoryDB);
     }
     return;
@@ -144,11 +147,24 @@ async function initializeDatabase() {
   const result = await pool.query("SELECT data FROM ftbchess_state WHERE id = 1");
   if (result.rows.length) memoryDB = result.rows[0].data;
   else await pool.query("INSERT INTO ftbchess_state (id, data) VALUES (1, $1::jsonb)", [JSON.stringify(emptyDB())]);
-  if (dedupeDuplicateUsers(memoryDB)) {
+  const deduped = dedupeDuplicateUsers(memoryDB);
+  const ratingsMigrated = migrateInitialRatings(memoryDB);
+  if (deduped || ratingsMigrated) {
     await pool.query("UPDATE ftbchess_state SET data = $1::jsonb, updated_at = NOW() WHERE id = 1", [JSON.stringify(memoryDB)]);
-    console.log("Yinelenen hesaplar birleştirildi.");
+    if (deduped) console.log("Yinelenen hesaplar birleştirildi.");
+    if (ratingsMigrated) console.log("Başlangıç ELO değerleri bir kez güncellendi.");
   }
   console.log("Supabase PostgreSQL bağlantısı hazır.");
+}
+function migrateInitialRatings(db) {
+  if (db.ratingScaleMigrationV1) return false;
+  for (const user of (Array.isArray(db.users) ? db.users : [])) {
+    const rating = Number(user.rating);
+    if (rating === 1000) user.rating = 200;
+    else if (rating === 1012) user.rating = 262;
+  }
+  db.ratingScaleMigrationV1 = true;
+  return true;
 }
 const SECRET = process.env.JWT_SECRET || "CHANGE_THIS_SECRET_BEFORE_DEPLOYMENT";
 const app = express();
@@ -166,32 +182,41 @@ function auth(req, res, next) {
   try { req.user = jwt.verify(token, SECRET); next(); }
   catch { res.status(401).json({ error: "Oturum geçersiz. Yeniden giriş yap." }); }
 }
+const ratingOf = user => Number.isFinite(Number(user?.rating)) ? Number(user.rating) : 250;
 function safeUser(u) {
-  return { id:u.id, username:u.username, rating:u.rating||1000,
+  return { id:u.id, username:u.username, rating:ratingOf(u),
     wins:u.wins||0, losses:u.losses||0, draws:u.draws||0,
     friends:u.friends||[], friendRequests:u.friendRequests||[], createdAt:u.createdAt };
 }
 function findUser(db,id) { return db.users.find(u=>u.id===id); }
-function publicPlayer(u) { return { id:u.id, username:u.username, rating:u.rating||1000 }; }
-function roomView(r) { return { code:r.code, status:r.status, host:r.host, guest:r.guest, fen:r.fen, moves:r.moves, createdAt:r.createdAt }; }
+function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingOf(u) }; }
+function roomView(r) {
+  return {
+    code:r.code, status:r.status, host:r.host, guest:r.guest, fen:r.fen,
+    moves:r.moves, createdAt:r.createdAt, result:r.result||null,
+    timeControlMinutes:r.timeControlMinutes||10,
+    clock:r.clock ? {...r.clock} : null
+  };
+}
 function makeCode() {
   let code;
   do { code = "FTB-" + crypto.randomInt(10000,99999); } while(activeRooms.has(code));
   return code;
 }
-function updateResult(room, chess) {
+function updateResult(room, chess, forcedWinner=null) {
   if (room.resultSaved || !room.guest) return;
   room.resultSaved = true;
   const db=readDB(), white=findUser(db,room.host.id), black=findUser(db,room.guest.id);
   if (!white || !black) return;
   let result;
-  if (chess.isCheckmate()) result = chess.turn()==="w" ? "black" : "white";
+  if (forcedWinner) result = forcedWinner;
+  else if (chess.isCheckmate()) result = chess.turn()==="w" ? "black" : "white";
   else result = "draw";
-  const expectedW=1/(1+Math.pow(10,((black.rating||1000)-(white.rating||1000))/400));
+  const expectedW=1/(1+Math.pow(10,((ratingOf(black)-ratingOf(white)))/400));
   const expectedB=1-expectedW, k=24;
   const actualW=result==="white"?1:result==="black"?0:0.5, actualB=1-actualW;
-  white.rating=Math.max(100,Math.round((white.rating||1000)+k*(actualW-expectedW)));
-  black.rating=Math.max(100,Math.round((black.rating||1000)+k*(actualB-expectedB)));
+  white.rating=Math.max(100,Math.round(ratingOf(white)+k*(actualW-expectedW)));
+  black.rating=Math.max(100,Math.round(ratingOf(black)+k*(actualB-expectedB)));
   if(result==="white"){white.wins=(white.wins||0)+1;black.losses=(black.losses||0)+1;}
   else if(result==="black"){black.wins=(black.wins||0)+1;white.losses=(white.losses||0)+1;}
   else {white.draws=(white.draws||0)+1;black.draws=(black.draws||0)+1;}
@@ -235,7 +260,7 @@ app.post("/api/register", async(req,res)=>{
         error.status = 409;
         throw error;
       }
-      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:1000,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
+      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:250,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
       db.users.push(created);
       writeDB(db);
       return created;
@@ -291,7 +316,21 @@ app.post("/api/friends/accept",auth,(req,res)=>{
   writeDB(db);res.json({ok:true});
 });
 app.post("/api/rooms",auth,(req,res)=>{
-  const room={code:makeCode(),host:{id:req.user.id,username:req.user.username},guest:null,fen:new Chess().fen(),moves:[],status:"waiting",createdAt:Date.now(),resultSaved:false};
+  const requestedMinutes=Number(req.body?.timeControlMinutes||10);
+  const timeControlMinutes=[5,10,15,20].includes(requestedMinutes)?requestedMinutes:10;
+  const initialMs=timeControlMinutes*60*1000;
+  const room={
+    code:makeCode(),
+    host:{id:req.user.id,username:req.user.username},
+    guest:null,
+    fen:new Chess().fen(),
+    moves:[],
+    status:"waiting",
+    createdAt:Date.now(),
+    resultSaved:false,
+    timeControlMinutes,
+    clock:{whiteMs:initialMs,blackMs:initialMs,running:false,turnStartedAt:null}
+  };
   activeRooms.set(room.code,room);res.json({room:roomView(room)});
 });
 app.get("/api/rooms/public",auth,(req,res)=>{
@@ -329,7 +368,14 @@ io.on("connection",socket=>{
       ack?.({ok:false,error:message});
       return socket.emit("room:error",message);
     }
-    if(room.host.id!==socket.user.id&&!room.guest){room.guest={id:socket.user.id,username:socket.user.username};room.status="playing";}
+    if(room.host.id!==socket.user.id&&!room.guest){
+      room.guest={id:socket.user.id,username:socket.user.username};
+      room.status="playing";
+      if(room.clock&&!room.clock.running){
+        room.clock.running=true;
+        room.clock.turnStartedAt=Date.now();
+      }
+    }
     Promise.resolve(socket.join(room.code)).then(()=>{
       io.to(room.code).emit("room:update",roomView(room));
       ack?.({ok:true,room:roomView(room)});
@@ -343,15 +389,43 @@ io.on("connection",socket=>{
     if(!room||room.status!=="playing"||room.resultSaved)return;
     const isHost=room.host.id===socket.user.id,isGuest=room.guest?.id===socket.user.id;
     if(!isHost&&!isGuest)return;
-    const chess=new Chess(room.fen), whiteTurn=chess.turn()==="w";
+    const chess=new Chess(room.fen), movingSide=chess.turn(), whiteTurn=movingSide==="w";
     if((whiteTurn&&!isHost)||(!whiteTurn&&!isGuest))return socket.emit("game:error","Sıra rakibinde.");
+
+    const now=Date.now();
+    if(room.clock?.running&&room.clock.turnStartedAt){
+      const clockSide=movingSide==="w"?"white":"black";
+      const remainingKey=clockSide+"Ms";
+      room.clock[remainingKey]=Math.max(0,room.clock[remainingKey]-(now-room.clock.turnStartedAt));
+      room.clock.turnStartedAt=null;
+      if(room.clock[remainingKey]<=0){
+        room.clock.running=false;
+        room.status="finished";
+        updateResult(room,chess,movingSide==="w"?"black":"white");
+        io.to(room.code).emit("room:update",roomView(room));
+        return;
+      }
+    }
+
     try{
       const move=chess.move({from,to,promotion:promotion||"q"});
-      if(!move)return;
+      if(!move){
+        if(room.clock?.running) room.clock.turnStartedAt=now;
+        return;
+      }
       room.fen=chess.fen();room.moves.push(move.san);
-      if(chess.isGameOver()){room.status="finished";updateResult(room,chess);}
+      if(chess.isGameOver()){
+        room.status="finished";
+        if(room.clock){room.clock.running=false;room.clock.turnStartedAt=null;}
+        updateResult(room,chess);
+      }else if(room.clock?.running){
+        room.clock.turnStartedAt=now;
+      }
       io.to(room.code).emit("room:update",{...roomView(room),lastMove:move.san,lastMoveFrom:move.from,lastMoveTo:move.to,lastMovePiece:move.piece,lastMoveColor:move.color,lastMovePromotion:move.promotion||null,result:room.result||null});
-    }catch{socket.emit("game:error","Geçersiz hamle.");}
+    }catch{
+      if(room.clock?.running) room.clock.turnStartedAt=now;
+      socket.emit("game:error","Geçersiz hamle.");
+    }
   });
   socket.on("game:resign",({code}={})=>{
     const room=activeRooms.get(String(code||"").toUpperCase());
@@ -362,9 +436,10 @@ io.on("connection",socket=>{
     // A resignation is recorded as a decisive result; rating/stat updates share the normal result path.
     chess.load("8/8/8/8/8/8/4k3/4K3 w - - 0 1");
     room.status="finished";room.resignedBy=socket.user.id;
+    if(room.clock){room.clock.running=false;room.clock.turnStartedAt=null;}
     const db=readDB(),white=findUser(db,room.host.id),black=findUser(db,room.guest.id);
     if(white&&black){
-      const winner=isHost?"black":"white",ew=1/(1+Math.pow(10,((black.rating||1000)-(white.rating||1000))/400)),eb=1-ew,k=24;
+      const winner=isHost?"black":"white",ew=1/(1+Math.pow(10,(ratingOf(black)-ratingOf(white))/400)),eb=1-ew,k=24;
       white.rating=Math.max(100,Math.round((white.rating||1000)+k*((winner==="white"?1:0)-ew)));
       black.rating=Math.max(100,Math.round((black.rating||1000)+k*((winner==="black"?1:0)-eb)));
       if(winner==="white"){white.wins=(white.wins||0)+1;black.losses=(black.losses||0)+1;}else{black.wins=(black.wins||0)+1;white.losses=(white.losses||0)+1;}
@@ -379,6 +454,7 @@ io.on("connection",socket=>{
     socket.leave(room.code);
     if(room.guest?.id===socket.user.id){
       room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;
+      if(room.clock){const fullMs=room.timeControlMinutes*60*1000;room.clock.whiteMs=fullMs;room.clock.blackMs=fullMs;room.clock.running=false;room.clock.turnStartedAt=null;}
       io.to(room.code).emit("room:update",roomView(room));
     }else if(room.host.id===socket.user.id){
       activeRooms.delete(room.code);
@@ -404,6 +480,26 @@ io.on("connection",socket=>{
     ack?.({ok:true});
   });
 });
+
+const clockInterval=setInterval(()=>{
+  const now=Date.now();
+  for(const room of activeRooms.values()){
+    if(room.status!=="playing"||!room.clock?.running||!room.clock.turnStartedAt) continue;
+    let side;
+    try{side=new Chess(room.fen).turn();}catch{continue;}
+    const key=(side==="w"?"white":"black")+"Ms";
+    const remaining=room.clock[key]-(now-room.clock.turnStartedAt);
+    if(remaining<=0){
+      room.clock[key]=0;
+      room.clock.running=false;
+      room.clock.turnStartedAt=null;
+      room.status="finished";
+      updateResult(room,new Chess(room.fen),side==="w"?"black":"white");
+      io.to(room.code).emit("room:update",roomView(room));
+    }
+  }
+},500);
+clockInterval.unref?.();
 
 const PORT=process.env.PORT||3001;
 initializeDatabase().then(() => {
