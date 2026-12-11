@@ -328,6 +328,8 @@ function createInvitedRoom(owner,timeControlMinutes){
     createdAt:Date.now(),
     resultSaved:false,
     timeControlMinutes:selected,
+    hostConnected:false,
+    guestConnected:false,
     clock:{whiteMs:initialMs,blackMs:initialMs,running:false,turnStartedAt:null}
   };
   activeRooms.set(room.code,room);
@@ -449,6 +451,8 @@ app.post("/api/rooms",auth,(req,res)=>{
     createdAt:Date.now(),
     resultSaved:false,
     timeControlMinutes,
+    hostConnected:false,
+    guestConnected:false,
     clock:{whiteMs:initialMs,blackMs:initialMs,running:false,turnStartedAt:null}
   };
   activeRooms.set(room.code,room);res.json({room:roomView(room)});
@@ -490,13 +494,16 @@ io.on("connection",socket=>{
       ack?.({ok:false,error:message});
       return socket.emit("room:error",message);
     }
-    if(room.host.id!==socket.user.id&&!room.guest){
-      room.guest={id:socket.user.id,username:socket.user.username};
+    if(room.host.id===socket.user.id){
+      room.hostConnected=true;
+    }else{
+      if(!room.guest) room.guest={id:socket.user.id,username:socket.user.username};
+      room.guestConnected=true;
       room.status="playing";
-      if(room.clock&&!room.clock.running){
-        room.clock.running=true;
-        room.clock.turnStartedAt=Date.now();
-      }
+    }
+    if(room.hostConnected&&room.guestConnected&&room.clock&&!room.clock.running){
+      room.clock.running=true;
+      room.clock.turnStartedAt=Date.now();
     }
     Promise.resolve(socket.join(room.code)).then(()=>{
       io.to(room.code).emit("room:update",roomView(room));
