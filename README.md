@@ -76,13 +76,13 @@ Difficulty profiles:
 
 The engine is GPL-3.0 licensed. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and the copied `public/stockfish/COPYING.txt` license file.
 
-## Free local AI chess coach
+## Fast local chess coach
 
-The in-game chat uses the open-source Qwen2.5-0.5B-Instruct model locally in the player's browser through WebLLM and WebGPU. It does not call a paid hosted AI API and does not require an API key or ftbChess account. On first use, the browser downloads the model and caches it on the device. A WebGPU-compatible browser and supported GPU are required.
+The coach uses the Stockfish engine already bundled with ftbChess. It runs locally in a Web Worker, requires no API key, paid service, language-model download, or account, and does not send board positions to a hosted AI service.
 
-Move feedback and position evaluation use Stockfish directly, rather than waiting for a language model to generate a paragraph after every move. The coach shows a fast engine evaluation, a principal continuation, and an approximate move-quality label based on the change in evaluation. These labels are ftbChess estimates and are not a claim of exact Chess.com classification parity. User chat uses streamed output so text appears as it is generated.
+The preset actions calculate directly from the current position and return concise results: last-move review, best continuation, a defensive reply to threats, or a short principal-variation plan. These responses are chess-engine analysis, not free-form language-model conversation. Move-quality labels are approximate ftbChess estimates, not a claim of exact Chess.com classification parity.
 
-The computer opponent remains Stockfish. The local language model handles natural-language questions; Stockfish handles chess calculation and move selection.
+The computer opponent also uses Stockfish.
 
 ## Captured piece scoring
 
