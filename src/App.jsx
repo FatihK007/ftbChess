@@ -780,6 +780,51 @@ function App() {
     if(pageRef.current!=="game"||current.isGameOver()) return;
     startStockfishSearch(current.fen());
   }
+  function checkedKingSquare(position){
+    if(!position?.isCheck?.())return null;
+    const color=position.turn();
+    for(let rank=8;rank>=1;rank--){
+      for(let file=0;file<8;file++){
+        const square=squareNames[file]+rank;
+        const piece=position.get(square);
+        if(piece?.type==="k"&&piece.color===color)return square;
+      }
+    }
+    return null;
+  }
+  function flashCheckWarning(position){
+    if(!position?.isCheck?.())return;
+    const kingSquare=checkedKingSquare(position);
+    if(kingSquare){
+      setCheckWarningSquare(kingSquare);
+      if(checkWarningTimerRef.current)window.clearTimeout(checkWarningTimerRef.current);
+      checkWarningTimerRef.current=window.setTimeout(()=>setCheckWarningSquare(null),1000);
+    }
+    try{
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return;
+      const audio=new AudioContextClass();
+      const play=()=>{
+        [0,0.14].forEach((delay,index)=>{
+          const oscillator=audio.createOscillator();
+          const gain=audio.createGain();
+          const start=audio.currentTime+delay;
+          oscillator.type="square";
+          oscillator.frequency.setValueAtTime(index===0?235:175,start);
+          gain.gain.setValueAtTime(0.0001,start);
+          gain.gain.exponentialRampToValueAtTime(0.055,start+0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001,start+0.085);
+          oscillator.connect(gain);
+          gain.connect(audio.destination);
+          oscillator.start(start);
+          oscillator.stop(start+0.09);
+        });
+        window.setTimeout(()=>audio.close().catch(()=>{}),500);
+      };
+      if(audio.state==="suspended")audio.resume().then(play).catch(()=>audio.close().catch(()=>{}));
+      else play();
+    }catch{}
+  }
   function clickSquare(square){
     if(page==="room"||(page!=="training"&&game.isGameOver()))return;
     const p=game.get(square);
@@ -813,8 +858,18 @@ function App() {
       }
       return;
     }
-    if(selected){const possible=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(possible){requestBoardMove(selected,square);return;}}
-    if(p&&p.color===game.turn()&&(page!=="game"||p.color==="w"))setSelected(square);else setSelected(null);
+    if(selected){
+      const possible=game.moves({square:selected,verbose:true}).find(m=>m.to===square);
+      if(possible){requestBoardMove(selected,square);return;}
+      if(game.isCheck()&&(!p||p.color!==game.turn()))flashCheckWarning(game);
+    }
+    if(p&&p.color===game.turn()&&(page!=="game"||p.color==="w")){
+      if(game.isCheck()&&!game.moves({square,verbose:true}).length)flashCheckWarning(game);
+      setSelected(square);
+    }else{
+      if(game.isCheck()&&!selected)flashCheckWarning(game);
+      setSelected(null);
+    }
   }
   function playRoomMove(from,to,promotion="q"){
     socket?.emit("game:move",{code:room?.code,from,to,promotion});setSelected(null);
@@ -995,6 +1050,7 @@ function App() {
   }
   function renderBoard(interactive=true){
     const rows=[];
+    const checkedKing=checkedKingSquare(displayGame);
     // Online maçta siyah oyuncu tahtayı kendi tarafından görür.
     const blackPerspective=(page==="room"&&room?.guest?.id===user?.id)||(page==="local"&&displayGame.turn()==="b");
     const promotionVisual=promotionRequest?(()=>{
@@ -1007,7 +1063,7 @@ function App() {
       const sq=squareNames[file]+rank;
       const p=displayGame.get(sq);
       const legal=selected?displayGame.moves({square:selected,verbose:true}).some(m=>m.to===sq):false;
-      rows.push(<button key={sq} className={`square ${(rank+file)%2===0?"light":"dark"} ${selected===sq?"selected":""} ${legal?"legal":""}`} onClick={()=>{
+      rows.push(<button key={sq} className={`square ${(rank+file)%2===0?"light":"dark"} ${selected===sq?"selected":""} ${legal?"legal":""} ${checkedKing===sq?"in-check":""} ${checkWarningSquare===sq?"check-warning":""}`} onClick={()=>{
         if(!interactive)return;
         if(page==="room"){
           const myColor=room?.host?.id===user?.id?"w":"b";
@@ -1015,9 +1071,17 @@ function App() {
           if(selected){
             const m=displayGame.moves({square:selected,verbose:true}).find(x=>x.to===sq);
             if(m)requestBoardMove(selected,sq);
-            else if(p&&p.color===myColor)setSelected(sq);
-            else setSelected(null);
-          }else if(p&&p.color===myColor)setSelected(sq);
+            else if(p&&p.color===myColor){
+              if(displayGame.isCheck()&&!displayGame.moves({square:sq,verbose:true}).length)flashCheckWarning(displayGame);
+              setSelected(sq);
+            }else{
+              if(displayGame.isCheck())flashCheckWarning(displayGame);
+              setSelected(null);
+            }
+          }else if(p&&p.color===myColor){
+            if(displayGame.isCheck()&&!displayGame.moves({square:sq,verbose:true}).length)flashCheckWarning(displayGame);
+            setSelected(sq);
+          }else if(displayGame.isCheck())flashCheckWarning(displayGame);
         }else clickSquare(sq);
       }} aria-label={sq}>
         {p&&!(pieceFlight&&(pieceFlight.from===sq||pieceFlight.to===sq))&&<span className={p.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[p.color+p.type]}</span>}
