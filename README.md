@@ -65,3 +65,14 @@ Copy `.env.example` and configure:
 - `JWT_SECRET` long random secret
 - `FTB_DATA_DIR` writable local data folder
 - `VITE_API_URL` API base URL for the web build
+
+## Stockfish computer opponent
+
+The computer opponent uses Stockfish.js 19.0.2 in a browser Web Worker with the lite, single-threaded WebAssembly build. During `npm install`, `scripts/copy-stockfish.mjs` copies the engine JavaScript, matching WASM file, and upstream license text into `public/stockfish/`. Vite then includes these static files in `dist/` for both Vercel and the Electron installer.
+
+Difficulty profiles:
+- Easy: Stockfish Skill Level 2, depth 9
+- Medium: Skill Level 8, depth 13
+- Hard: Skill Level 16, depth 17
+
+The engine is GPL-3.0 licensed. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and the copied `public/stockfish/COPYING.txt` license file.
