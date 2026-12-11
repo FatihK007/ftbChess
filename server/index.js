@@ -96,7 +96,7 @@ function dedupeDuplicateUsers(db) {
     const canonical = ordered[0];
     canonicalByRoot.set(root, canonical);
     for (const user of group) idMap.set(user.id, canonical.id);
-    canonical.rating = Math.max(...group.map(user => Number(user.rating) || 1000));
+    canonical.rating = Math.max(...group.map(user => Number(user.rating) || 250));
     canonical.wins = group.reduce((sum, user) => sum + (Number(user.wins) || 0), 0);
     canonical.losses = group.reduce((sum, user) => sum + (Number(user.losses) || 0), 0);
     canonical.draws = group.reduce((sum, user) => sum + (Number(user.draws) || 0), 0);
@@ -441,8 +441,8 @@ io.on("connection",socket=>{
     const db=readDB(),white=findUser(db,room.host.id),black=findUser(db,room.guest.id);
     if(white&&black){
       const winner=isHost?"black":"white",ew=1/(1+Math.pow(10,(ratingOf(black)-ratingOf(white))/400)),eb=1-ew,k=24;
-      white.rating=Math.max(100,Math.round((white.rating||1000)+k*((winner==="white"?1:0)-ew)));
-      black.rating=Math.max(100,Math.round((black.rating||1000)+k*((winner==="black"?1:0)-eb)));
+      white.rating=Math.max(100,Math.round(ratingOf(white)+k*((winner==="white"?1:0)-ew)));
+      black.rating=Math.max(100,Math.round(ratingOf(black)+k*((winner==="black"?1:0)-eb)));
       if(winner==="white"){white.wins=(white.wins||0)+1;black.losses=(black.losses||0)+1;}else{black.wins=(black.wins||0)+1;white.losses=(white.losses||0)+1;}
       db.matches.unshift({id:crypto.randomUUID(),roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result:winner,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString(),resignation:true});
       writeDB(db);room.result=winner;room.resultSaved=true;
