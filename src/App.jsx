@@ -73,6 +73,7 @@ function App() {
     },390);
   }
   async function requestCoachAnswer({question,mode="chat",fen=board,moveList=moves,history=coachChat}){
+    if(!token) throw new Error("Gerçek AI koçunu kullanmak için hesabına giriş yapmalısın.");
     const headers={"Content-Type":"application/json"};
     if(token) headers.Authorization="Bearer "+token;
     const response=await fetch(API+"/api/coach",{
