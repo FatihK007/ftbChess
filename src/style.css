@@ -264,3 +264,52 @@
 @keyframes king-check-alert{0%,100%{background:#ff777d!important}50%{background:#ef2638!important;box-shadow:inset 0 0 0 5px #8b101b,0 0 24px #f04452}}
 .game-result-banner{display:flex;justify-content:center;align-items:center;margin:14px 0 3px;padding:16px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:12px;background:linear-gradient(110deg,var(--panel2),var(--panel));color:var(--text);font:800 22px Manrope;text-align:center;animation:result-pop .35s ease-out}
 @keyframes result-pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+
+/* Private administrator access and player controls */
+.admin-login-panel{width:min(100%,420px);padding:28px}
+.admin-login-panel h2{font:800 26px Manrope;margin:10px 0}
+.admin-login-panel>p{color:var(--muted);font-size:13px;line-height:1.5}
+.admin-login-panel label,.admin-toolbar label,.admin-player-rating label{display:grid;gap:7px;color:var(--muted);font-size:11px;font-weight:800}
+.admin-login-panel input,.admin-toolbar input,.admin-player-rating input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);outline:none}
+.admin-login-panel input:focus,.admin-toolbar input:focus,.admin-player-rating input:focus{border-color:var(--accent)}
+.admin-login-panel .primary{margin-top:17px}
+.admin-page{max-width:1100px;margin:0 auto;padding-bottom:28px}
+.admin-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px;padding:24px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(115deg,var(--panel2),var(--panel))}
+.admin-hero h2{font:800 26px Manrope;margin:8px 0}
+.admin-hero p{margin:0;color:var(--muted);font-size:13px}
+.admin-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) auto;align-items:end;gap:12px;margin:0 0 17px}
+.admin-count{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:800}
+.admin-message{margin:12px 0;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font-size:12px}
+.admin-player-list{display:grid;gap:10px}
+.admin-player-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(205px,auto) auto;align-items:center;gap:14px;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.admin-player-info{display:grid;gap:5px;min-width:0}
+.admin-player-info>b{font-size:14px;overflow-wrap:anywhere}
+.admin-player-info>small{color:var(--muted);font-size:10px}
+.admin-status{width:max-content;padding:4px 8px;border-radius:999px;background:#1c9b6220;color:#36b77e;font-size:10px;font-weight:800}
+.admin-status.banned{background:#e3484820;color:#f07575}
+.admin-player-rating{display:flex;align-items:end;gap:8px}
+.admin-player-rating label{width:92px}
+.admin-player-rating input{padding:9px}
+.admin-player-rating button,.admin-player-row>.danger-button{white-space:nowrap}
+.danger-button{padding:10px 13px;border:1px solid #cf4545;border-radius:9px;background:#c93f4930;color:#ef777d;font-size:11px;font-weight:800}
+.admin-player-row button:disabled{opacity:.55;cursor:wait}
+@media(max-width:760px){
+ .admin-toolbar{grid-template-columns:1fr 1fr}
+ .admin-count{grid-column:1/-1}
+ .admin-player-row{grid-template-columns:1fr auto}
+ .admin-player-info{grid-column:1/-1}
+ .admin-player-rating{grid-column:1}
+ .admin-player-row>.danger-button,.admin-player-row>button{grid-column:2}
+ .admin-hero{align-items:stretch;flex-direction:column}
+}
+@media(max-width:440px){
+ .admin-toolbar{grid-template-columns:1fr}
+ .admin-count{grid-column:auto}
+ .admin-player-row{grid-template-columns:1fr}
+ .admin-player-rating{grid-column:auto}
+ .admin-player-row>.danger-button,.admin-player-row>button{grid-column:auto;width:100%}
+ .admin-player-rating label{flex:1}
+ .admin-player-rating button{flex:1}
+ .admin-hero h2{font-size:22px}
+}
