@@ -189,10 +189,11 @@ function auth(req, res, next) {
     next();
   } catch { res.status(401).json({ error: "Oturum geçersiz. Yeniden giriş yap." }); }
 }
+const adminJwtSecret=()=>crypto.createHash("sha256").update("ftbChess-admin:"+String(process.env.FTB_ADMIN_PASSWORD||"")).digest("hex");
 function adminAuth(req,res,next){
   const token=(req.headers.authorization||"").replace(/^Bearer /,"");
   try{
-    const identity=jwt.verify(token,SECRET);
+    const identity=jwt.verify(token,adminJwtSecret());
     if(identity.role!=="admin")return res.status(403).json({error:"Yönetici yetkisi gerekli."});
     req.admin=identity;
     next();
@@ -317,7 +318,7 @@ app.post("/api/admin/login",(req,res)=>{
     return res.status(401).json({error:"Yönetici şifresi hatalı."});
   }
   adminLoginAttempts.delete(ip);
-  const token=jwt.sign({id:"ftb-admin",username:"Yönetici",role:"admin"},SECRET,{expiresIn:"8h"});
+  const token=jwt.sign({id:"ftb-admin",username:"Yönetici",role:"admin"},adminJwtSecret(),{expiresIn:"8h"});
   res.json({token,expiresIn:28800});
 });
 app.get("/api/admin/users",adminAuth,(req,res)=>{
