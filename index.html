@@ -24,29 +24,64 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "ftbChess",
-        "alternateName": ["ftb chess", "ftbChess satranç"],
-        "url": "https://ftb-chess.vercel.app/",
-        "inLanguage": "tr-TR",
-        "description": "Ücretsiz online satranç platformu. Arkadaşlarla maç, bilgisayara karşı oyun ve Stockfish hamle analizi."
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "ftbChess",
-        "applicationCategory": "GameApplication",
-        "operatingSystem": "Web",
-        "inLanguage": "tr-TR",
-        "url": "https://ftb-chess.vercel.app/",
-        "description": "Ücretsiz online satranç oyunu. Arkadaşlarla online 1v1, yerel 1v1 ve Stockfish ile bilgisayara karşı satranç.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "TRY"
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://ftb-chess.vercel.app/#website",
+            "name": "ftbChess",
+            "alternateName": ["ftb chess", "ftbChess satranç"],
+            "url": "https://ftb-chess.vercel.app/",
+            "inLanguage": "tr-TR",
+            "description": "ftbChess, ücretsiz online satranç oynama ve Stockfish ile pratik yapma platformudur."
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://ftb-chess.vercel.app/#webpage",
+            "url": "https://ftb-chess.vercel.app/",
+            "name": "ftbChess | Ücretsiz Online Satranç Oyunu",
+            "description": "Arkadaşlarınla online satranç oyna, yerel iki kişilik maç yap ve Stockfish bilgisayar rakibine karşı pratik yap.",
+            "inLanguage": "tr-TR",
+            "isPartOf": {
+              "@id": "https://ftb-chess.vercel.app/#website"
+            },
+            "mainEntity": {
+              "@id": "https://ftb-chess.vercel.app/#application"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://ftb-chess.vercel.app/#application",
+            "name": "ftbChess",
+            "alternateName": ["ftb chess", "ftbChess satranç"],
+            "url": "https://ftb-chess.vercel.app/",
+            "applicationCategory": "GameApplication",
+            "applicationSubCategory": "Online chess game",
+            "operatingSystem": "Any modern web browser",
+            "browserRequirements": "Requires JavaScript and an internet connection.",
+            "inLanguage": "tr-TR",
+            "isAccessibleForFree": true,
+            "description": "Ücretsiz online satranç uygulaması. Arkadaşlarla özel odalarda 1'e 1 maç, yerel iki kişilik oyun ve Stockfish ile bilgisayara karşı pratik sunar.",
+            "featureList": [
+              "Arkadaşlarla çevrim içi özel satranç odaları",
+              "Gerçek zamanlı satranç hamlesi eşitleme",
+              "Çevrim içi maç sohbeti",
+              "ELO puanı ve maç geçmişi",
+              "Oyuncu sıralaması ve arkadaş sistemi",
+              "Aynı cihazda iki kişilik satranç",
+              "Stockfish ile bilgisayara karşı üç zorluk seviyesinde oyun",
+              "Stockfish destekli hamle değerlendirmesi"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "TRY",
+              "url": "https://ftb-chess.vercel.app/"
+            },
+            "mainEntityOfPage": {
+              "@id": "https://ftb-chess.vercel.app/#webpage"
+            }
+          }
+        ]
       }
     </script>
   </head>
