@@ -11,7 +11,7 @@ const PRACTICE_EXERCISES = [
   {id:"p-1",category:"Piyon",icon:"♙",level:"Başlangıç",title:"İki kare ilerle",description:"e2 karesindeki piyonunu e4 karesine sür. Açılışta merkez kontrolünü öğren.",fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",from:"e2",to:"e4",success:"Piyonunu iki kare ilerlettin. Merkez mücadelesine katıldın."},
   {id:"p-2",category:"Piyon",icon:"♙",level:"Başlangıç",title:"Tek kare ilerle",description:"e2 piyonunu bir kare ileri, e3 karesine taşı.",fen:"4k3/8/8/8/8/8/4P3/K7 w - - 0 1",from:"e2",to:"e3",success:"Doğru! Piyonlar düz ilerler ve normalde bir kare gider."},
   {id:"p-3",category:"Piyon",icon:"♙",level:"Orta",title:"Çapraz taş al",description:"e4 karesindeki piyonunla d5 karesindeki rakip taşını al.",fen:"7k/8/8/3p4/4P3/8/8/K7 w - - 0 1",from:"e4",to:"d5",success:"Güzel! Piyon rakip taşı çapraz alır."},
-  {id:"p-4",category:"Piyon",icon:"♙",level:"Orta",title:"Piyonu terfi ettir",description:"a7 piyonunu son sıraya ulaştır ve vezire terfi ettir.",fen:"7k/P7/8/8/8/8/8/K7 w - - 0 1",from:"a7",to:"a8",promotion:"q",success:"Terfi! Son sıraya ulaşan piyon vezire dönüştü."},
+  {id:"p-4",category:"Piyon",icon:"♙",level:"Orta",title:"Piyonu terfi ettir",description:"a7 piyonunu son sıraya ulaştır. Terfi ekranından vezir, kale, fil veya at seçebilirsin.",fen:"7k/P7/8/8/8/8/8/K7 w - - 0 1",from:"a7",to:"a8",promotion:"q",success:"Piyonun terfi etti! İstediğin taşı seçerek terfi edebilirsin."},
   {id:"p-5",category:"Piyon",icon:"♙",level:"İleri",title:"Geçerken al",description:"e5 karesindeki piyonunla d5 karesindeki rakip piyonu geçerken alarak d6 karesine git.",fen:"7k/8/8/3pP3/8/8/8/K7 w - d6 0 1",from:"e5",to:"d6",success:"En passant! Geçerken alma hamlesini doğru yaptın."},
   {id:"n-1",category:"At",icon:"♘",level:"Başlangıç",title:"L şeklinde ilerle",description:"b1 karesindeki atını c3 karesine götür. Atın L şeklinde hareket ettiğini hatırla.",fen:"7k/8/8/8/8/8/8/1N5K w - - 0 1",from:"b1",to:"c3",success:"Doğru! At, taşların üzerinden atlayabilen tek taştır."},
   {id:"n-2",category:"At",icon:"♘",level:"Başlangıç",title:"Merkeze yerleş",description:"d4 karesindeki atını f5 karesine geliştir.",fen:"7k/8/8/8/3N4/8/8/K7 w - - 0 1",from:"d4",to:"f5",success:"Atını etkin bir merkeze yerleştirdin."},
@@ -765,7 +765,6 @@ function App() {
       const exercise=PRACTICE_EXERCISES.find(item=>item.id===practiceExerciseId);
       setPracticeSolved(true);
       setPracticeFeedback(pieceType==="q"?"Piyon vezire terfi etti!":`Piyon ${({r:"kaleye",b:"file",n:"ata"})[pieceType]} terfi etti. Doğru seçim!`);
-      if(exercise?.id==="p-4"&&pieceType!=="q")setPracticeFeedback("Piyon seçtiğin taşa terfi etti. Bu alıştırmada vezir terfisi hedeflenmişti.");
     }
   }
 
