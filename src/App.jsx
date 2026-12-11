@@ -69,6 +69,9 @@ function App() {
   const [leaderboard,setLeaderboard] = useState([]);
   const [friends,setFriends] = useState([]);
   const [friendRequests,setFriendRequests] = useState([]);
+  const [incomingGameInvites,setIncomingGameInvites] = useState([]);
+  const [acceptedGameInvites,setAcceptedGameInvites] = useState([]);
+  const [sendingInviteTo,setSendingInviteTo] = useState("");
   const [friendName,setFriendName] = useState("");
   const [matchHistory,setMatchHistory] = useState([]);
   const [chatMessages,setChatMessages] = useState([]);
@@ -415,6 +418,12 @@ function App() {
     fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()).then(d=>{ if(d.user)setUser(d.user); else logout(); }).catch(()=>setError("Sunucuya bağlanılamadı."));
   },[token]);
   useEffect(()=>{
+    if(!token) return;
+    loadGameInvites();
+    const refresh=setInterval(loadGameInvites,12000);
+    return ()=>clearInterval(refresh);
+  },[token]);
+  useEffect(()=>{
     if(page!=="online"||!token) return;
     loadPublicRooms();
     const refreshId=setInterval(()=>loadPublicRooms(true),8000);
@@ -454,7 +463,15 @@ function App() {
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
       if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);
     });
-    s.on("room:error",setError);
+    s.on("friend-invite:new",invite=>{
+      setIncomingGameInvites(items=>items.some(item=>item.id===invite.id)?items:[invite,...items]);
+      if(pageRef.current!=="home") setNotice(invite.fromUsername+" sana "+invite.timeControlMinutes+" dakikalık maç daveti gönderdi. Ana ekranda bekliyor.");
+    });
+    s.on("friend-invite:accepted",invite=>{
+      setAcceptedGameInvites(items=>items.some(item=>item.id===invite.id)?items:[invite,...items]);
+      if(pageRef.current!=="home") setNotice(invite.fromUsername+" maç davetini kabul etti. Ana ekranda odaya katılabilirsin.");
+    });
+        s.on("room:error",setError);
     s.on("game:error",setError);
     s.on("room:chat",m=>setChatMessages(v=>[...v,m].slice(-100)));
     return ()=>{
@@ -672,6 +689,67 @@ function App() {
       setPendingInvite("");
     });
   },[pendingInvite,token,socketStatus]);
+  async function loadGameInvites(){
+    if(!token) return;
+    try{
+      const r=await fetch(API+"/api/friends/invites",{headers:{Authorization:"Bearer "+token}});
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.error||"Davetler yüklenemedi.");
+      setIncomingGameInvites(d.incoming||[]);
+      setAcceptedGameInvites(d.accepted||[]);
+    }catch(e){
+      setError(e.message);
+    }
+  }
+  async function sendGameInvite(friend){
+    if(sendingInviteTo) return;
+    setSendingInviteTo(friend.id);
+    try{
+      const r=await fetch(API+"/api/friends/invite",{
+        method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+        body:JSON.stringify({friendId:friend.id,timeControlMinutes:roomTimeControl})
+      });
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.error||"Davet gönderilemedi.");
+      setNotice(d.message||friend.username+" oyuncusuna davet gönderildi.");
+      await loadGameInvites();
+    }catch(e){setError(e.message);}
+    finally{setSendingInviteTo("");}
+  }
+  async function acceptGameInvite(invite){
+    try{
+      const r=await fetch(API+"/api/friends/invites/"+encodeURIComponent(invite.id)+"/accept",{
+        method:"POST",headers:{Authorization:"Bearer "+token}
+      });
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.error||"Davet kabul edilemedi.");
+      setIncomingGameInvites(items=>items.filter(item=>item.id!==invite.id));
+      await joinRoomByCode(d.roomCode);
+    }catch(e){setError(e.message);await loadGameInvites();}
+  }
+  async function dismissGameInvite(inviteId){
+    try{
+      const r=await fetch(API+"/api/friends/invites/"+encodeURIComponent(inviteId)+"/dismiss",{
+        method:"POST",headers:{Authorization:"Bearer "+token}
+      });
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.error||"Davet kaldırılamadı.");
+      setIncomingGameInvites(items=>items.filter(item=>item.id!==inviteId));
+      setAcceptedGameInvites(items=>items.filter(item=>item.id!==inviteId));
+    }catch(e){setError(e.message);}
+  }
+  async function joinAcceptedInvite(invite){
+    await dismissGameInvite(invite.id);
+    await joinRoomByCode(invite.roomCode);
+  }
+  function startPractice(){
+    cancelStockfishSearch();
+    setBoard(new Chess().fen());
+    setMoves([]);
+    setSelected(null);
+    setPage("game");
+  }
   async function loadFriends(){
     try{const r=await fetch(API+"/api/friends",{headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok)throw new Error(d.error);setFriends(d.friends||[]);setFriendRequests(d.requests||[]);setPage("friends");}catch(e){setError(e.message);}
   }
@@ -782,6 +860,7 @@ function App() {
       <div className="brand"><div className="brand-icon">♟</div><div><b>ftbChess</b><small>PLAY • THINK • WIN</small></div></div>
       <nav>
         <button className={page==="home"?"active":""} onClick={()=>setPage("home")}>⌂ <span>Ana sayfa</span></button>
+        <button className={page==="practice"?"active":""} onClick={()=>setPage("practice")}>✦ <span>Pratik alanı</span></button>
         <button onClick={()=>setPage("game")}>♟ <span>Bilgisayara karşı</span></button>
         <button onClick={()=>setPage("online")}>◎ <span>Online 1v1</span></button>
         <button onClick={startLocal}>▦ <span>Çevrimdışı 1v1</span></button>
@@ -795,17 +874,29 @@ function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
+      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
       {error&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
       {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
       {page==="home"&&<div className="page">
         <section className="hero"><div><span className="pill">♟ YENİ NESİL SATRANÇ</span><h2>Her hamle<br/><em>bir strateji.</em></h2><p>Arkadaşlarınla yarış, yapay zekâya karşı geliş ve sıralamada yüksel.</p><div className="hero-actions"><button className="primary" onClick={()=>setPage("online")}>Online oyna <b>→</b></button><button className="secondary" onClick={()=>{setPage("game");setBoard(new Chess().fen());setMoves([]);}}>Bilgisayara karşı</button></div></div><div className="hero-art"><div className="hero-orbit">♞</div><div className="hero-caption">THINK TWO MOVES AHEAD</div></div></section>
+        {(incomingGameInvites.length>0||acceptedGameInvites.length>0)&&<section className="home-invites">
+          <div className="home-invites-heading"><div><span className="eyebrow">ARKADAŞ DAVETLERİ</span><h2>Maç davetlerin</h2></div><span className="invite-count">{incomingGameInvites.length+acceptedGameInvites.length}</span></div>
+          {incomingGameInvites.map(invite=><div className="home-invite-row" key={invite.id}>
+            <div className="home-invite-copy"><b>{invite.fromUsername}</b><small>Sana {invite.timeControlMinutes} dakikalık satranç maçı gönderdi.</small></div>
+            <div className="home-invite-actions"><button className="primary" onClick={()=>acceptGameInvite(invite)}>Kabul et</button><button className="secondary" onClick={()=>dismissGameInvite(invite.id)}>Reddet</button></div>
+          </div>)}
+          {acceptedGameInvites.map(invite=><div className="home-invite-row accepted" key={invite.id}>
+            <div className="home-invite-copy"><b>{invite.fromUsername} davetini kabul etti!</b><small>{invite.timeControlMinutes} dakikalık oda hazır.</small></div>
+            <div className="home-invite-actions"><button className="primary" onClick={()=>joinAcceptedInvite(invite)}>Odaya katıl</button><button className="secondary" onClick={()=>dismissGameInvite(invite.id)}>Kapat</button></div>
+          </div>)}
+        </section>}
         <div className="section-heading"><div><span className="eyebrow">OYUN MODLARI</span><h2>Nasıl oynamak istersin?</h2></div></div>
         <div className="mode-grid">
           <button className="mode-card featured" onClick={()=>setPage("online")}><span className="mode-icon">◎</span><b>Online 1v1</b><small>Bir oda oluştur veya kodla katıl.</small><span className="card-arrow">↗</span></button>
           <button className="mode-card" onClick={()=>setPage("game")}><span className="mode-icon">♟</span><b>Bilgisayara karşı</b><small>Kolay, orta ve zor seviyelerde pratik yap.</small><span className="card-arrow">↗</span></button>
           <button className="mode-card" onClick={startLocal}><span className="mode-icon">▦</span><b>Yerel 1v1</b><small>Aynı cihazda arkadaşınla oyna.</small><span className="card-arrow">↗</span></button>
           <button className="mode-card" onClick={showLeaderboard}><span className="mode-icon">♜</span><b>Sıralama</b><small>En iyi oyuncuları keşfet.</small><span className="card-arrow">↗</span></button>
+          <button className="mode-card featured" onClick={()=>setPage("practice")}><span className="mode-icon">✦</span><b>Pratik alanı</b><small>Seviyeni seç, Stockfish koçuyla satranç pratiği yap.</small><span className="card-arrow">↗</span></button>
         </div>
         <div className="bottom-note"><span>✦</span> Hesabın web ve Windows uygulamasında aynı kalır. <b>Tek hesap, her yerde.</b></div>
          <section className="seo-overview">
@@ -815,7 +906,19 @@ function App() {
            <p>ftbChess üzerinde oda oluşturup arkadaşını davet edebilir, hamle geçmişini takip edebilir, taş alma puanlarını görebilir ve Stockfish ile konum değerlendirmesi yapabilirsin. Amacımız satranç oynamayı kolay, erişilebilir ve ücretsiz hale getirmek.</p>
          </section>
       </div>}
-      {page==="auth"&&<div className="center-page"><div className="panel auth-panel"><span className="eyebrow">FTBCHESS HESABI</span><h2>{authMode==="login"?"Tekrar hoş geldin":"Aramıza katıl"}</h2><p>İlerlemen ve puanların hesabında saklansın.</p><div className="tabs"><button type="button" disabled={authSubmitting} className={authMode==="login"?"selected-tab":""} onClick={()=>setAuthMode("login")}>Giriş yap</button><button type="button" disabled={authSubmitting} className={authMode==="register"?"selected-tab":""} onClick={()=>setAuthMode("register")}>Kayıt ol</button></div><form onSubmit={submitAuth} aria-busy={authSubmitting}>{authMode==="login"? <label>Kullanıcı adı veya e-posta<input required disabled={authSubmitting} value={form.login} onChange={e=>setForm({...form,login:e.target.value})}/></label>:<><label>Kullanıcı adı<input required disabled={authSubmitting} minLength="3" value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></label><label>E-posta<input required disabled={authSubmitting} type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></>}<label>Şifre<input required disabled={authSubmitting} type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label><button type="submit" className="primary full" disabled={authSubmitting}>{authSubmitting?(authMode==="login"?"Giriş yapılıyor…":"Hesap oluşturuluyor…"):(authMode==="login"?"Giriş yap":"Hesap oluştur")+" →"}</button></form><small className="muted">Şifreler sunucuda bcrypt ile hashlenerek saklanır.</small></div></div>}
+      {page==="practice"&&<div className="page practice-page">
+        <section className="practice-intro"><span className="pill">✦ GELİŞİM ALANI</span><h2>Her gün biraz daha iyi.</h2><p>Rakibini seç, tahtada serbest çalış veya Stockfish koçundan hamlelerini değerlendir.</p></section>
+        <div className="section-heading"><div><span className="eyebrow">BOT SEVİYESİ</span><h2>Nasıl çalışmak istersin?</h2></div></div>
+        <div className="practice-levels">
+          {[["easy","Kolay","Yeni başlayanlar için daha yumuşak hamleler."],["medium","Orta","Biraz daha dikkat isteyen rakip."],["hard","Zor","Daha güçlü bir antrenman rakibi."]].map(([level,label,description])=><button type="button" key={level} className={difficulty===level?"practice-level selected":"practice-level"} onClick={()=>setDifficulty(level)}><b>{label}</b><small>{description}</small>{difficulty===level&&<span>Seçildi</span>}</button>)}
+        </div>
+        <div className="practice-actions">
+          <button className="practice-action-card" onClick={startPractice}><span>♟</span><b>Stockfish'e karşı oyna</b><small>Seçtiğin seviyede yeni bir antrenman maçı başlat.</small><strong>Pratiğe başla →</strong></button>
+          <button className="practice-action-card" onClick={startLocal}><span>▦</span><b>Serbest tahta</b><small>Aynı cihazda iki tarafı da oynayarak açılış ve varyasyon dene.</small><strong>Tahtayı aç →</strong></button>
+          <button className="practice-action-card" onClick={startPractice}><span>◎</span><b>Hamle analizi</b><small>Stockfish koçunu ve değerlendirme çubuğunu kullan.</small><strong>Analiz alanına git →</strong></button>
+        </div>
+      </div>}
+            {page==="auth"&&<div className="center-page"><div className="panel auth-panel"><span className="eyebrow">FTBCHESS HESABI</span><h2>{authMode==="login"?"Tekrar hoş geldin":"Aramıza katıl"}</h2><p>İlerlemen ve puanların hesabında saklansın.</p><div className="tabs"><button type="button" disabled={authSubmitting} className={authMode==="login"?"selected-tab":""} onClick={()=>setAuthMode("login")}>Giriş yap</button><button type="button" disabled={authSubmitting} className={authMode==="register"?"selected-tab":""} onClick={()=>setAuthMode("register")}>Kayıt ol</button></div><form onSubmit={submitAuth} aria-busy={authSubmitting}>{authMode==="login"? <label>Kullanıcı adı veya e-posta<input required disabled={authSubmitting} value={form.login} onChange={e=>setForm({...form,login:e.target.value})}/></label>:<><label>Kullanıcı adı<input required disabled={authSubmitting} minLength="3" value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></label><label>E-posta<input required disabled={authSubmitting} type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></>}<label>Şifre<input required disabled={authSubmitting} type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label><button type="submit" className="primary full" disabled={authSubmitting}>{authSubmitting?(authMode==="login"?"Giriş yapılıyor…":"Hesap oluşturuluyor…"):(authMode==="login"?"Giriş yap":"Hesap oluştur")+" →"}</button></form><small className="muted">Şifreler sunucuda bcrypt ile hashlenerek saklanır.</small></div></div>}
       {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç, açık odaları keşfet veya arkadaşının gönderdiği kodla katıl.</p><div className="time-control-picker"><b>Maç süresi · Her oyuncu</b><div className="time-control-options">{[5,10,15,20].map(minutes=><button type="button" key={minutes} className={roomTimeControl===minutes?"time-control-option selected":"time-control-option"} onClick={()=>setRoomTimeControl(minutes)}>{minutes} dk</button>)}</div></div><button className="primary full" onClick={createRoom}>＋ {roomTimeControl} dakikalık oda oluştur</button><div className="or"><span>ODA BUL</span></div><div className="open-rooms-head"><b>Açık odalar</b><button className="secondary refresh-rooms" onClick={()=>loadPublicRooms()} disabled={roomsLoading}>{roomsLoading?"Yükleniyor…":"↻ Yenile"}</button></div><div className="open-room-list">{!publicRooms.length?<p className="muted room-empty">{roomsLoading?"Açık odalar aranıyor…":"Şu anda katılabileceğin açık oda yok."}</p>:publicRooms.map(item=><div className="open-room-item" key={item.code}><div className="open-room-meta"><b>{item.host.username}</b><small>{item.code} · {item.timeControlMinutes||10} dk · Bekliyor</small></div><button className="primary join-open-room" onClick={()=>joinRoomByCode(item.code)}>Katıl</button></div>)}</div><div className="or"><span>KODLA KATIL</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Açık odalar otomatik olarak 8 saniyede bir yenilenir.</div></div></div>}
       {page==="room"&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">ÖZEL ODA</span><h2>{room?.code||roomCode}</h2></div><button className="secondary" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Kodu kopyala</button></div><div className="room-invite"><small>Arkadaşlarını bu bağlantıyla davet et</small><a href={roomInviteUrl} target="_blank" rel="noreferrer">{roomInviteUrl}</a><button className="primary" onClick={copyRoomInviteLink}>Bağlantıyı kopyala</button></div><div className="room-clocks"><div className={room?.fen&&new Chess(room.fen).turn()==="w"&&room?.status==="playing"?"room-clock active":"room-clock"}><span>BEYAZ · {room?.timeControlMinutes||10} DK</span><strong>{formatClock(roomTimeRemaining("white"))}</strong></div><div className={room?.fen&&new Chess(room.fen).turn()==="b"&&room?.status==="playing"?"room-clock active":"room-clock"}><span>SİYAH · {room?.timeControlMinutes||10} DK</span><strong>{formatClock(roomTimeRemaining("black"))}</strong></div></div>{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":room?.status==="finished"?(room.result==="draw"?"Maç berabere":room.result==="white"?"Beyaz kazandı":"Siyah kazandı"):"Rakip bekleniyor..."}</span><span>{status}</span></div></div><div className="panel game-info">{coachPanel()}<h3>Oda bilgileri</h3><div className="player-row"><div className="avatar">♔</div><div><b>{room?.host?.username||user?.username}</b><small>Beyaz</small></div><span className="online-dot"/></div><div className="player-row"><div className="avatar muted-avatar">♚</div><div><b>{room?.guest?.username||"Rakip bekleniyor..."}</b><small>Siyah</small></div>{room?.guest&&<span className="online-dot"/>}</div><div className="move-list"><b>Hamle geçmişi</b>{(moves||[]).map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div>
         <div className="chat-box"><b>Oda sohbeti</b><div className="chat-messages" ref={roomChatRef}>{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={sendRoomChat}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..." disabled={socketStatus!=="connected"}/><button className="primary" disabled={socketStatus!=="connected"||!chatText.trim()}>Gönder</button></form><small className="muted">Sohbet bağlantısı: {socketStatus==="connected"?"Bağlı":socketStatus==="connecting"?"Bağlanıyor...":socketStatus==="disconnected"?"Bağlantı kesildi":"Bağlantı hatası"}</small></div>
@@ -823,7 +926,7 @@ function App() {
         <button className="secondary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;roomRef.current=null;setPage("online");setRoom(null);setChatMessages([]);}}>Odadan ayrıl</button></div></div>}
       {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info">{coachPanel()}<h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>{page==="game"&&<small className="muted">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle hesaplıyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}. İlk açılışta yaklaşık 1,7 MB indirilir.</small>}</div></div>}
       {page==="leaderboard"&&<div className="panel leaderboard"><span className="eyebrow">REKABET</span><h2>Oyuncu sıralaması</h2><div className="leader-head"><span>#</span><span>Oyuncu</span><span>ELO</span><span>Galibiyet</span></div>{leaderboard.map((u,i)=><div className="leader-row" key={u.id}><span>{i+1}</span><b>{u.username}{u.id===user?.id?" (Sen)":""}</b><strong>{u.rating}</strong><span>{u.wins}</span></div>)}{!leaderboard.length&&<p className="muted">Henüz sıralamada oyuncu yok. İlk hesabı açanlardan biri ol!</p>}</div>}
-      {page==="friends"&&<div className="panel leaderboard"><span className="eyebrow">TOPLULUK</span><h2>Arkadaşlar</h2><form className="friend-form" onSubmit={sendFriendRequest}><label>Kullanıcı adıyla arkadaş ekle<input value={friendName} onChange={e=>setFriendName(e.target.value)} placeholder="Kullanıcı adı"/></label><button className="primary">İstek gönder</button></form><h3>Gelen istekler</h3>{friendRequests.map(f=><div className="friend-entry" key={f.id}><b className="friend-entry-name">{f.username}</b><span className="friend-entry-rating">{f.rating} ELO</span><button className="primary friend-entry-action" onClick={()=>acceptFriend(f.id)}>Kabul et</button></div>)}{!friendRequests.length&&<p className="muted">Bekleyen arkadaşlık isteği yok.</p>}<h3>Arkadaş listen</h3>{friends.map(f=><div className="friend-entry friend-entry-list" key={f.id}><b className="friend-entry-name">{f.username}</b><strong className="friend-entry-rating">{f.rating} ELO</strong><span className="friend-entry-meta">{f.wins} galibiyet</span></div>)}{!friends.length&&<p className="muted">Henüz arkadaş eklemedin.</p>}</div>}
+      {page==="friends"&&<div className="panel leaderboard"><span className="eyebrow">TOPLULUK</span><h2>Arkadaşlar</h2><form className="friend-form" onSubmit={sendFriendRequest}><label>Kullanıcı adıyla arkadaş ekle<input value={friendName} onChange={e=>setFriendName(e.target.value)} placeholder="Kullanıcı adı"/></label><button className="primary">İstek gönder</button></form><h3>Gelen istekler</h3>{friendRequests.map(f=><div className="friend-entry" key={f.id}><b className="friend-entry-name">{f.username}</b><span className="friend-entry-rating">{f.rating} ELO</span><button className="primary friend-entry-action" onClick={()=>acceptFriend(f.id)}>Kabul et</button></div>)}{!friendRequests.length&&<p className="muted">Bekleyen arkadaşlık isteği yok.</p>}<h3>Arkadaşlarını maça davet et</h3><div className="friend-invite-time"><span>Maç süresi</span>{[5,10,15,20].map(minutes=><button type="button" key={minutes} className={roomTimeControl===minutes?"selected":""} onClick={()=>setRoomTimeControl(minutes)}>{minutes} dk</button>)}</div><h3>Arkadaş listen</h3>{friends.map(f=><div className="friend-entry friend-entry-list" key={f.id}><b className="friend-entry-name">{f.username}</b><strong className="friend-entry-rating">{f.rating} ELO</strong><span className="friend-entry-meta">{f.wins} galibiyet</span><button className="primary friend-invite-button" disabled={sendingInviteTo===f.id} onClick={()=>sendGameInvite(f)}>{sendingInviteTo===f.id?"Gönderiliyor…":"♟ Maça davet et"}</button></div>)}{!friends.length&&<p className="muted">Henüz arkadaş eklemedin.</p>}</div>}
       {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white.username}</b> <span>vs</span> <b>{m.black.username}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?m.white.username+" kazandı":m.black.username+" kazandı"}</strong><small>Oda: {m.roomCode} · {m.moves.length} yarım hamle</small></div>)}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış online maçın yok.</p>}</div>}
       <footer>© 2026 ftbChess <span>Think. Plan. Win.</span><span>Geliştirme sürümü 0.1.0</span></footer>
     </main>
