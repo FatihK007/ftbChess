@@ -277,6 +277,9 @@ function App() {
             const purpose=pendingEnginePurposeRef.current;
             pendingEngineFenRef.current=null;
             startStockfishSearch(pending,purpose==="analysis");
+          }else{
+            const openingFen=pageRef.current==="room"?(room?.fen||board):board;
+            if(openingFen) startStockfishSearch(openingFen,true);
           }
           return;
         }
@@ -552,7 +555,7 @@ function App() {
       setChatText("");
     }catch(e){setError(e.message);}
   }
-  function startLocal(){setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
+  function startLocal(){latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
   function startStockfishSearch(fen,analysisOnly=false){
     if(!["game","local","room"].includes(pageRef.current)) return;
     if(!analysisOnly&&pageRef.current!=="game") return;
@@ -587,6 +590,8 @@ function App() {
   function cancelStockfishSearch(){
     pendingEngineFenRef.current=null;
     activeEngineFenRef.current=null;
+    latestEngineInfoRef.current=null;
+    lastPositionEvalRef.current=null;
     stockfishRef.current?.postMessage("stop");
     setEngineStatus(engineReadyRef.current?"ready":"loading");
   }
