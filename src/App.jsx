@@ -84,6 +84,11 @@ function App() {
   const pendingEnginePurposeRef = useRef("move");
   const activeCoachPresetRef = useRef(null);
   const pendingCoachPresetRef = useRef(null);
+  const pendingCoachReplyIdRef = useRef(null);
+  const queuedEngineRequestRef = useRef(null);
+  const coachReplySequenceRef = useRef(0);
+  const activeCoachReplyIdRef = useRef(null);
+  const coachFallbackTimerRef = useRef(null);
   const latestEngineInfoRef = useRef(null);
   const lastPositionEvalRef = useRef(null);
   const pageRef = useRef(page);
@@ -255,17 +260,57 @@ function App() {
     }
     return `Plan: ${line.length?line.join(" → "):best}. ${score}.`;
   }
-  function runCoachPreset(preset){
+  function quickCoachFeedback(fen,preset){
+    let position;
+    try{position=new Chess(fen);}catch{return "Tahta konumu okunamadı. Yeni bir oyun başlatıp tekrar dene.";}
+    const legal=position.moves({verbose:true});
+    if(position.isCheckmate())return "Şah mat! Bu konumda artık yasal hamle yok.";
+    if(position.isDraw())return "Konum berabere. Şah güvenliğini ve taşların konumunu tekrar değerlendirebilirsin.";
+    const values={p:1,n:3,b:3,r:5,q:9};
+    let balance=0;
+    position.board().flat().forEach(piece=>{if(piece)balance+=(piece.color==="w"?1:-1)*(values[piece.type]||0);});
+    const side=position.turn();
+    const checking=legal.filter(move=>{
+      try{const next=new Chess(fen);next.move({from:move.from,to:move.to,promotion:move.promotion||"q"});return next.isCheck();}catch{return false;}
+    });
+    const captures=legal.filter(move=>move.captured).sort((a,b)=>(values[b.captured]||0)-(values[a.captured]||0));
+    const central=legal.find(move=>["e4","d4","e5","d5","Nf3","Nc3","Nf6","Nc6"].includes(move.san));
+    const candidate=checking[0]||captures[0]||central||legal[0];
+    const balanceText=Math.abs(balance)<1?"Taş dengesi eşit.":balance>0?"Beyaz yaklaşık "+balance+" puan önde.":"Siyah yaklaşık "+Math.abs(balance)+" puan önde.";
+    if(position.isCheck())return "Öncelik şah tehdidinden çıkmak. "+legal.length+" yasal savunma hamlesi var. "+(candidate?"İlk incelenecek seçenek: "+candidate.san+". ":"")+balanceText+" Stockfish daha derin hesabı sürdürüyor.";
+    if(preset==="threat")return (checking.length?"Rakibin şahına karşı kontrol edilebilecek "+checking.length+" şah hamlesi var. ":"Şu anda doğrudan şah tehdidi yok. ")+(captures.length?"Dikkat çeken taş alma: "+captures[0].san+". ":"") + balanceText;
+    if(preset==="best")return "Hızlı ilk bakış: "+(candidate?candidate.san:"yasal hamle bulunamadı")+". "+(checking.length?"Bu konumda şah tehdidi de oluşturulabiliyor. ":"") + balanceText;
+    if(preset==="plan")return "Önce taş güvenliğini ve merkez kareleri kontrol et. "+(candidate?"İncelenecek ilk hamle: "+candidate.san+". ":"")+balanceText;
+    return "İlk değerlendirme: "+balanceText+" "+(candidate?"İncelenecek hamle: "+candidate.san+". ":"")+"Bu hızlı ön bakış; Stockfish'in hesabı birazdan bunu netleştirecek.";
+  }
+  function updateCoachReply(requestId,answer){
+    setCoachMessage(answer);
+    setCoachChat(previous=>{
+      const index=previous.findIndex(item=>item.id===requestId);
+      if(index<0)return [...previous,{role:"assistant",content:answer}].slice(-4);
+      return previous.map(item=>item.id===requestId?{...item,content:answer}:item).slice(-4);
+    });
+  }
+  function runCoachPreset(preset="review"){
     if(coachBusy) return;
     if(page==="game"&&game.turn()==="b"){
       setCoachMessage("Bilgisayar hamlesini tamamlasın, sonra tekrar deneyebilirsin.");
       return;
     }
     const currentFen=page==="room"&&room?.fen?room.fen:board;
-    setCoachBusy(true);
+    const requestId=++coachReplySequenceRef.current;
+    activeCoachReplyIdRef.current=requestId;
+    const instant=quickCoachFeedback(currentFen,preset);
     setCoachError("");
-    setCoachMessage("Hızlıca hesaplanıyor…");
-    startStockfishSearch(currentFen,true,preset);
+    setCoachBusy(true);
+    setCoachMessage(instant);
+    setCoachChat(previous=>[...previous,{role:"assistant",content:instant,id:requestId}].slice(-4));
+    if(coachFallbackTimerRef.current)window.clearTimeout(coachFallbackTimerRef.current);
+    coachFallbackTimerRef.current=window.setTimeout(()=>{
+      setCoachBusy(false);
+      setCoachError("Derin motor analizi gecikti. Hızlı değerlendirme yukarıda hazır; Stockfish yanıt verirse sonucu güncelleyecek.");
+    },5000);
+    startStockfishSearch(currentFen,true,preset,requestId);
   }
   function coachPanel(){
     return <section className={`coach-card ${coachTalking?"coach-speaking":""}`}>
@@ -299,6 +344,7 @@ function App() {
         {coachBusy&&<div className="coach-chat-message assistant"><b>Stockfish</b><p>Konumu hesaplıyor…</p></div>}
       </div>
       {coachError&&<p className="coach-error">{coachError}</p>}
+      <button type="button" className="coach-analyze-button" onClick={()=>runCoachPreset("review")} disabled={coachBusy||game.isGameOver()}> {coachBusy?"Stockfish hesaplıyor…":"♟ Konumu hızlı değerlendir"} </button>
       <div className="coach-tip"><span>✦</span> Ücretsiz Stockfish analizi. Model indirme veya uzun AI cevabı yok.</div>
     </section>;
   }
@@ -325,8 +371,9 @@ function App() {
           if(pending){
             const purpose=pendingEnginePurposeRef.current;
             const preset=pendingCoachPresetRef.current;
+            const replyId=pendingCoachReplyIdRef.current;
             pendingEngineFenRef.current=null;
-            startStockfishSearch(pending,purpose!=="move",preset);
+            startStockfishSearch(pending,purpose!=="move",preset,replyId);
           }else{
             const openingFen=pageRef.current==="room"?(room?.fen||board):board;
             if(openingFen) startStockfishSearch(openingFen,true);
@@ -338,7 +385,7 @@ function App() {
           const cpMatch=line.match(/\bscore cp (-?\d+)/);
           const mateMatch=line.match(/\bscore mate (-?\d+)/);
           const pvMatch=line.match(/\bpv (.+)$/);
-          if(depth>=4&&(!latestEngineInfoRef.current||depth>=latestEngineInfoRef.current.depth)){
+          if(depth>=1&&(!latestEngineInfoRef.current||depth>=latestEngineInfoRef.current.depth)){
             latestEngineInfoRef.current={
               depth,
               cp:cpMatch?Number(cpMatch[1]):null,
@@ -356,7 +403,16 @@ function App() {
         if(line.startsWith("bestmove")){
           const fen=activeEngineFenRef.current;
           const purpose=activeEnginePurposeRef.current;
+          const replyId=activeCoachReplyIdRef.current;
           activeEngineFenRef.current=null;
+          if(purpose==="cancel"){
+            const queued=queuedEngineRequestRef.current;
+            queuedEngineRequestRef.current=null;
+            if(queued){
+              window.setTimeout(()=>startStockfishSearch(queued.fen,queued.analysisOnly,queued.preset,queued.replyId),0);
+            }else setEngineStatus("ready");
+            return;
+          }
           if(!fen){
             setEngineStatus("ready");
             return;
@@ -365,15 +421,20 @@ function App() {
           const quality=classifyLastMove(fen,info);
           lastPositionEvalRef.current={fen,info};
           if(purpose==="coach"){
-            const answer=presetFeedback(activeCoachPresetRef.current,fen,info,quality);
-            setCoachMessage(answer);
-            setCoachChat(previous=>[...previous,{role:"assistant",content:answer}].slice(-4));
+            const answer=info?presetFeedback(activeCoachPresetRef.current,fen,info,quality):quickCoachFeedback(fen,activeCoachPresetRef.current||"review");
+            updateCoachReply(replyId,answer);
+            if(coachFallbackTimerRef.current)window.clearTimeout(coachFallbackTimerRef.current);
             setCoachBusy(false);
+            setCoachError("");
             setEngineStatus("ready");
             return;
           }
           if(purpose==="analysis"||pageRef.current!=="game"){
-            if(pageRef.current!=="game") setCoachMessage(engineFeedback(fen,info,quality));
+            const answer=info?engineFeedback(fen,info,quality):quickCoachFeedback(fen,"review");
+            setCoachMessage(answer);
+            if(pageRef.current==="game"){
+              setCoachChat(previous=>[...previous,{role:"assistant",content:answer}].slice(-4));
+            }
             setEngineStatus("ready");
             return;
           }
@@ -736,29 +797,32 @@ function App() {
     }catch(e){setError(e.message);}
   }
   function startLocal(){latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
-  function startStockfishSearch(fen,analysisOnly=false,coachPreset=null){
+  function startStockfishSearch(fen,analysisOnly=false,coachPreset=null,coachReplyId=null){
     if(!["game","local","room"].includes(pageRef.current)) return;
     if(!analysisOnly&&pageRef.current!=="game") return;
     const worker=stockfishRef.current;
-    if(!worker){
+    if(!worker||!engineReadyRef.current){
       pendingEngineFenRef.current=fen;
       pendingEnginePurposeRef.current=analysisOnly?(coachPreset?"coach":"analysis"):"move";
       pendingCoachPresetRef.current=coachPreset;
+      pendingCoachReplyIdRef.current=coachReplyId;
       setEngineStatus("loading");
       return;
     }
-    if(!engineReadyRef.current){
-      pendingEngineFenRef.current=fen;
-      pendingEnginePurposeRef.current=analysisOnly?(coachPreset?"coach":"analysis"):"move";
-      pendingCoachPresetRef.current=coachPreset;
-      setEngineStatus("loading");
+    if(activeEngineFenRef.current){
+      queuedEngineRequestRef.current={fen,analysisOnly,preset:coachPreset,replyId:coachReplyId};
+      activeEnginePurposeRef.current="cancel";
+      worker.postMessage("stop");
+      setEngineStatus("thinking");
       return;
     }
     pendingEngineFenRef.current=null;
     activeEngineFenRef.current=fen;
     activeEnginePurposeRef.current=analysisOnly?(coachPreset?"coach":"analysis"):"move";
     activeCoachPresetRef.current=coachPreset;
+    activeCoachReplyIdRef.current=coachReplyId;
     pendingCoachPresetRef.current=null;
+    pendingCoachReplyIdRef.current=null;
     latestEngineInfoRef.current=null;
     setEngineEvaluation(null);
     const profile={
@@ -766,18 +830,24 @@ function App() {
       medium:{skill:1,depth:5},
       hard:{skill:3,depth:7}
     }[difficultyRef.current]||{skill:0,depth:3};
-    worker.postMessage("stop");
-    worker.postMessage(`setoption name Skill Level value ${profile.skill}`);
-    worker.postMessage(`position fen ${fen}`);
-    worker.postMessage(`go depth ${analysisOnly?5:profile.depth}`);
+    worker.postMessage("setoption name Skill Level value "+profile.skill);
+    worker.postMessage("position fen "+fen);
+    if(coachPreset)worker.postMessage("go movetime 900");
+    else if(analysisOnly)worker.postMessage("go movetime 700");
+    else worker.postMessage("go depth "+profile.depth);
     setEngineStatus("thinking");
   }
   function cancelStockfishSearch(){
     pendingEngineFenRef.current=null;
+    pendingCoachReplyIdRef.current=null;
+    queuedEngineRequestRef.current=null;
     activeEngineFenRef.current=null;
+    activeCoachReplyIdRef.current=null;
     latestEngineInfoRef.current=null;
     lastPositionEvalRef.current=null;
+    if(coachFallbackTimerRef.current)window.clearTimeout(coachFallbackTimerRef.current);
     stockfishRef.current?.postMessage("stop");
+    setCoachBusy(false);
     setEngineStatus(engineReadyRef.current?"ready":"loading");
   }
   function localMove(from,to,promotion="q"){
