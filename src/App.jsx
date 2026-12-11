@@ -52,6 +52,11 @@ function App() {
   const [pendingInvite,setPendingInvite] = useState("");
   const inviteJoinInProgress = useRef(false);
   const [room,setRoom] = useState(null);
+  const roomRef = useRef(room);
+  roomRef.current=room;
+  const userRef = useRef(user);
+  userRef.current=user;
+  const flightTimerRef = useRef(null);
   const [roomTimeControl,setRoomTimeControl] = useState(10);
   const [clockNow,setClockNow] = useState(Date.now());
   const [socket,setSocket] = useState(null);
@@ -106,13 +111,15 @@ function App() {
     if(!move?.from||!move?.to||!move?.color||!move?.piece) return;
     const id=++flightSequenceRef.current;
     const visiblePiece=move.color+(move.promotion||move.piece);
+    if(flightTimerRef.current) window.clearTimeout(flightTimerRef.current);
     setPieceFlight({id,from:move.from,to:move.to,piece:visiblePiece,phase:"start"});
-    requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
       setPieceFlight(current=>current?.id===id?{...current,phase:"moving"}:current);
-    });
-    window.setTimeout(()=>{
+    }));
+    flightTimerRef.current=window.setTimeout(()=>{
       setPieceFlight(current=>current?.id===id?null:current);
-    },390);
+      flightTimerRef.current=null;
+    },420);
   }
   function evaluationForWhite(fen,info){
     if(!info) return null;
@@ -423,7 +430,7 @@ function App() {
       setSocketStatus("connected");
       const code=currentRoomCode.current;
       if(code) s.emit("room:join",{code},(response)=>{
-        if(response?.ok) setRoom(response.room);
+        if(response?.ok){roomRef.current=response.room;setRoom(response.room);}
         else if(response?.error) setError(response.error);
       });
     });
@@ -436,9 +443,8 @@ function App() {
       if(r.lastMoveFrom&&r.lastMoveTo&&r.lastMovePiece&&r.lastMoveColor){
         const move={from:r.lastMoveFrom,to:r.lastMoveTo,piece:r.lastMovePiece,color:r.lastMoveColor,promotion:r.lastMovePromotion||undefined,san:r.lastMove||""};
         animatePieceMove(move);
-        const myColor=room?.host?.id===user?.id?"w":"b";
-        if(r.fen) startStockfishSearch(r.fen,true);
       }
+      roomRef.current=r;
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
     });
     s.on("room:error",setError);
@@ -449,7 +455,7 @@ function App() {
       if(socketRef.current===s) socketRef.current=null;
     };
   },[token]);
-  function logout(){currentRoomCode.current=null;localStorage.removeItem(TOKEN_KEY);setToken("");setUser(null);setPage("home");setRoom(null);setChatMessages([]);}
+  function logout(){currentRoomCode.current=null;localStorage.removeItem(TOKEN_KEY);setToken("");setUser(null);setPage("home");roomRef.current=null;setRoom(null);setChatMessages([]);}
   async function submitAuth(e){
     e.preventDefault();
     if(authSubmittingRef.current) return;
@@ -539,7 +545,7 @@ function App() {
       const code=String(rawCode).trim().toUpperCase();
       const joined=await emitSocketAck(s,"room:join",{code});
       currentRoomCode.current=code;
-      setRoomCode(code);setRoom(joined.room);setChatMessages([]);setPage("room");
+      setRoomCode(code);roomRef.current=joined.room;setRoom(joined.room);setChatMessages([]);setPage("room");
       clearInviteFromUrl();
       setPublicRooms(rooms=>rooms.filter(item=>item.code!==code));
     }catch(e){setError(e.message);}
@@ -727,7 +733,7 @@ function App() {
           }else if(p&&p.color===myColor)setSelected(sq);
         }else clickSquare(sq);
       }} aria-label={sq}>
-        {p&&!(pieceFlight&&pieceFlight.to===sq)&&<span className={p.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[p.color+p.type]}</span>}
+        {p&&!(pieceFlight&&(pieceFlight.from===sq||pieceFlight.to===sq))&&<span className={p.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[p.color+p.type]}</span>}
         {columnIndex===0&&<small className="rank">{rank}</small>}
         {rowIndex===7&&<small className="file">{squareNames[file]}</small>}
       </button>);
@@ -792,7 +798,7 @@ function App() {
       {page==="room"&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">ÖZEL ODA</span><h2>{room?.code||roomCode}</h2></div><button className="secondary" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Kodu kopyala</button></div><div className="room-invite"><small>Arkadaşlarını bu bağlantıyla davet et</small><a href={roomInviteUrl} target="_blank" rel="noreferrer">{roomInviteUrl}</a><button className="primary" onClick={copyRoomInviteLink}>Bağlantıyı kopyala</button></div><div className="room-clocks"><div className={room?.fen&&new Chess(room.fen).turn()==="w"&&room?.status==="playing"?"room-clock active":"room-clock"}><span>BEYAZ · {room?.timeControlMinutes||10} DK</span><strong>{formatClock(roomTimeRemaining("white"))}</strong></div><div className={room?.fen&&new Chess(room.fen).turn()==="b"&&room?.status==="playing"?"room-clock active":"room-clock"}><span>SİYAH · {room?.timeControlMinutes||10} DK</span><strong>{formatClock(roomTimeRemaining("black"))}</strong></div></div>{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":room?.status==="finished"?(room.result==="draw"?"Maç berabere":room.result==="white"?"Beyaz kazandı":"Siyah kazandı"):"Rakip bekleniyor..."}</span><span>{status}</span></div></div><div className="panel game-info">{coachPanel()}<h3>Oda bilgileri</h3><div className="player-row"><div className="avatar">♔</div><div><b>{room?.host?.username||user?.username}</b><small>Beyaz</small></div><span className="online-dot"/></div><div className="player-row"><div className="avatar muted-avatar">♚</div><div><b>{room?.guest?.username||"Rakip bekleniyor..."}</b><small>Siyah</small></div>{room?.guest&&<span className="online-dot"/>}</div><div className="move-list"><b>Hamle geçmişi</b>{(moves||[]).map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div>
         <div className="chat-box"><b>Oda sohbeti</b><div className="chat-messages" ref={roomChatRef}>{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={sendRoomChat}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..." disabled={socketStatus!=="connected"}/><button className="primary" disabled={socketStatus!=="connected"||!chatText.trim()}>Gönder</button></form><small className="muted">Sohbet bağlantısı: {socketStatus==="connected"?"Bağlı":socketStatus==="connecting"?"Bağlanıyor...":socketStatus==="disconnected"?"Bağlantı kesildi":"Bağlantı hatası"}</small></div>
         {room?.status==="playing"&&<button className="secondary full" onClick={()=>socket?.emit("game:resign",{code:room?.code})}>Pes et</button>}
-        <button className="secondary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;setPage("online");setRoom(null);setChatMessages([]);}}>Odadan ayrıl</button></div></div>}
+        <button className="secondary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;roomRef.current=null;setPage("online");setRoom(null);setChatMessages([]);}}>Odadan ayrıl</button></div></div>}
       {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info">{coachPanel()}<h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>{page==="game"&&<small className="muted">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle hesaplıyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}. İlk açılışta yaklaşık 1,7 MB indirilir.</small>}</div></div>}
       {page==="leaderboard"&&<div className="panel leaderboard"><span className="eyebrow">REKABET</span><h2>Oyuncu sıralaması</h2><div className="leader-head"><span>#</span><span>Oyuncu</span><span>ELO</span><span>Galibiyet</span></div>{leaderboard.map((u,i)=><div className="leader-row" key={u.id}><span>{i+1}</span><b>{u.username}{u.id===user?.id?" (Sen)":""}</b><strong>{u.rating}</strong><span>{u.wins}</span></div>)}{!leaderboard.length&&<p className="muted">Henüz sıralamada oyuncu yok. İlk hesabı açanlardan biri ol!</p>}</div>}
       {page==="friends"&&<div className="panel leaderboard"><span className="eyebrow">TOPLULUK</span><h2>Arkadaşlar</h2><form className="friend-form" onSubmit={sendFriendRequest}><label>Kullanıcı adıyla arkadaş ekle<input value={friendName} onChange={e=>setFriendName(e.target.value)} placeholder="Kullanıcı adı"/></label><button className="primary">İstek gönder</button></form><h3>Gelen istekler</h3>{friendRequests.map(f=><div className="friend-entry" key={f.id}><b className="friend-entry-name">{f.username}</b><span className="friend-entry-rating">{f.rating} ELO</span><button className="primary friend-entry-action" onClick={()=>acceptFriend(f.id)}>Kabul et</button></div>)}{!friendRequests.length&&<p className="muted">Bekleyen arkadaşlık isteği yok.</p>}<h3>Arkadaş listen</h3>{friends.map(f=><div className="friend-entry friend-entry-list" key={f.id}><b className="friend-entry-name">{f.username}</b><strong className="friend-entry-rating">{f.rating} ELO</strong><span className="friend-entry-meta">{f.wins} galibiyet</span></div>)}{!friends.length&&<p className="muted">Henüz arkadaş eklemedin.</p>}</div>}
