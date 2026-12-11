@@ -114,13 +114,13 @@ function updateResult(room, chess) {
 app.get("/api/health", (_,res)=>res.json({ok:true,app:"ftbChess API",version:"0.2.0"}));
 
 const coachRateLimits = new Map();
-app.post("/api/coach", async (req,res) => {
+app.post("/api/coach", auth, async (req,res) => {
   const apiKey=process.env.OPENAI_API_KEY;
   if(!apiKey) return res.status(503).json({
     error:"Gerçek AI koçu henüz etkinleştirilmedi. Render Environment bölümüne OPENAI_API_KEY eklenmeli."
   });
 
-  const ip=String(req.ip||req.socket.remoteAddress||"unknown");
+  const ip=String(req.user?.id||req.ip||req.socket.remoteAddress||"unknown");
   const now=Date.now();
   const bucket=coachRateLimits.get(ip)||{startedAt:now,count:0};
   if(now-bucket.startedAt>=60_000){bucket.startedAt=now;bucket.count=0;}
