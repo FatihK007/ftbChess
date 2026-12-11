@@ -54,3 +54,17 @@
 @keyframes coach-wave{from{height:3px}to{height:11px}}
 @media(prefers-reduced-motion:reduce){.piece-flight{transition:none}.coach-horse,.coach-speaking .coach-horse,.coach-mouth,.coach-spark,.coach-voice-bars i{animation:none}}
 @media(max-width:700px){.coach-card{padding:11px;margin-bottom:16px}.coach-card-body{grid-template-columns:58px 1fr;gap:9px}.coach-mascot{width:56px;height:56px;border-radius:18px}.coach-horse{font-size:36px}.coach-mouth{left:31px;bottom:14px}.coach-bubble{min-height:60px;padding:9px}.coach-bubble p{font-size:11px}}
+
+
+/* Real AI coach conversation area. */
+.coach-chat{display:grid;gap:7px;max-height:190px;overflow:auto;margin:10px 0;padding-right:3px}
+.coach-chat-message{padding:8px 10px;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.coach-chat-message.user{background:var(--panel2);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.coach-chat-message b{display:block;font-size:9px;letter-spacing:.6px;color:var(--accent);margin-bottom:3px}
+.coach-chat-message p{font-size:11px;line-height:1.45;margin:0;color:var(--text);white-space:pre-wrap}
+.coach-ask-form{display:flex;align-items:center;gap:7px;margin:10px 0 0}
+.coach-ask-form input{min-width:0;padding:10px 11px;font-size:11px}
+.coach-ask-form button{flex:0 0 auto;padding:10px 13px;font-size:11px}
+.coach-ask-form button:disabled{opacity:.55;cursor:not-allowed}
+.coach-error{font-size:10px!important;color:#ff9d9d!important;margin:6px 0!important}
+@media(max-width:700px){.coach-chat{max-height:160px}.coach-ask-form input{font-size:10px}.coach-ask-form button{padding:9px 10px}}
