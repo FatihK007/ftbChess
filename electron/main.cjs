@@ -17,9 +17,9 @@ async function createWindow() {
     webPreferences:{contextIsolation:true,nodeIntegration:false}});
   if(app.isPackaged){
     const serverPath=path.join(process.resourcesPath,"app.asar.unpacked","server","index.js");
-    backend=spawn(process.execPath,[serverPath],{env:{...process.env,ELECTRON_RUN_AS_NODE:"1",PORT:"3001",FTB_DATA_DIR:path.join(app.getPath("userData"),"data")},stdio:"ignore",windowsHide:true});
+    backend=spawn(process.execPath,[serverPath],{env:{...process.env,ELECTRON_RUN_AS_NODE:"1",PORT:"3001",FTB_DATA_DIR:path.join(app.getPath("userData"),"data"),FTB_PUBLIC_DIR:path.join(app.getAppPath(),"dist")},stdio:"ignore",windowsHide:true});
     await waitForApi();
-    await win.loadFile(path.join(__dirname,"..","dist","index.html"));
+    await win.loadURL("http://127.0.0.1:3001");
   }else{
     await win.loadURL(process.env.FTBCHESS_URL||"http://127.0.0.1:5173");
   }
