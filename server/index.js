@@ -179,8 +179,24 @@ const activeRooms = new Map();
 
 function auth(req, res, next) {
   const token = (req.headers.authorization || "").replace(/^Bearer /, "");
-  try { req.user = jwt.verify(token, SECRET); next(); }
-  catch { res.status(401).json({ error: "Oturum geçersiz. Yeniden giriş yap." }); }
+  try {
+    const identity=jwt.verify(token, SECRET);
+    if(identity.role==="admin")return res.status(403).json({error:"Bu işlem için oyuncu hesabı gerekli."});
+    const account=findUser(readDB(),identity.id);
+    if(!account)return res.status(401).json({error:"Hesap bulunamadı. Yeniden giriş yap."});
+    if(account.banned)return res.status(403).json({error:"Yasaklandın. "+(account.banReason||"Hesabın yönetici tarafından yasaklandı."),banned:true});
+    req.user={...identity,username:account.username};
+    next();
+  } catch { res.status(401).json({ error: "Oturum geçersiz. Yeniden giriş yap." }); }
+}
+function adminAuth(req,res,next){
+  const token=(req.headers.authorization||"").replace(/^Bearer /,"");
+  try{
+    const identity=jwt.verify(token,SECRET);
+    if(identity.role!=="admin")return res.status(403).json({error:"Yönetici yetkisi gerekli."});
+    req.admin=identity;
+    next();
+  }catch{return res.status(401).json({error:"Yönetici oturumu sona erdi. Yeniden giriş yap."});}
 }
 const ratingOf = user => Number.isFinite(Number(user?.rating)) ? Number(user.rating) : 250;
 function safeUser(u) {
@@ -276,6 +292,7 @@ app.post("/api/login",async(req,res)=>{
   const {login,password}=req.body||{},db=readDB();
   const user=db.users.find(u=>u.username.toLowerCase()===String(login||"").toLowerCase()||u.email.toLowerCase()===String(login||"").toLowerCase());
   if(!user||!await bcrypt.compare(password||"",user.password))return res.status(401).json({error:"Kullanıcı adı/e-posta veya şifre hatalı."});
+  if(user.banned)return res.status(403).json({error:"Yasaklandın. "+(user.banReason||"Bu hesap yönetici tarafından yasaklandı."),banned:true,reason:user.banReason||""});
   const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
   res.json({token,user:safeUser(user)});
 });
@@ -283,6 +300,46 @@ app.get("/api/me",auth,(req,res)=>{
   const user=findUser(readDB(),req.user.id);
   if(!user)return res.status(404).json({error:"Kullanıcı bulunamadı."});
   res.json({user:safeUser(user)});
+});
+app.post("/api/admin/login",(req,res)=>{
+  const expected=Buffer.from(String(process.env.FTB_ADMIN_PASSWORD||""));
+  const supplied=Buffer.from(String(req.body?.password||""));
+  if(!expected.length)return res.status(503).json({error:"Yönetici şifresi sunucuda ayarlanmamış. Render ortam değişkenlerine FTB_ADMIN_PASSWORD ekle."});
+  if(expected.length!==supplied.length||!crypto.timingSafeEqual(expected,supplied))return res.status(401).json({error:"Yönetici şifresi hatalı."});
+  const token=jwt.sign({id:"ftb-admin",username:"Yönetici",role:"admin"},SECRET,{expiresIn:"8h"});
+  res.json({token,expiresIn:28800});
+});
+app.get("/api/admin/users",adminAuth,(req,res)=>{
+  const users=readDB().users.map(user=>({...safeUser(user),banned:!!user.banned,banReason:user.banReason||""}));
+  res.json({users});
+});
+app.patch("/api/admin/users/:id/ban",adminAuth,(req,res)=>{
+  const db=readDB(),target=findUser(db,req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  target.banned=true;
+  target.banReason=String(req.body?.reason||"Topluluk kuralları ihlali.").trim().slice(0,300);
+  target.bannedAt=new Date().toISOString();
+  writeDB(db);
+  io.in("user:"+target.id).disconnectSockets(true);
+  res.json({ok:true,user:{...safeUser(target),banned:true,banReason:target.banReason}});
+});
+app.patch("/api/admin/users/:id/unban",adminAuth,(req,res)=>{
+  const db=readDB(),target=findUser(db,req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  target.banned=false;
+  delete target.banReason;
+  delete target.bannedAt;
+  writeDB(db);
+  res.json({ok:true,user:{...safeUser(target),banned:false,banReason:""}});
+});
+app.patch("/api/admin/users/:id/rating",adminAuth,(req,res)=>{
+  const db=readDB(),target=findUser(db,req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  const rating=Number(req.body?.rating);
+  if(!Number.isInteger(rating)||rating<0||rating>100000)return res.status(400).json({error:"ELO 0 ile 100000 arasında tam sayı olmalı."});
+  target.rating=rating;
+  writeDB(db);
+  res.json({ok:true,user:{...safeUser(target),banned:!!target.banned,banReason:target.banReason||""}});
 });
 app.get("/api/leaderboard",(_,res)=>{
   const users=readDB().users.map(safeUser).sort((a,b)=>b.rating-a.rating).slice(0,100);
@@ -477,8 +534,13 @@ app.get("/api/rooms/:code",auth,(req,res)=>{
 });
 
 io.use((socket,next)=>{
-  try{socket.user=jwt.verify(socket.handshake.auth?.token,SECRET);next();}
-  catch{next(new Error("AUTH_REQUIRED"));}
+  try{
+    const identity=jwt.verify(socket.handshake.auth?.token,SECRET);
+    const account=findUser(readDB(),identity.id);
+    if(identity.role==="admin"||!account||account.banned)return next(new Error(account?.banned?"BANNED":"AUTH_REQUIRED"));
+    socket.user={...identity,username:account.username};
+    next();
+  }catch{next(new Error("AUTH_REQUIRED"));}
 });
 io.on("connection",socket=>{
   socket.join("user:"+socket.user.id);
