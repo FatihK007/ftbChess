@@ -75,3 +75,15 @@ Difficulty profiles:
 - Hard: Skill Level 16, depth 17
 
 The engine is GPL-3.0 licensed. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and the copied `public/stockfish/COPYING.txt` license file.
+
+## Real AI chess coach
+
+The in-game coach uses the OpenAI Responses API. It receives the current FEN, legal moves, SAN move history, and the player's recent chat context, then generates Turkish analysis and answers follow-up questions. It is not a fixed phrase table.
+
+Render environment variables:
+- `OPENAI_API_KEY`: a secret API key from the OpenAI API Platform. Keep it only in Render Environment; never put it in Vite variables or browser code.
+- `OPENAI_MODEL`: optional model override. Default: `gpt-6-luna`.
+
+The AI coach route requires a signed-in ftbChess account and is rate-limited. OpenAI API usage is billed separately from ChatGPT subscriptions. The chosen default model is a low-cost text model; see current official API model pricing before enabling it.
+
+The computer opponent remains Stockfish. Stockfish chooses legal chess moves; the language model explains plans, tactics, and answers the player's questions.
