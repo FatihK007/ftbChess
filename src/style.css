@@ -113,3 +113,25 @@
 .friend-entry-action{min-width:112px;white-space:nowrap}
 .friend-entry-list{grid-template-columns:minmax(0,1fr) auto auto}
 @media(max-width:560px){.friend-form{align-items:stretch;flex-direction:column}.friend-entry{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 4px}.friend-entry-action{grid-column:1/-1;width:100%}.friend-entry-list{grid-template-columns:minmax(0,1fr) auto}.friend-entry-meta{grid-column:1/-1}}
+
+/* Defensive layout rules: keep the board and its panels inside the viewport. */
+.game-layout{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,560px) minmax(0,320px);align-items:start}
+.board-panel,.game-info{min-width:0;max-width:100%}
+.chessboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(100%,min(68vh,540px));aspect-ratio:1;min-width:0;touch-action:manipulation}
+.square{min-width:0;min-height:0;overflow:hidden}
+.square span,.piece-flight span{font-size:clamp(20px,min(5vw,7vh),48px)}
+.piece-flight{left:var(--flight-left,0);top:var(--flight-top,0);contain:layout paint}
+.game-info{overflow-wrap:anywhere}
+.move-list,.chat-messages,.coach-chat{overscroll-behavior:contain;scrollbar-gutter:stable}
+@media(max-width:1100px){
+ .game-layout{grid-template-columns:minmax(0,600px);width:100%}
+ .board-panel,.game-info{width:100%}
+}
+@media(max-width:700px){
+ .main-content{min-width:0}
+ .game-layout{grid-template-columns:minmax(0,1fr);width:100%;padding:10px 0;gap:10px}
+ .board-panel,.game-info{min-width:0;padding:9px}
+ .chessboard{width:min(100%,76vw,68vh);margin-inline:auto}
+ .square span,.piece-flight span{font-size:clamp(18px,min(7vw,7vh),42px)}
+ .board-footer{gap:8px;flex-wrap:wrap}
+}
