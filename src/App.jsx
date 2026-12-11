@@ -34,6 +34,7 @@ function App() {
   movesRef.current=moves;
   const [difficulty,setDifficulty] = useState("easy");
   const [engineStatus,setEngineStatus] = useState("loading");
+  const [engineEvaluation,setEngineEvaluation] = useState(null);
   const stockfishRef = useRef(null);
   const engineReadyRef = useRef(false);
   const pendingEngineFenRef = useRef(null);
@@ -307,6 +308,11 @@ function App() {
               mate:mateMatch?Number(mateMatch[1]):null,
               pv:pvMatch?.[1]||""
             };
+            const score=latestEngineInfoRef.current;
+            const whiteScore=score.mate!==null
+              ? (new Chess(activeEngineFenRef.current||board).turn()==="w"?1:-1)*Math.sign(score.mate||1)*1000
+              : (new Chess(activeEngineFenRef.current||board).turn()==="w"?1:-1)*(score.cp||0);
+            setEngineEvaluation({whiteScore,depth:score.depth,mate:score.mate});
           }
           return;
         }
@@ -446,6 +452,7 @@ function App() {
       }
       roomRef.current=r;
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
+      if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);
     });
     s.on("room:error",setError);
     s.on("game:error",setError);
@@ -609,6 +616,7 @@ function App() {
     activeCoachPresetRef.current=coachPreset;
     pendingCoachPresetRef.current=null;
     latestEngineInfoRef.current=null;
+    setEngineEvaluation(null);
     const profile={
       easy:{skill:2,depth:9},
       medium:{skill:8,depth:13},
@@ -752,8 +760,22 @@ function App() {
         "--flight-y":`${(to.row-from.row)*100}%`
       };
     }
-    return <div className="chessboard">{rows}{pieceFlight&&<div key={pieceFlight.id} className={`piece-flight ${pieceFlight.phase}`} style={flightStyle}><span className={pieceFlight.piece[0]==="w"?"white-piece":"black-piece"}>{pieceGlyph[pieceFlight.piece]}</span></div>}</div>;
+    return <div className="board-with-evaluation">
+      <div className="evaluation-bar" role="img" aria-label={evaluationLabel}>
+        <div className="evaluation-white" style={{height:`${evaluationWhitePercent}%`}}></div>
+        <div className="evaluation-black"></div>
+      </div>
+      <div className="board-and-score">
+        <div className="chessboard">{rows}{pieceFlight&&<div key={pieceFlight.id} className={`piece-flight ${pieceFlight.phase}`} style={flightStyle}><span className={pieceFlight.piece[0]==="w"?"white-piece":"black-piece"}>{pieceGlyph[pieceFlight.piece]}</span></div>}</div>
+        <div className="evaluation-caption"><b>{evaluationLabel}</b><span>Derinlik {engineEvaluation?.depth||"—"}</span></div>
+      </div>
+    </div>;
   }
+  const evaluationCp=engineEvaluation?.whiteScore??0;
+  const evaluationWhitePercent=Math.max(4,Math.min(96,50+Math.max(-500,Math.min(500,evaluationCp))/10));
+  const evaluationLabel=engineEvaluation?.mate!==null&&engineEvaluation?.mate!==undefined
+    ? (engineEvaluation.mate===0?"Mat":`Mat ${Math.abs(engineEvaluation.mate)}`)
+    : engineEvaluation? `${evaluationCp>=0?"+":""}${(evaluationCp/100).toFixed(1)}` : "Analiz bekleniyor";
   const status=displayGame.isCheckmate()?"Şah mat":displayGame.isDraw()?"Berabere":displayGame.isCheck()?"Şah!":`${displayGame.turn()==="w"?"Beyaz":"Siyah"} oynuyor`;
   return <div className="app-shell">
     <aside className="sidebar">
