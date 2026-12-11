@@ -918,6 +918,10 @@ function App() {
     const rows=[];
     // Online maçta siyah oyuncu tahtayı kendi tarafından görür.
     const blackPerspective=(page==="room"&&room?.guest?.id===user?.id)||(page==="local"&&displayGame.turn()==="b");
+    const promotionVisual=promotionRequest?(()=>{
+      const file=promotionRequest.to.charCodeAt(0)-97;
+      return {col:blackPerspective?7-file:file};
+    })():null;
     const ranks=blackPerspective?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
     const files=blackPerspective?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
     ranks.forEach((rank,rowIndex)=>files.forEach((file,columnIndex)=>{
@@ -962,7 +966,16 @@ function App() {
         <div className="evaluation-black"></div>
       </div>
       <div className="board-and-score">
-        <div className="chessboard">{rows}{pieceFlight&&<div key={pieceFlight.id} className={`piece-flight ${pieceFlight.phase}`} style={flightStyle}><span className={pieceFlight.piece[0]==="w"?"white-piece":"black-piece"}>{pieceGlyph[pieceFlight.piece]}</span></div>}</div>
+        <div className="chessboard">{rows}{pieceFlight&&<div key={pieceFlight.id} className={`piece-flight ${pieceFlight.phase}`} style={flightStyle}><span className={pieceFlight.piece[0]==="w"?"white-piece":"black-piece"}>{pieceGlyph[pieceFlight.piece]}</span></div>}
+          {promotionRequest&&promotionVisual&&<div className="promotion-board-picker" style={{left:promotionVisual.col*12.5+"%"}} role="group" aria-label="Terfi edecek taşı seç">
+            {[
+              ["q","Vezir"],["r","Kale"],["b","Fil"],["n","At"]
+            ].map(([type,label])=><button type="button" key={type} title={label} aria-label={label} onClick={()=>finishPromotion(type)}>
+              <span className={promotionRequest.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[promotionRequest.color+type]}</span>
+              <small>{label}</small>
+            </button>)}
+          </div>}
+        </div>
         <div className="evaluation-caption"><b>{evaluationLabel}</b><span>Derinlik {engineEvaluation?.depth||"—"}</span></div>
       </div>
     </div>;
@@ -1046,21 +1059,6 @@ function App() {
       {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white.username}</b> <span>vs</span> <b>{m.black.username}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?m.white.username+" kazandı":m.black.username+" kazandı"}</strong><small>Oda: {m.roomCode} · {m.moves.length} yarım hamle</small></div>)}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış online maçın yok.</p>}</div>}
       <footer>© 2026 ftbChess <span>Think. Plan. Win.</span><span>Geliştirme sürümü 0.1.0</span></footer>
     </main>
-    {promotionRequest&&<div className="promotion-overlay" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
-      <div className="promotion-dialog">
-        <span className="eyebrow">PİYON TERFİSİ</span>
-        <h2 id="promotion-title">Hangi taşa dönüşsün?</h2>
-        <p>Terfi edeceğin taşı seç.</p>
-        <div className="promotion-choices">
-          {[
-            ["q","Vezir"],["r","Kale"],["b","Fil"],["n","At"]
-          ].map(([type,label])=><button type="button" key={type} className="promotion-choice" onClick={()=>finishPromotion(type)}>
-            <span className={promotionRequest.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[promotionRequest.color+type]}</span><b>{label}</b>
-          </button>)}
-        </div>
-        <button type="button" className="secondary promotion-cancel" onClick={()=>setPromotionRequest(null)}>Vazgeç</button>
-      </div>
-    </div>}
   </div>;
 }
 export default App;
