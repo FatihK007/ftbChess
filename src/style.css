@@ -86,3 +86,10 @@
 .coach-quick-button span{font-size:14px;color:var(--accent);flex:0 0 auto}
 .coach-quick-button:disabled{opacity:.5;cursor:wait}
 @media(max-width:700px){.coach-quick-actions{gap:6px}.coach-quick-button{font-size:9px;padding:8px;min-height:37px}}
+
+/* Search-friendly home page description, kept visually quiet. */
+.seo-overview{max-width:900px;margin:28px auto 8px;padding:22px 24px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.seo-overview h2{font:700 19px Manrope;margin:0 0 10px;color:var(--text)}
+.seo-overview h3{font:700 14px Manrope;margin:18px 0 7px;color:var(--text)}
+.seo-overview p{font-size:12px;line-height:1.75;color:var(--muted);margin:0}
+@media(max-width:700px){.seo-overview{margin:18px 0 6px;padding:16px}.seo-overview h2{font-size:16px}}
