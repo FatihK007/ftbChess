@@ -31,17 +31,15 @@
 .coach-card-head{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--text)}
 .coach-card-head small{margin-left:auto;font-size:8px;color:var(--muted);letter-spacing:1px}
 .coach-live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
-.coach-card-body{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;margin:14px 0 10px}
-.coach-mascot{width:68px;height:68px;position:relative;border-radius:22px;background:radial-gradient(circle at 35% 25%,#4d7181,#1b3041 72%);display:grid;place-items:center;box-shadow:inset 0 1px #ffffff30,0 8px 18px #0002}
-.coach-horse{font-family:"Segoe UI Symbol",serif;color:#f1f6f0;font-size:43px;line-height:1;text-shadow:0 3px 4px #0008;animation:coach-bob 2.8s ease-in-out infinite}
-.coach-mouth{position:absolute;width:9px;height:4px;left:37px;bottom:17px;border-radius:0 0 8px 8px;background:#f5c5a0;opacity:.8}
-.coach-speaking .coach-horse{animation:coach-bob .5s ease-in-out infinite}
-.coach-speaking .coach-mouth{animation:coach-mouth 180ms ease-in-out infinite alternate}
+.coach-card-body{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;margin:14px 0 10px}
+.coach-mascot{width:76px;height:82px;position:relative;border-radius:20px;background:radial-gradient(circle at 35% 22%,#254b37,#10271e 76%);display:grid;place-items:center;box-shadow:inset 0 1px #ffffff22,0 8px 18px #0002}
+.coach-mascot-art{width:76px;height:84px;overflow:visible;filter:drop-shadow(0 3px 2px #071b1680);animation:coach-bob 2.8s ease-in-out infinite;transform-origin:50% 85%}
+.coach-speaking .coach-mascot-art{animation:coach-bob .55s ease-in-out infinite}
 .coach-spark{position:absolute;width:5px;height:5px;background:#c8ed72;border-radius:50%;box-shadow:0 0 8px #c8ed72;animation:coach-spark 2.1s ease-in-out infinite}
 .coach-spark-one{top:10px;right:12px}.coach-spark-two{bottom:12px;left:9px;animation-delay:.7s}
-.coach-bubble{position:relative;min-height:68px;display:flex;align-items:center;padding:11px 12px;background:var(--bg);border:1px solid var(--line);border-radius:13px 13px 13px 4px}
-.coach-bubble-tail{position:absolute;left:-6px;bottom:14px;width:10px;height:10px;background:var(--bg);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
-.coach-bubble p{position:relative;margin:0 0 0 0;color:var(--text);font-size:12px;line-height:1.5}
+.coach-bubble{position:relative;min-height:70px;display:flex;align-items:center;padding:13px 16px;background:#fff;border:1px solid #e6e8e2;border-radius:14px 14px 14px 5px;box-shadow:0 5px 14px #0000000d}
+.coach-bubble-tail{position:absolute;left:-6px;bottom:16px;width:10px;height:10px;background:#fff;border-left:1px solid #e6e8e2;border-bottom:1px solid #e6e8e2;transform:rotate(45deg)}
+.coach-bubble p{position:relative;margin:0;color:#27342c;font-size:14px;font-weight:700;line-height:1.45}
 .coach-voice-bars{display:none;align-items:center;gap:2px;height:12px;margin-left:7px;flex:0 0 auto}
 .coach-speaking .coach-voice-bars{display:flex}
 .coach-voice-bars i{width:2px;height:5px;border-radius:3px;background:var(--accent);animation:coach-wave .38s ease-in-out infinite alternate}
@@ -52,8 +50,8 @@
 @keyframes coach-mouth{from{height:3px;transform:scaleX(.8)}to{height:8px;transform:scaleX(1.1)}}
 @keyframes coach-spark{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
 @keyframes coach-wave{from{height:3px}to{height:11px}}
-@media(prefers-reduced-motion:reduce){.piece-flight{transition:none}.coach-horse,.coach-speaking .coach-horse,.coach-mouth,.coach-spark,.coach-voice-bars i{animation:none}}
-@media(max-width:700px){.coach-card{padding:11px;margin-bottom:16px}.coach-card-body{grid-template-columns:58px 1fr;gap:9px}.coach-mascot{width:56px;height:56px;border-radius:18px}.coach-horse{font-size:36px}.coach-mouth{left:31px;bottom:14px}.coach-bubble{min-height:60px;padding:9px}.coach-bubble p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.piece-flight{transition:none}.coach-horse,.coach-speaking .coach-mascot-art,.coach-spark,.coach-voice-bars i{animation:none}}
+@media(max-width:700px){.coach-card{padding:11px;margin-bottom:16px}.coach-card-body{grid-template-columns:58px 1fr;gap:9px}.coach-mascot{width:58px;height:66px;border-radius:16px}.coach-mascot-art{width:60px;height:68px}.coach-bubble{min-height:60px;padding:10px 12px}.coach-bubble p{font-size:12px}}
 
 
 /* Real AI coach conversation area. */
