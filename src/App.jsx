@@ -292,7 +292,9 @@ function App() {
       if(r.lastMoveFrom&&r.lastMoveTo&&r.lastMovePiece&&r.lastMoveColor){
         const move={from:r.lastMoveFrom,to:r.lastMoveTo,piece:r.lastMovePiece,color:r.lastMoveColor,promotion:r.lastMovePromotion||undefined,san:r.lastMove||""};
         animatePieceMove(move);
-        requestMoveComment(r.fen,r.moves||[],r.lastMove,"Rakip");
+        const myColor=room?.host?.id===user?.id?"w":"b";
+        const moveSource=r.lastMoveColor===myColor?"Sen":"Rakip";
+        requestMoveComment(r.fen,r.moves||[],r.lastMove,moveSource);
       }
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
     });
