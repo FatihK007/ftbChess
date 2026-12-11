@@ -80,7 +80,7 @@ function App() {
             setEngineStatus("ready");
             return;
           }
-          const uci=line.split(/\\s+/)[1];
+          const uci=line.split(/\s+/)[1];
           if(!uci||uci==="(none)"||uci==="0000"){
             setEngineStatus("ready");
             return;
