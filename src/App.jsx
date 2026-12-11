@@ -26,6 +26,8 @@ function App() {
   const [coachError,setCoachError] = useState("");
   const [selected,setSelected] = useState(null);
   const [moves,setMoves] = useState([]);
+  const movesRef = useRef(moves);
+  movesRef.current=moves;
   const [difficulty,setDifficulty] = useState("easy");
   const [engineStatus,setEngineStatus] = useState("loading");
   const stockfishRef = useRef(null);
@@ -201,7 +203,7 @@ function App() {
             });
             if(move){
               animatePieceMove(move);
-              const engineMoves=[...moves,move.san];
+              const engineMoves=[...movesRef.current,move.san];
               setBoard(next.fen());
               setMoves(engineMoves);
               requestMoveComment(next.fen(),engineMoves,move.san,"Stockfish");
