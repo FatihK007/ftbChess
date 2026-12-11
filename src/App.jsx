@@ -50,6 +50,7 @@ function App() {
 
   useEffect(()=>{ document.documentElement.dataset.theme=theme; localStorage.setItem("ftbchess_theme",theme); },[theme]);
   useEffect(()=>{
+    if(page!=="game"||stockfishRef.current) return;
     let worker;
     try{
       const workerUrl=new URL(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`,window.location.href);
@@ -123,7 +124,7 @@ function App() {
       pendingEngineFenRef.current=null;
       activeEngineFenRef.current=null;
     };
-  },[]);
+  },[page]);
   useEffect(()=>{
     const code=new URLSearchParams(window.location.search).get("room");
     if(!code) return;
@@ -306,8 +307,8 @@ function App() {
     if(pageRef.current!=="game") return;
     const worker=stockfishRef.current;
     if(!worker){
-      setEngineStatus("error");
-      setError("Stockfish motoru henüz başlatılamadı.");
+      pendingEngineFenRef.current=fen;
+      setEngineStatus("loading");
       return;
     }
     if(!engineReadyRef.current){
