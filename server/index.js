@@ -65,6 +65,8 @@ const SECRET = process.env.JWT_SECRET || "CHANGE_THIS_SECRET_BEFORE_DEPLOYMENT";
 const app = express();
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "32kb" }));
+const CLIENT_DIR=process.env.FTB_PUBLIC_DIR||path.resolve(__dirname,"../dist");
+app.use(express.static(CLIENT_DIR));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: true, credentials: true } });
 const activeRooms = new Map();
