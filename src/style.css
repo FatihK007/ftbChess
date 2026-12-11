@@ -10,3 +10,13 @@
 .open-rooms-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px}.open-rooms-head>b{font-size:13px}.refresh-rooms{padding:8px 11px;font-size:11px}.refresh-rooms:disabled{opacity:.6;cursor:wait}.open-room-list{display:grid;gap:8px;max-height:245px;overflow:auto}.open-room-item{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:11px 12px;border:1px solid var(--line);background:var(--panel2);border-radius:9px}.open-room-meta{display:grid;gap:4px;min-width:0}.open-room-meta b{font-size:12px;overflow:hidden;text-overflow:ellipsis}.open-room-meta small{font-size:10px;color:var(--muted)}.join-open-room{padding:9px 13px;font-size:11px}.room-empty{padding:12px;text-align:center;border:1px dashed var(--line);border-radius:8px}.online-panel{max-width:520px}
 
 .room-invite{display:grid;gap:8px;margin:0 0 16px;padding:12px;border:1px solid var(--line);background:var(--panel2);border-radius:10px}.room-invite small{color:var(--muted);font-size:11px}.room-invite a{display:block;overflow-wrap:anywhere;color:var(--accent);font-size:12px;text-decoration:underline}.room-invite .primary{justify-self:start;padding:9px 13px;font-size:11px}
+
+
+/* Keep chess boards compact and status messages visible without scrolling. */
+.game-layout{grid-template-columns:minmax(0,560px) minmax(240px,320px);align-items:start;gap:18px;padding:18px 0}
+.board-panel,.game-info{padding:14px}
+.chessboard{width:min(100%,68vh,540px);margin:0 auto}
+.alert{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(92vw,760px);z-index:10000;margin:0;box-shadow:0 10px 36px #0005;align-items:center;gap:16px}
+.alert button{font-size:20px;line-height:1;flex:0 0 auto;padding:0 4px}
+@media(max-width:1100px){.game-layout{grid-template-columns:minmax(0,600px);justify-content:center}.chessboard{width:min(100%,68vh,540px)}}
+@media(max-width:700px){.game-layout{grid-template-columns:minmax(0,1fr);padding:12px 0;gap:12px}.board-panel,.game-info{padding:10px}.chessboard{width:min(100%,76vh,540px)}.alert{top:8px;width:calc(100vw - 82px);left:calc(66px + (100vw - 66px)/2);font-size:12px;padding:10px 12px}.board-top{margin-bottom:10px}}
