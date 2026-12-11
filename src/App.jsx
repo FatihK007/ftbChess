@@ -449,7 +449,17 @@ function App() {
   },[]);
   useEffect(()=>{
     if (!token) { setUser(null); return; }
-    fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()).then(d=>{ if(d.user)setUser(d.user); else logout(); }).catch(()=>setError("Sunucuya bağlanılamadı."));
+    fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(async response=>{
+      const data=await response.json();
+      if(response.ok&&data.user){setUser(data.user);return;}
+      if(data.banned||response.status===403){
+        const message=data.error||"Yasaklandın. Bu hesaba erişim kapatıldı.";
+        logout();
+        setError(message);
+        return;
+      }
+      logout();
+    }).catch(()=>setError("Sunucuya bağlanılamadı."));
   },[token]);
   useEffect(()=>{if(page==="admin"&&adminToken)loadAdminUsers();},[page,adminToken]);
   useEffect(()=>{
@@ -487,7 +497,15 @@ function App() {
     s.on("disconnect",()=>setSocketStatus("disconnected"));
     s.on("connect_error",err=>{
       setSocketStatus("error");
-      setError("Oda sohbeti sunucuya bağlanamadı: "+(err?.message||"Bağlantı hatası"));
+      if(err?.message==="BANNED"){
+        logout();
+        setError("Yasaklandın. Bu hesaba erişim kapatıldı.");
+      }else setError("Oda sohbeti sunucuya bağlanamadı: "+(err?.message||"Bağlantı hatası"));
+    });
+    s.on("account:banned",payload=>{
+      const message=payload?.message||"Yasaklandın. Bu hesaba erişim kapatıldı.";
+      logout();
+      setError(message);
     });
     s.on("room:update",r=>{
       if(r.lastMoveFrom&&r.lastMoveTo&&r.lastMovePiece&&r.lastMoveColor){
