@@ -52,6 +52,8 @@ function App() {
   const [pendingInvite,setPendingInvite] = useState("");
   const inviteJoinInProgress = useRef(false);
   const [room,setRoom] = useState(null);
+  const [roomTimeControl,setRoomTimeControl] = useState(10);
+  const [clockNow,setClockNow] = useState(Date.now());
   const [socket,setSocket] = useState(null);
   const socketRef = useRef(null);
   const currentRoomCode = useRef(null);
@@ -67,8 +69,30 @@ function App() {
   const [chatText,setChatText] = useState("");
   const game = useMemo(()=>new Chess(board),[board]);
   const turn = game.turn() === "w" ? "Beyaz" : "Siyah";
+  function formatClock(milliseconds){
+    const totalSeconds=Math.max(0,Math.ceil(milliseconds/1000));
+    const minutes=Math.floor(totalSeconds/60);
+    const seconds=totalSeconds%60;
+    return minutes+":"+String(seconds).padStart(2,"0");
+  }
+  function roomTimeRemaining(side){
+    const clock=room?.clock;
+    if(!clock) return (room?.timeControlMinutes||10)*60000;
+    const movingSide=room?.fen?new Chess(room.fen).turn():"w";
+    const isActive=(side==="white"&&movingSide==="w")||(side==="black"&&movingSide==="b");
+    const base=Number(clock[side+"Ms"])||0;
+    if(room.status==="playing"&&clock.running&&clock.turnStartedAt&&isActive){
+      return Math.max(0,base-(clockNow-clock.turnStartedAt));
+    }
+    return Math.max(0,base);
+  }
 
   useEffect(()=>{ document.documentElement.dataset.theme=theme; localStorage.setItem("ftbchess_theme",theme); },[theme]);
+  useEffect(()=>{
+    if(page!=="room"||room?.status!=="playing"||!room?.clock?.running) return;
+    const timer=window.setInterval(()=>setClockNow(Date.now()),250);
+    return ()=>window.clearInterval(timer);
+  },[page,room?.status,room?.clock?.running,room?.clock?.turnStartedAt]);
   useEffect(()=>{
     const area=coachChatRef.current;
     if(area) area.scrollTo({top:area.scrollHeight,behavior:"smooth"});
@@ -492,7 +516,7 @@ function App() {
     }
     try{
       const s=await ensureSocketConnected();
-      const r=await fetch(API+"/api/rooms",{method:"POST",headers:{Authorization:"Bearer "+token}});
+      const r=await fetch(API+"/api/rooms",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({timeControlMinutes:roomTimeControl})});
       const d=await r.json();
       if(!r.ok) throw new Error(d.error||"Oda oluşturulamadı.");
       const joined=await emitSocketAck(s,"room:join",{code:d.room.code});
@@ -764,8 +788,8 @@ function App() {
          </section>
       </div>}
       {page==="auth"&&<div className="center-page"><div className="panel auth-panel"><span className="eyebrow">FTBCHESS HESABI</span><h2>{authMode==="login"?"Tekrar hoş geldin":"Aramıza katıl"}</h2><p>İlerlemen ve puanların hesabında saklansın.</p><div className="tabs"><button type="button" disabled={authSubmitting} className={authMode==="login"?"selected-tab":""} onClick={()=>setAuthMode("login")}>Giriş yap</button><button type="button" disabled={authSubmitting} className={authMode==="register"?"selected-tab":""} onClick={()=>setAuthMode("register")}>Kayıt ol</button></div><form onSubmit={submitAuth} aria-busy={authSubmitting}>{authMode==="login"? <label>Kullanıcı adı veya e-posta<input required disabled={authSubmitting} value={form.login} onChange={e=>setForm({...form,login:e.target.value})}/></label>:<><label>Kullanıcı adı<input required disabled={authSubmitting} minLength="3" value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></label><label>E-posta<input required disabled={authSubmitting} type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></>}<label>Şifre<input required disabled={authSubmitting} type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label><button type="submit" className="primary full" disabled={authSubmitting}>{authSubmitting?(authMode==="login"?"Giriş yapılıyor…":"Hesap oluşturuluyor…"):(authMode==="login"?"Giriş yap":"Hesap oluştur")+" →"}</button></form><small className="muted">Şifreler sunucuda bcrypt ile hashlenerek saklanır.</small></div></div>}
-      {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç, açık odaları keşfet veya arkadaşının gönderdiği kodla katıl.</p><button className="primary full" onClick={createRoom}>＋ Oda oluştur</button><div className="or"><span>ODA BUL</span></div><div className="open-rooms-head"><b>Açık odalar</b><button className="secondary refresh-rooms" onClick={()=>loadPublicRooms()} disabled={roomsLoading}>{roomsLoading?"Yükleniyor…":"↻ Yenile"}</button></div><div className="open-room-list">{!publicRooms.length?<p className="muted room-empty">{roomsLoading?"Açık odalar aranıyor…":"Şu anda katılabileceğin açık oda yok."}</p>:publicRooms.map(item=><div className="open-room-item" key={item.code}><div className="open-room-meta"><b>{item.host.username}</b><small>{item.code} · Bekliyor</small></div><button className="primary join-open-room" onClick={()=>joinRoomByCode(item.code)}>Katıl</button></div>)}</div><div className="or"><span>KODLA KATIL</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Açık odalar otomatik olarak 8 saniyede bir yenilenir.</div></div></div>}
-      {page==="room"&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">ÖZEL ODA</span><h2>{room?.code||roomCode}</h2></div><button className="secondary" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Kodu kopyala</button></div><div className="room-invite"><small>Arkadaşlarını bu bağlantıyla davet et</small><a href={roomInviteUrl} target="_blank" rel="noreferrer">{roomInviteUrl}</a><button className="primary" onClick={copyRoomInviteLink}>Bağlantıyı kopyala</button></div>{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":"Rakip bekleniyor..."}</span><span>{status}</span></div></div><div className="panel game-info">{coachPanel()}<h3>Oda bilgileri</h3><div className="player-row"><div className="avatar">♔</div><div><b>{room?.host?.username||user?.username}</b><small>Beyaz</small></div><span className="online-dot"/></div><div className="player-row"><div className="avatar muted-avatar">♚</div><div><b>{room?.guest?.username||"Rakip bekleniyor..."}</b><small>Siyah</small></div>{room?.guest&&<span className="online-dot"/>}</div><div className="move-list"><b>Hamle geçmişi</b>{(moves||[]).map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div>
+      {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç, açık odaları keşfet veya arkadaşının gönderdiği kodla katıl.</p><div className="time-control-picker"><b>Maç süresi · Her oyuncu</b><div className="time-control-options">{[5,10,15,20].map(minutes=><button type="button" key={minutes} className={roomTimeControl===minutes?"time-control-option selected":"time-control-option"} onClick={()=>setRoomTimeControl(minutes)}>{minutes} dk</button>)}</div></div><button className="primary full" onClick={createRoom}>＋ {roomTimeControl} dakikalık oda oluştur</button><div className="or"><span>ODA BUL</span></div><div className="open-rooms-head"><b>Açık odalar</b><button className="secondary refresh-rooms" onClick={()=>loadPublicRooms()} disabled={roomsLoading}>{roomsLoading?"Yükleniyor…":"↻ Yenile"}</button></div><div className="open-room-list">{!publicRooms.length?<p className="muted room-empty">{roomsLoading?"Açık odalar aranıyor…":"Şu anda katılabileceğin açık oda yok."}</p>:publicRooms.map(item=><div className="open-room-item" key={item.code}><div className="open-room-meta"><b>{item.host.username}</b><small>{item.code} · {item.timeControlMinutes||10} dk · Bekliyor</small></div><button className="primary join-open-room" onClick={()=>joinRoomByCode(item.code)}>Katıl</button></div>)}</div><div className="or"><span>KODLA KATIL</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Açık odalar otomatik olarak 8 saniyede bir yenilenir.</div></div></div>}
+      {page==="room"&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">ÖZEL ODA</span><h2>{room?.code||roomCode}</h2></div><button className="secondary" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Kodu kopyala</button></div><div className="room-invite"><small>Arkadaşlarını bu bağlantıyla davet et</small><a href={roomInviteUrl} target="_blank" rel="noreferrer">{roomInviteUrl}</a><button className="primary" onClick={copyRoomInviteLink}>Bağlantıyı kopyala</button></div><div className="room-clocks"><div className={room?.fen&&new Chess(room.fen).turn()==="w"&&room?.status==="playing"?"room-clock active":"room-clock"}><span>BEYAZ · {room?.timeControlMinutes||10} DK</span><strong>{formatClock(roomTimeRemaining("white"))}</strong></div><div className={room?.fen&&new Chess(room.fen).turn()==="b"&&room?.status==="playing"?"room-clock active":"room-clock"}><span>SİYAH · {room?.timeControlMinutes||10} DK</span><strong>{formatClock(roomTimeRemaining("black"))}</strong></div></div>{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":room?.status==="finished"?(room.result==="draw"?"Maç berabere":room.result==="white"?"Beyaz kazandı":"Siyah kazandı"):"Rakip bekleniyor..."}</span><span>{status}</span></div></div><div className="panel game-info">{coachPanel()}<h3>Oda bilgileri</h3><div className="player-row"><div className="avatar">♔</div><div><b>{room?.host?.username||user?.username}</b><small>Beyaz</small></div><span className="online-dot"/></div><div className="player-row"><div className="avatar muted-avatar">♚</div><div><b>{room?.guest?.username||"Rakip bekleniyor..."}</b><small>Siyah</small></div>{room?.guest&&<span className="online-dot"/>}</div><div className="move-list"><b>Hamle geçmişi</b>{(moves||[]).map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div>
         <div className="chat-box"><b>Oda sohbeti</b><div className="chat-messages" ref={roomChatRef}>{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={sendRoomChat}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..." disabled={socketStatus!=="connected"}/><button className="primary" disabled={socketStatus!=="connected"||!chatText.trim()}>Gönder</button></form><small className="muted">Sohbet bağlantısı: {socketStatus==="connected"?"Bağlı":socketStatus==="connecting"?"Bağlanıyor...":socketStatus==="disconnected"?"Bağlantı kesildi":"Bağlantı hatası"}</small></div>
         {room?.status==="playing"&&<button className="secondary full" onClick={()=>socket?.emit("game:resign",{code:room?.code})}>Pes et</button>}
         <button className="secondary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;setPage("online");setRoom(null);setChatMessages([]);}}>Odadan ayrıl</button></div></div>}
