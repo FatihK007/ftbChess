@@ -76,14 +76,14 @@ Difficulty profiles:
 
 The engine is GPL-3.0 licensed. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and the copied `public/stockfish/COPYING.txt` license file.
 
-## Real AI chess coach
+## Free local AI chess coach
 
-The in-game coach uses the OpenAI Responses API. It receives the current FEN, legal moves, SAN move history, and the player's recent chat context, then generates Turkish analysis and answers follow-up questions. It is not a fixed phrase table.
+The in-game coach runs the open-source Qwen2.5-1.5B-Instruct model locally in the player's browser through WebLLM and WebGPU. It receives the current FEN, legal moves, SAN move history, and recent chat context, then generates Turkish analysis and answers follow-up questions. It does not call a paid hosted AI API and does not require an API key or ftbChess account.
 
-Render environment variables:
-- `OPENAI_API_KEY`: a secret API key from the OpenAI API Platform. Keep it only in Render Environment; never put it in Vite variables or browser code.
-- `OPENAI_MODEL`: optional model override. Default: `gpt-6-luna`.
+On first use, the browser downloads the model and caches it on the device. A WebGPU-compatible browser and a supported GPU are required. Model loading progress and compatibility errors are shown in the coach panel. Because inference runs on the player's device, response speed depends on that device.
 
-The AI coach route requires a signed-in ftbChess account and is rate-limited. OpenAI API usage is billed separately from ChatGPT subscriptions. The chosen default model is a low-cost text model; see current official API model pricing before enabling it.
+The computer opponent remains Stockfish. Stockfish chooses legal chess moves; the local language model explains plans, tactics, and answers the player's questions.
 
-The computer opponent remains Stockfish. Stockfish chooses legal chess moves; the language model explains plans, tactics, and answers the player's questions.
+## Captured piece scoring
+
+Captured material is replayed from the SAN move history and scored as follows: pawn 1, knight 3, bishop 3, rook 5, queen 9. The board shows the user's and opponent's captured-piece totals and the material-point difference. Local two-player mode shows White and Black totals.
