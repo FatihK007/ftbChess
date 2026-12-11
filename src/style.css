@@ -197,3 +197,17 @@
  .friend-entry-list{grid-template-columns:minmax(0,1fr) auto}
  .friend-entry-list .friend-invite-button{grid-column:1/-1;width:100%}
 }
+
+/* Keep only a few recent moves visible so the room chat stays in view. */
+.room-move-list{max-height:112px;min-height:74px;overflow-y:auto;overflow-x:hidden;gap:5px;margin:12px 0 10px;padding-right:4px;scroll-behavior:smooth;overscroll-behavior:contain}
+.room-move-list>b{position:sticky;top:0;z-index:1;padding:5px 0;background:var(--panel)}
+.room-move-list>span{padding:5px 8px;flex:0 0 auto}
+.room-move-list>.muted{padding:3px 2px}
+.game-info:has(.room-move-list){max-height:calc(100vh - 132px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.chat-box{scroll-margin-top:12px}
+.practice-start-panel{display:grid;justify-items:center;gap:12px;max-width:620px;margin:26px auto;padding:32px 24px;text-align:center;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.practice-start-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;background:var(--panel2);color:var(--accent);font-size:32px}
+.practice-start-panel h2{font:800 24px Manrope;margin:4px 0}
+.practice-start-panel p{max-width:430px;color:var(--muted);font-size:13px;line-height:1.6}
+.practice-start-panel .primary{min-width:180px}
+@media(max-width:700px){.game-info:has(.room-move-list){max-height:none;overflow:visible}.room-move-list{max-height:100px;min-height:66px}.practice-start-panel{padding:24px 16px}}
