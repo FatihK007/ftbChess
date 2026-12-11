@@ -20,6 +20,10 @@ function App() {
   const flightSequenceRef = useRef(0);
   const [coachMessage,setCoachMessage] = useState("Merhaba! Ben ftbChess koçun. Merkeze hâkim ol, taşlarını geliştir ve şahını güvene al.");
   const [coachTalking,setCoachTalking] = useState(false);
+  const [coachChat,setCoachChat] = useState([]);
+  const [coachInput,setCoachInput] = useState("");
+  const [coachBusy,setCoachBusy] = useState(false);
+  const [coachError,setCoachError] = useState("");
   const [selected,setSelected] = useState(null);
   const [moves,setMoves] = useState([]);
   const [difficulty,setDifficulty] = useState("easy");
@@ -66,18 +70,70 @@ function App() {
       setPieceFlight(current=>current?.id===id?null:current);
     },390);
   }
-  function coachComment(move,position,source="player"){
-    const actor=source==="engine"?"Stockfish":source==="opponent"?"Rakibin":"Sen";
-    if(position.isCheckmate()) return source==="engine"?"Şah mat! Bu oyunu ben kazandım. Bir sonraki oyunda savunmanı daha dikkatli kur.":"Şah mat! Harika bitiriş. Sonraki oyunda da aynı dikkati koru.";
-    if(position.isCheck()) return source==="engine"?"Şah çektim. Şahını güvenli bir kareye taşı veya tehdidi başka bir hamleyle karşıla.":"Şah çektin! Rakibinin kaçış karelerini de kontrol et.";
-    if(move.promotion) return "Piyonunu terfi ettirdin. Yeni taşını hemen oyunun planına kat.";
-    if(move.captured) return source==="engine"?"Taş aldım. Şimdi karşılığında verebileceğin zayıflıkları kontrol et.":"Taş kazandın! Yine de rakibinin karşı hamlesini gözden kaçırma.";
-    if(move.flags?.includes("k")||move.flags?.includes("q")) return "Rok yaptın. Şahın daha güvende, şimdi taşlarını merkeze bağla.";
-    if(["e4","d4","e5","d5"].includes(move.to)) return "Merkeze yerleşiyorsun. Merkez kareleri taşlarına daha fazla hareket alanı sağlar.";
-    if(["c3","f3","c6","f6"].includes(move.to)) return "Güzel gelişim. Atlarını oyuna sokmak merkez kontrolünü güçlendirir.";
-    if(source==="engine") return "Ben "+move.san+" oynadım. Son hamlemi incele: hangi taşıma baskı kuruyorum?";
-    if(source==="opponent") return "Rakibin "+move.san+" oynadı. Acele etme; önce tehdit edilen taşlarını kontrol et.";
-    return actor+" "+move.san+" oynadı. Taşlarının güvenliğini ve rakibinin tehditlerini kontrol etmeyi unutma.";
+  async function requestCoachAnswer({question,mode="chat",fen=board,moveList=moves,history=coachChat}){
+    const headers={"Content-Type":"application/json"};
+    if(token) headers.Authorization="Bearer "+token;
+    const response=await fetch(API+"/api/coach",{
+      method:"POST",
+      headers,
+      body:JSON.stringify({
+        question,
+        mode,
+        fen,
+        moves:moveList,
+        history:history.slice(-8)
+      })
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||"AI koçu şu anda yanıt veremiyor.");
+    if(typeof data.answer!=="string"||!data.answer.trim()) throw new Error("AI koçu boş yanıt döndürdü.");
+    return data.answer.trim();
+  }
+  async function requestMoveComment(fen,moveList,moveSan,source){
+    setCoachMessage("Tahtayı ve son hamleyi analiz ediyorum…");
+    setCoachBusy(true);
+    setCoachError("");
+    try{
+      const answer=await requestCoachAnswer({
+        question:`Son oynanan hamle: ${source} ${moveSan}. Güncel konumu incele ve oyuncuya bu hamlenin fikrini veya dikkat etmesi gereken tehdidi kısa şekilde anlat.`,
+        mode:"commentary",
+        fen,
+        moveList,
+        history:[]
+      });
+      setCoachMessage(answer);
+    }catch(error){
+      setCoachError(error.message);
+      setCoachMessage("AI koçu şu anda ulaşılamıyor. Sohbet alanından tekrar deneyebilirsin.");
+    }finally{
+      setCoachBusy(false);
+    }
+  }
+  async function sendCoachMessage(event){
+    event.preventDefault();
+    const question=coachInput.trim();
+    if(!question||coachBusy) return;
+    const nextHistory=[...coachChat,{role:"user",content:question}].slice(-10);
+    setCoachChat(nextHistory);
+    setCoachInput("");
+    setCoachBusy(true);
+    setCoachError("");
+    try{
+      const answer=await requestCoachAnswer({
+        question,
+        mode:"chat",
+        fen:page==="room"&&room?.fen?room.fen:board,
+        moveList:moves,
+        history:coachChat
+      });
+      setCoachChat(previous=>[...previous,{role:"assistant",content:answer}].slice(-12));
+      setCoachMessage(answer);
+    }catch(error){
+      setCoachError(error.message);
+      setCoachChat(previous=>[...previous,{role:"assistant",content:"Şu anda yanıt veremedim: "+error.message}].slice(-12));
+    }finally{
+      setCoachBusy(false);
+    }
   }
   function coachPanel(){
     return <section className={`coach-card ${coachTalking?"coach-speaking":""}`}>
@@ -86,7 +142,16 @@ function App() {
         <div className="coach-mascot" aria-label="Animasyonlu satranç atı koçu"><span className="coach-horse">♞</span><span className="coach-mouth"></span><i className="coach-spark coach-spark-one"></i><i className="coach-spark coach-spark-two"></i></div>
         <div className="coach-bubble"><span className="coach-bubble-tail"></span><p>{coachMessage}</p><div className="coach-voice-bars"><i></i><i></i><i></i><i></i></div></div>
       </div>
-      <div className="coach-tip"><span>✦</span> {page==="game"?"Hamlelerini Stockfish ile birlikte inceliyoruz.":page==="room"?"Rakibinin son hamlesini de dikkatle incele.":"Sıradaki oyuncu için tahtayı takip et."}</div>
+      <div className="coach-chat" aria-live="polite">
+        {coachChat.map((item,index)=><div key={index} className={`coach-chat-message ${item.role}`}><b>{item.role==="assistant"?"Koç":"Sen"}</b><p>{item.content}</p></div>)}
+        {coachBusy&&<div className="coach-chat-message assistant"><b>Koç</b><p>Konumu inceliyor…</p></div>}
+      </div>
+      {coachError&&<p className="coach-error">{coachError}</p>}
+      <form className="coach-ask-form" onSubmit={sendCoachMessage}>
+        <input value={coachInput} onChange={e=>setCoachInput(e.target.value)} placeholder="Bu hamle neden iyi? Bana anlat..." maxLength={1200}/>
+        <button className="primary" disabled={coachBusy||!coachInput.trim()}>{coachBusy?"…":"Sor"}</button>
+      </form>
+      <div className="coach-tip"><span>✦</span> Gerçek yapay zekâ koçu · Tahtayı ve hamle geçmişini dikkate alır.</div>
     </section>;
   }
 
@@ -136,9 +201,10 @@ function App() {
             });
             if(move){
               animatePieceMove(move);
-              setCoachMessage(coachComment(move,next,"engine"));
+              const engineMoves=[...moves,move.san];
               setBoard(next.fen());
-              setMoves(previous=>[...previous,move.san]);
+              setMoves(engineMoves);
+              requestMoveComment(next.fen(),engineMoves,move.san,"Stockfish");
               setEngineStatus("ready");
             }else{
               setEngineStatus("error");
@@ -224,7 +290,7 @@ function App() {
       if(r.lastMoveFrom&&r.lastMoveTo&&r.lastMovePiece&&r.lastMoveColor){
         const move={from:r.lastMoveFrom,to:r.lastMoveTo,piece:r.lastMovePiece,color:r.lastMoveColor,promotion:r.lastMovePromotion||undefined,san:r.lastMove||""};
         animatePieceMove(move);
-        setCoachMessage(coachComment(move,new Chess(r.fen),"opponent"));
+        requestMoveComment(r.fen,r.moves||[],r.lastMove,"Rakip");
       }
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
     });
@@ -396,9 +462,10 @@ function App() {
       const m=c.move({from,to,promotion:"q"});
       if(!m)return;
       animatePieceMove(m);
-      setCoachMessage(coachComment(m,c,"player"));
+      const nextMoves=[...moves,m.san];
       setBoard(c.fen());
-      setMoves(v=>[...v,m.san]);
+      setMoves(nextMoves);
+      requestMoveComment(c.fen(),nextMoves,m.san,"Oyuncu");
       setSelected(null);
       if(page==="game"&&!c.isGameOver())setTimeout(()=>aiMove(c),250);
     }catch{}
