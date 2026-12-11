@@ -192,6 +192,12 @@ function App() {
   }
   async function createRoom(){
     setError("");
+    if(!token){
+      setAuthMode("login");
+      setNotice("Online oda oluşturmak için önce giriş yap veya hesap oluştur.");
+      setPage("auth");
+      return;
+    }
     try{
       const s=await ensureSocketConnected();
       const r=await fetch(API+"/api/rooms",{method:"POST",headers:{Authorization:"Bearer "+token}});
@@ -205,6 +211,13 @@ function App() {
   async function joinRoomByCode(rawCode){
     if(!String(rawCode||"").trim()) return setError("Oda kodunu gir.");
     setError("");
+    if(!token){
+      setPendingInvite(String(rawCode).trim().toUpperCase());
+      setAuthMode("login");
+      setNotice("Bu odaya katılmak için önce giriş yap veya hesap oluştur. Girişten sonra odaya otomatik katılacaksın.");
+      setPage("auth");
+      return;
+    }
     try{
       const s=await ensureSocketConnected();
       const code=String(rawCode).trim().toUpperCase();
