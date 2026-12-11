@@ -65,18 +65,16 @@ function dedupeDuplicateUsers(db) {
     const rootA = findRoot(a), rootB = findRoot(b);
     if (rootA !== rootB) parent[rootB] = rootA;
   };
-  const usernameOwner = new Map(), emailOwner = new Map();
+  const identityOwner = new Map();
   users.forEach((user, index) => {
     const username = String(user.username || "").trim().toLowerCase();
     const email = String(user.email || "").trim().toLowerCase();
-    if (username) {
-      if (usernameOwner.has(username)) unite(index, usernameOwner.get(username));
-      else usernameOwner.set(username, index);
-    }
-    if (email) {
-      if (emailOwner.has(email)) unite(index, emailOwner.get(email));
-      else emailOwner.set(email, index);
-    }
+    // Only merge records when BOTH identity fields match. Shared usernames or
+    // emails alone are not enough evidence that two accounts belong together.
+    if (!username || !email) return;
+    const identity = username + "\\u0000" + email;
+    if (identityOwner.has(identity)) unite(index, identityOwner.get(identity));
+    else identityOwner.set(identity, index);
   });
 
   const groups = new Map();
