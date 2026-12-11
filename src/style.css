@@ -151,3 +151,49 @@
  .evaluation-caption{font-size:9px}
  .evaluation-caption b{font-size:11px}
 }
+
+/* Practice area */
+.practice-intro{padding:30px 34px;border:1px solid #45634f;border-radius:16px;background:linear-gradient(120deg,#142c23,#244b3a 65%,#315343);color:#f4f8f0}
+.practice-intro h2{font:800 clamp(28px,4vw,40px) Manrope;margin:14px 0 8px}
+.practice-intro p{max-width:620px;color:#d0dfd3;line-height:1.6;font-size:13px}
+.practice-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 24px}
+.practice-level{display:grid;gap:8px;position:relative;text-align:left;padding:17px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+.practice-level b{font-size:15px}
+.practice-level small{color:var(--muted);font-size:12px;line-height:1.5}
+.practice-level span{color:var(--accent);font-size:10px;font-weight:800;text-transform:uppercase}
+.practice-level.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--panel2)}
+.practice-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.practice-action-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:190px;padding:20px;text-align:left;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);transition:transform .18s,border-color .18s}
+.practice-action-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.practice-action-card>span{color:var(--accent);font-size:25px}
+.practice-action-card b{font-size:14px}
+.practice-action-card small{font-size:12px;line-height:1.5;color:var(--muted)}
+.practice-action-card strong{margin-top:auto;color:var(--accent);font-size:12px}
+
+/* Persistent friend game invitations displayed on the home screen. */
+.home-invites{margin:22px 0;padding:17px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.home-invites-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.home-invites-heading h2{font:700 18px Manrope;margin:4px 0}
+.invite-count{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:20px;background:var(--accent);color:var(--accentText);font-weight:800;font-size:12px}
+.home-invite-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid var(--line)}
+.home-invite-copy{display:grid;gap:4px;min-width:0}
+.home-invite-copy b{font-size:13px;overflow-wrap:anywhere}
+.home-invite-copy small{color:var(--muted);font-size:11px}
+.home-invite-actions{display:flex;flex:0 0 auto;gap:7px}
+.home-invite-actions button{padding:9px 12px;font-size:11px}
+.home-invite-row.accepted{background:color-mix(in srgb,var(--accent) 7%,transparent);padding-inline:10px;border-radius:8px}
+.friend-invite-time{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0 16px}
+.friend-invite-time span{font-size:11px;color:var(--muted);margin-right:5px}
+.friend-invite-time button{padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);font-size:11px;font-weight:800}
+.friend-invite-time button.selected{border-color:var(--accent);background:var(--accent);color:var(--accentText)}
+.friend-entry-list{grid-template-columns:minmax(0,1fr) auto auto auto}
+.friend-invite-button{padding:9px 11px;white-space:nowrap;font-size:10px}
+@media(max-width:850px){.practice-levels,.practice-actions{grid-template-columns:1fr}.practice-action-card{min-height:145px}}
+@media(max-width:700px){
+ .practice-intro{padding:22px 18px}
+ .home-invite-row{align-items:stretch;flex-direction:column;gap:10px}
+ .home-invite-actions{display:grid;grid-template-columns:1fr 1fr}
+ .home-invite-actions button{width:100%}
+ .friend-entry-list{grid-template-columns:minmax(0,1fr) auto}
+ .friend-entry-list .friend-invite-button{grid-column:1/-1;width:100%}
+}
