@@ -341,7 +341,8 @@ app.get("/api/rooms/public",auth,(req,res)=>{
       code:room.code,
       host:{username:room.host.username},
       status:room.status,
-      createdAt:room.createdAt
+      createdAt:room.createdAt,
+      timeControlMinutes:room.timeControlMinutes||10
     }));
   res.json({rooms});
 });
