@@ -226,7 +226,7 @@ io.on("connection",socket=>{
       if(!move)return;
       room.fen=chess.fen();room.moves.push(move.san);
       if(chess.isGameOver()){room.status="finished";updateResult(room,chess);}
-      io.to(room.code).emit("room:update",{...roomView(room),lastMove:move.san,result:room.result||null});
+      io.to(room.code).emit("room:update",{...roomView(room),lastMove:move.san,lastMoveFrom:move.from,lastMoveTo:move.to,lastMovePiece:move.piece,lastMoveColor:move.color,lastMovePromotion:move.promotion||null,result:room.result||null});
     }catch{socket.emit("game:error","Geçersiz hamle.");}
   });
   socket.on("game:resign",({code}={})=>{
