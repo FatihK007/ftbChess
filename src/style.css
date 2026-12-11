@@ -247,15 +247,11 @@
 }
 
 
-/* Pawn promotion selection dialog */
-.promotion-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:#07110dcc;backdrop-filter:blur(5px)}
-.promotion-dialog{width:min(100%,430px);padding:26px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px #0008;text-align:center}
-.promotion-dialog h2{margin:8px 0;font:800 23px Manrope}
-.promotion-dialog>p{margin:0 0 20px;color:var(--muted);font-size:13px}
-.promotion-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.promotion-choice{display:grid;justify-items:center;gap:9px;padding:13px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);transition:border-color .15s,transform .15s}
-.promotion-choice:hover{border-color:var(--accent);transform:translateY(-2px)}
-.promotion-choice>span{font-size:clamp(35px,8vw,50px);line-height:1.2}
-.promotion-choice>b{font-size:12px}
-.promotion-cancel{width:100%;margin-top:17px}
-@media(max-width:420px){.promotion-dialog{padding:20px 14px}.promotion-choices{gap:6px}.promotion-choice{padding:11px 3px}}
+/* Promotion choices appear directly on the pawn's destination file. */
+.chessboard{position:relative}
+.promotion-board-picker{position:absolute;top:0;width:12.5%;height:50%;z-index:30;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));border:2px solid var(--accent);border-radius:4px;overflow:hidden;box-shadow:0 5px 18px #0008}
+.promotion-board-picker>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;min-height:0;padding:1px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--text);cursor:pointer}
+.promotion-board-picker>button:last-child{border-bottom:0}
+.promotion-board-picker>button:hover{background:var(--accent);color:var(--accentText)}
+.promotion-board-picker>button>span{font-size:clamp(21px,4.2vw,38px);line-height:1}
+.promotion-board-picker>button>small{font-size:clamp(7px,.85vw,10px);font-weight:800;line-height:1.2}
