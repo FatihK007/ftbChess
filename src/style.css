@@ -255,3 +255,12 @@
 .promotion-board-picker>button:hover{background:var(--accent);color:var(--accentText)}
 .promotion-board-picker>button>span{font-size:clamp(21px,4.2vw,38px);line-height:1}
 .promotion-board-picker>button>small{font-size:clamp(7px,.85vw,10px);font-weight:800;line-height:1.2}
+
+
+/* Chess check warning and terminal result */
+.square.in-check,.square.check-warning{z-index:3;background:#ff777d!important;animation:king-check-pulse .82s ease-in-out infinite;box-shadow:inset 0 0 0 3px #a71924,0 0 14px #f044526e}
+.square.check-warning{background:#ff424f!important;animation:king-check-alert .34s ease-in-out 2}
+@keyframes king-check-pulse{0%,100%{background:#ff858a!important;box-shadow:inset 0 0 0 3px #b51d2a,0 0 8px #f0445255}50%{background:#f04452!important;box-shadow:inset 0 0 0 4px #8b101b,0 0 20px #f04452aa}}
+@keyframes king-check-alert{0%,100%{background:#ff777d!important}50%{background:#ef2638!important;box-shadow:inset 0 0 0 5px #8b101b,0 0 24px #f04452}}
+.game-result-banner{display:flex;justify-content:center;align-items:center;margin:14px 0 3px;padding:16px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:12px;background:linear-gradient(110deg,var(--panel2),var(--panel));color:var(--text);font:800 22px Manrope;text-align:center;animation:result-pop .35s ease-out}
+@keyframes result-pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
