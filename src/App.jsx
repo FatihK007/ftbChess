@@ -59,6 +59,7 @@ function App() {
   const [practiceSolved,setPracticeSolved] = useState(false);
   const [practiceFeedback,setPracticeFeedback] = useState("Tahtadaki taşı seç ve hedef kareye taşı.");
   const [selected,setSelected] = useState(null);
+  const [promotionRequest,setPromotionRequest] = useState(null);
   const [moves,setMoves] = useState([]);
   const movesRef = useRef(moves);
   movesRef.current=moves;
@@ -682,10 +683,10 @@ function App() {
     stockfishRef.current?.postMessage("stop");
     setEngineStatus(engineReadyRef.current?"ready":"loading");
   }
-  function localMove(from,to){
+  function localMove(from,to,promotion="q"){
     const c=new Chess(board);
     try{
-      const m=c.move({from,to,promotion:"q"});
+      const m=c.move({from,to,promotion});
       if(!m)return;
       animatePieceMove(m);
       const nextMoves=[...moves,m.san];
@@ -710,9 +711,14 @@ function App() {
         const possible=game.moves({square:selected,verbose:true}).find(m=>m.to===square);
         if(possible){
           if(selected===exercise.from&&square===exercise.to){
-            localMove(selected,square);
-            setPracticeSolved(true);
-            setPracticeFeedback(exercise.success);
+            const movingPiece=game.get(selected);
+            const promotes=movingPiece?.type==="p"&&((movingPiece.color==="w"&&square[1]==="8")||(movingPiece.color==="b"&&square[1]==="1"));
+            if(promotes)requestBoardMove(selected,square);
+            else{
+              localMove(selected,square);
+              setPracticeSolved(true);
+              setPracticeFeedback(exercise.success);
+            }
           }else{
             setSelected(null);
             setPracticeFeedback("Bu hamle kurallara uygun, ancak alıştırmanın hedefi farklı. Açıklamayı tekrar oku ve doğru taşı dene.");
@@ -728,11 +734,39 @@ function App() {
       }
       return;
     }
-    if(selected){const possible=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(possible){localMove(selected,square);return;}}
+    if(selected){const possible=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(possible){requestBoardMove(selected,square);return;}}
     if(p&&p.color===game.turn()&&(page!=="game"||p.color==="w"))setSelected(square);else setSelected(null);
   }
-  function playRoomMove(from,to){
-    socket?.emit("game:move",{code:room?.code,from,to,promotion:"q"});setSelected(null);
+  function playRoomMove(from,to,promotion="q"){
+    socket?.emit("game:move",{code:room?.code,from,to,promotion});setSelected(null);
+  }
+  function requestBoardMove(from,to){
+    const position=page==="room"?new Chess(room?.fen||board):game;
+    const piece=position.get(from);
+    const promotes=piece?.type==="p"&&((piece.color==="w"&&to[1]==="8")||(piece.color==="b"&&to[1]==="1"));
+    if(promotes){
+      setPromotionRequest({from,to,color:piece.color,mode:page});
+      setSelected(null);
+      return;
+    }
+    if(page==="room")playRoomMove(from,to);
+    else localMove(from,to);
+  }
+  function finishPromotion(pieceType){
+    const request=promotionRequest;
+    if(!request)return;
+    setPromotionRequest(null);
+    if(request.mode==="room"){
+      playRoomMove(request.from,request.to,pieceType);
+      return;
+    }
+    localMove(request.from,request.to,pieceType);
+    if(request.mode==="training"){
+      const exercise=PRACTICE_EXERCISES.find(item=>item.id===practiceExerciseId);
+      setPracticeSolved(true);
+      setPracticeFeedback(pieceType==="q"?"Piyon vezire terfi etti!":`Piyon ${({r:"kaleye",b:"file",n:"ata"})[pieceType]} terfi etti. Doğru seçim!`);
+      if(exercise?.id==="p-4"&&pieceType!=="q")setPracticeFeedback("Piyon seçtiğin taşa terfi etti. Bu alıştırmada vezir terfisi hedeflenmişti.");
+    }
   }
 
   useEffect(()=>{
@@ -898,7 +932,7 @@ function App() {
           if(displayGame.turn()!==myColor)return;
           if(selected){
             const m=displayGame.moves({square:selected,verbose:true}).find(x=>x.to===sq);
-            if(m)playRoomMove(selected,sq);
+            if(m)requestBoardMove(selected,sq);
             else if(p&&p.color===myColor)setSelected(sq);
             else setSelected(null);
           }else if(p&&p.color===myColor)setSelected(sq);
@@ -1013,6 +1047,21 @@ function App() {
       {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white.username}</b> <span>vs</span> <b>{m.black.username}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?m.white.username+" kazandı":m.black.username+" kazandı"}</strong><small>Oda: {m.roomCode} · {m.moves.length} yarım hamle</small></div>)}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış online maçın yok.</p>}</div>}
       <footer>© 2026 ftbChess <span>Think. Plan. Win.</span><span>Geliştirme sürümü 0.1.0</span></footer>
     </main>
+    {promotionRequest&&<div className="promotion-overlay" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
+      <div className="promotion-dialog">
+        <span className="eyebrow">PİYON TERFİSİ</span>
+        <h2 id="promotion-title">Hangi taşa dönüşsün?</h2>
+        <p>Terfi edeceğin taşı seç.</p>
+        <div className="promotion-choices">
+          {[
+            ["q","Vezir"],["r","Kale"],["b","Fil"],["n","At"]
+          ].map(([type,label])=><button type="button" key={type} className="promotion-choice" onClick={()=>finishPromotion(type)}>
+            <span className={promotionRequest.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[promotionRequest.color+type]}</span><b>{label}</b>
+          </button>)}
+        </div>
+        <button type="button" className="secondary promotion-cancel" onClick={()=>setPromotionRequest(null)}>Vazgeç</button>
+      </div>
+    </div>}
   </div>;
 }
 export default App;
