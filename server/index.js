@@ -341,6 +341,7 @@ app.patch("/api/admin/users/:id/ban",adminAuth,(req,res)=>{
     updateResult(room,new Chess(room.fen),bannedWhite?"black":"white");
     io.to(room.code).emit("room:update",roomView(room));
   }
+  io.to("user:"+target.id).emit("account:banned",{message:"Yasaklandın. "+target.banReason});
   io.in("user:"+target.id).disconnectSockets(true);
   res.json({ok:true,user:{...safeUser(target),banned:true,banReason:target.banReason}});
 });
