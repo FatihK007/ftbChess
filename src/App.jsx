@@ -6,7 +6,7 @@ const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ft
 const TOKEN_KEY = "ftbchess_token";
 const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
-const LOCAL_COACH_MODEL = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+const LOCAL_COACH_MODEL = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
 function App() {
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
@@ -40,6 +40,9 @@ function App() {
   const engineReadyRef = useRef(false);
   const pendingEngineFenRef = useRef(null);
   const activeEngineFenRef = useRef(null);
+  const activeEnginePurposeRef = useRef("move");
+  const pendingEnginePurposeRef = useRef("move");
+  const latestEngineInfoRef = useRef(null);
   const pageRef = useRef(page);
   const difficultyRef = useRef(difficulty);
   pageRef.current=page;
@@ -110,62 +113,64 @@ function App() {
       throw new Error("Ücretsiz yerel AI başlatılamadı. WebGPU desteğini ve ekran kartı belleğini kontrol et. "+detail);
     }
   }
-  async function requestCoachAnswer({question,mode="chat",fen=board,moveList=moves,history=coachChat}){
+  async function requestCoachAnswer({question,mode="chat",fen=board,moveList=moves,history=coachChat,onToken}){
     const engine=await getLocalCoachEngine();
     let position;
     try{position=new Chess(fen);}catch{throw new Error("Koça geçerli bir satranç konumu gönderilemedi.");}
-    const legalMoves=position.moves().slice(0,60);
-    const gameStatus=position.isCheckmate()?"şah mat":
-      position.isDraw()?"berabere":
-      position.isCheck()?"şah çekilmiş":
-      "oyun devam ediyor";
     const context=[
-      "Güncel FEN: "+position.fen(),
-      "Hamle sırası: "+(position.turn()==="w"?"Beyaz":"Siyah"),
-      "Oyun durumu: "+gameStatus,
-      "Yasal hamleler: "+legalMoves.join(", "),
-      "Son hamleler: "+((moveList||[]).slice(-30).join(" ")||"Henüz hamle yapılmadı"),
-      "Oyuncunun isteği: "+(question||"Son konumu kısaca yorumla.")
+      "FEN: "+position.fen(),
+      "Sıra: "+(position.turn()==="w"?"Beyaz":"Siyah"),
+      "Durum: "+(position.isCheckmate()?"şah mat":position.isDraw()?"berabere":position.isCheck()?"şah çekilmiş":"oyun devam ediyor"),
+      "Yasal hamleler: "+position.moves().slice(0,35).join(", "),
+      "Son hamleler: "+((moveList||[]).slice(-12).join(" ")||"yok"),
+      "Soru: "+(question||"Konumu kısaca açıkla.")
     ].join("\n");
     const messages=[
-      {
-        role:"system",
-        content:"Sen ftbChess'in ücretsiz, cihaz üzerinde çalışan Türkçe satranç koçusun. Doğal, anlaşılır ve öğretici konuş. Oyuncunun sorusunu cevapla; hamlenin fikrini, taktik tehdidi ve planı açıkla. FEN'i ve hamle geçmişini dikkate al. Tahtada olmayan taş veya oynanmamış hamle uydurma. Hamle önereceksen yalnızca verilen yasal hamlelerden seç. Emin değilsen bunu açıkça söyle. Yanıtlarını Türkçe ve kısa tut."
-      },
-      ...(history||[]).slice(-6).filter(item=>item&&["user","assistant"].includes(item.role)).map(item=>({
-        role:item.role,
-        content:String(item.content||"").slice(0,700)
-      })),
-      {role:"user",content:(mode==="commentary"?"Son hamleyi yorumla. En fazla iki kısa cümle.\n":"")+context}
+      {role:"system",content:"Sen ftbChess'in hızlı, ücretsiz Türkçe satranç koçusun. Kısa ve doğru cevap ver. FEN ve yasal hamlelere bağlı kal; taş veya hamle uydurma. En fazla 3 kısa cümle kullan."},
+      ...(history||[]).slice(-4).filter(item=>item&&["user","assistant"].includes(item.role)).map(item=>({role:item.role,content:String(item.content||"").slice(0,350)})),
+      {role:"user",content:context}
     ];
-    const result=await engine.chat.completions.create({
+    const stream=await engine.chat.completions.create({
       messages,
-      temperature:0.35,
-      max_tokens:mode==="commentary"?110:220
+      temperature:0.2,
+      max_tokens:140,
+      stream:true
     });
-    const answer=result?.choices?.[0]?.message?.content;
-    if(typeof answer!=="string"||!answer.trim()) throw new Error("Yerel AI boş yanıt verdi. Tekrar dene.");
+    let answer="";
+    for await(const chunk of stream){
+      const tokenText=chunk?.choices?.[0]?.delta?.content||"";
+      if(tokenText){
+        answer+=tokenText;
+        onToken?.(answer);
+      }
+    }
+    if(!answer.trim()) throw new Error("Yerel AI boş yanıt verdi. Tekrar dene.");
     return answer.trim();
   }
-  async function requestMoveComment(fen,moveList,moveSan,source){
-    setCoachMessage("Tahtayı ücretsiz yerel yapay zekâ ile inceliyorum…");
-    setCoachBusy(true);
-    setCoachError("");
-    try{
-      const answer=await requestCoachAnswer({
-        question:`Son oynanan hamle: ${source} ${moveSan}. Güncel konumu incele ve oyuncuya bu hamlenin fikrini veya dikkat etmesi gereken tehdidi kısa şekilde anlat.`,
-        mode:"commentary",
-        fen,
-        moveList,
-        history:[]
-      });
-      setCoachMessage(answer);
-    }catch(error){
-      setCoachError(error.message);
-      setCoachMessage("Yerel AI şu anda yanıt veremedi. "+error.message);
-    }finally{
-      setCoachBusy(false);
+  function engineFeedback(fen,info){
+    if(!info) return "Stockfish konumu hızlıca değerlendiriyor…";
+    let position;
+    try{position=new Chess(fen);}catch{return "Hamle değerlendirildi.";}
+    const sideToMove=position.turn();
+    const whiteScore=info.mate!==null&&info.mate!==undefined
+      ? (sideToMove==="w"?1:-1)*Math.sign(info.mate||1)*100
+      : (sideToMove==="w"?1:-1)*(info.cp||0);
+    const advantaged=whiteScore>0.15?"Beyaz":whiteScore< -0.15?"Siyah":"denge";
+    const scoreText=info.mate!==null&&info.mate!==undefined
+      ? `${advantaged} için yaklaşık mat ${Math.abs(info.mate)}`
+      : advantaged==="denge"?"Konum dengede":`${advantaged} lehine +${(Math.abs(whiteScore)/100).toFixed(1)}`;
+    let bestMove="—";
+    if(info.pv){
+      const uci=info.pv.trim().split(/\s+/)[0];
+      if(uci&&uci.length>=4){
+        try{
+          const copy=new Chess(fen);
+          const move=copy.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});
+          if(move) bestMove=move.san;
+        }catch{}
+      }
     }
+    return `Stockfish hızlı analiz: ${scoreText}. Önerilen devam: ${bestMove}. Bu değerlendirme hamle derinliği arttıkça netleşebilir.`;
   }
   async function sendCoachMessage(event){
     event.preventDefault();
@@ -182,9 +187,15 @@ function App() {
         mode:"chat",
         fen:page==="room"&&room?.fen?room.fen:board,
         moveList:moves,
-        history:coachChat
+        history:coachChat,
+        onToken:partial=>setCoachChat([...nextHistory,{role:"assistant",content:partial}].slice(-12))
       });
-      setCoachChat(previous=>[...previous,{role:"assistant",content:answer}].slice(-12));
+      setCoachChat(previous=>{
+        const updated=[...previous];
+        if(updated[updated.length-1]?.role==="assistant") updated[updated.length-1]={role:"assistant",content:answer};
+        else updated.push({role:"assistant",content:answer});
+        return updated.slice(-12);
+      });
       setCoachMessage(answer);
     }catch(error){
       setCoachError(error.message);
@@ -214,7 +225,7 @@ function App() {
   }
 
   useEffect(()=>{
-    if(page!=="game"||stockfishRef.current) return;
+    if(!["game","local","room"].includes(page)||stockfishRef.current) return;
     let worker;
     try{
       const workerUrl=new URL(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`,window.location.href);
@@ -232,16 +243,39 @@ function App() {
           engineReadyRef.current=true;
           setEngineStatus("ready");
           const pending=pendingEngineFenRef.current;
-          if(pending&&pageRef.current==="game"){
+          if(pending){
+            const purpose=pendingEnginePurposeRef.current;
             pendingEngineFenRef.current=null;
-            startStockfishSearch(pending);
+            startStockfishSearch(pending,purpose==="analysis");
+          }
+          return;
+        }
+        if(line.startsWith("info ")&&line.includes(" score ")){
+          const depth=Number(line.match(/\bdepth (\d+)/)?.[1]||0);
+          const cpMatch=line.match(/\bscore cp (-?\d+)/);
+          const mateMatch=line.match(/\bscore mate (-?\d+)/);
+          const pvMatch=line.match(/\bpv (.+)$/);
+          if(depth>=6&&(!latestEngineInfoRef.current||depth>=latestEngineInfoRef.current.depth)){
+            latestEngineInfoRef.current={
+              depth,
+              cp:cpMatch?Number(cpMatch[1]):null,
+              mate:mateMatch?Number(mateMatch[1]):null,
+              pv:pvMatch?.[1]||""
+            };
           }
           return;
         }
         if(line.startsWith("bestmove")){
           const fen=activeEngineFenRef.current;
+          const purpose=activeEnginePurposeRef.current;
           activeEngineFenRef.current=null;
-          if(!fen||pageRef.current!=="game"){
+          if(!fen){
+            setEngineStatus("ready");
+            return;
+          }
+          const info=latestEngineInfoRef.current;
+          if(purpose==="analysis"||pageRef.current!=="game"){
+            setCoachMessage(engineFeedback(fen,info));
             setEngineStatus("ready");
             return;
           }
@@ -262,7 +296,7 @@ function App() {
               const engineMoves=[...movesRef.current,move.san];
               setBoard(next.fen());
               setMoves(engineMoves);
-              requestMoveComment(next.fen(),engineMoves,move.san,"Stockfish");
+              setCoachMessage(engineFeedback(fen,info));
               setEngineStatus("ready");
             }else{
               setEngineStatus("error");
@@ -290,6 +324,7 @@ function App() {
       engineReadyRef.current=false;
       pendingEngineFenRef.current=null;
       activeEngineFenRef.current=null;
+      latestEngineInfoRef.current=null;
     };
   },[page]);
   useEffect(()=>{
@@ -349,8 +384,7 @@ function App() {
         const move={from:r.lastMoveFrom,to:r.lastMoveTo,piece:r.lastMovePiece,color:r.lastMoveColor,promotion:r.lastMovePromotion||undefined,san:r.lastMove||""};
         animatePieceMove(move);
         const myColor=room?.host?.id===user?.id?"w":"b";
-        const moveSource=r.lastMoveColor===myColor?"Sen":"Rakip";
-        requestMoveComment(r.fen,r.moves||[],r.lastMove,moveSource);
+        if(r.fen) startStockfishSearch(r.fen,true);
       }
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
     });
@@ -484,21 +518,26 @@ function App() {
     }catch(e){setError(e.message);}
   }
   function startLocal(){setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
-  function startStockfishSearch(fen){
-    if(pageRef.current!=="game") return;
+  function startStockfishSearch(fen,analysisOnly=false){
+    if(!["game","local","room"].includes(pageRef.current)) return;
+    if(!analysisOnly&&pageRef.current!=="game") return;
     const worker=stockfishRef.current;
     if(!worker){
       pendingEngineFenRef.current=fen;
+      pendingEnginePurposeRef.current=analysisOnly?"analysis":"move";
       setEngineStatus("loading");
       return;
     }
     if(!engineReadyRef.current){
       pendingEngineFenRef.current=fen;
+      pendingEnginePurposeRef.current=analysisOnly?"analysis":"move";
       setEngineStatus("loading");
       return;
     }
     pendingEngineFenRef.current=null;
     activeEngineFenRef.current=fen;
+    activeEnginePurposeRef.current=analysisOnly?"analysis":"move";
+    latestEngineInfoRef.current=null;
     const profile={
       easy:{skill:2,depth:9},
       medium:{skill:8,depth:13},
@@ -507,7 +546,7 @@ function App() {
     worker.postMessage("stop");
     worker.postMessage(`setoption name Skill Level value ${profile.skill}`);
     worker.postMessage(`position fen ${fen}`);
-    worker.postMessage(`go depth ${profile.depth}`);
+    worker.postMessage(`go depth ${analysisOnly?9:profile.depth}`);
     setEngineStatus("thinking");
   }
   function cancelStockfishSearch(){
@@ -525,9 +564,9 @@ function App() {
       const nextMoves=[...moves,m.san];
       setBoard(c.fen());
       setMoves(nextMoves);
-      requestMoveComment(c.fen(),nextMoves,m.san,"Oyuncu");
       setSelected(null);
       if(page==="game"&&!c.isGameOver())setTimeout(()=>aiMove(c),250);
+      else if(page==="local"&&!c.isGameOver())startStockfishSearch(c.fen(),true);
     }catch{}
   }
   function aiMove(current){
