@@ -848,6 +848,7 @@ function App() {
     try{const r=await fetch(API+"/api/leaderboard");const d=await r.json();setLeaderboard(d.users||[]);setPage("leaderboard");}catch{setError("Sıralama yüklenemedi.");}
   }
   const boardFen = page==="room"&&room?.fen ? room.fen : board;
+  const activePracticeExercise=PRACTICE_EXERCISES.find(item=>item.id===practiceExerciseId);
   const displayGame = useMemo(()=>new Chess(boardFen),[boardFen]);
   const materialTotals = useMemo(()=>{
     const totals={w:0,b:0};
