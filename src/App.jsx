@@ -7,6 +7,29 @@ const TOKEN_KEY = "ftbchess_token";
 const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
 const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
+const PRACTICE_EXERCISES = [
+  {id:"p-1",category:"Piyon",icon:"♙",level:"Başlangıç",title:"İki kare ilerle",description:"e2 karesindeki piyonunu e4 karesine sür. Açılışta merkez kontrolünü öğren.",fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",from:"e2",to:"e4",success:"Piyonunu iki kare ilerlettin. Merkez mücadelesine katıldın."},
+  {id:"p-2",category:"Piyon",icon:"♙",level:"Başlangıç",title:"Tek kare ilerle",description:"e2 piyonunu bir kare ileri, e3 karesine taşı.",fen:"4k3/8/8/8/8/8/4P3/K7 w - - 0 1",from:"e2",to:"e3",success:"Doğru! Piyonlar düz ilerler ve normalde bir kare gider."},
+  {id:"p-3",category:"Piyon",icon:"♙",level:"Orta",title:"Çapraz taş al",description:"e4 karesindeki piyonunla d5 karesindeki rakip taşını al.",fen:"7k/8/8/3p4/4P3/8/8/K7 w - - 0 1",from:"e4",to:"d5",success:"Güzel! Piyon rakip taşı çapraz alır."},
+  {id:"p-4",category:"Piyon",icon:"♙",level:"Orta",title:"Piyonu terfi ettir",description:"a7 piyonunu son sıraya ulaştır ve vezire terfi ettir.",fen:"7k/P7/8/8/8/8/8/K7 w - - 0 1",from:"a7",to:"a8",promotion:"q",success:"Terfi! Son sıraya ulaşan piyon vezire dönüştü."},
+  {id:"n-1",category:"At",icon:"♘",level:"Başlangıç",title:"L şeklinde ilerle",description:"b1 karesindeki atını c3 karesine götür. Atın L şeklinde hareket ettiğini hatırla.",fen:"7k/8/8/8/8/8/8/1N5K w - - 0 1",from:"b1",to:"c3",success:"Doğru! At, taşların üzerinden atlayabilen tek taştır."},
+  {id:"n-2",category:"At",icon:"♘",level:"Başlangıç",title:"Merkeze yerleş",description:"d4 karesindeki atını f5 karesine geliştir.",fen:"7k/8/8/8/3N4/8/8/K7 w - - 0 1",from:"d4",to:"f5",success:"Atını etkin bir merkeze yerleştirdin."},
+  {id:"n-3",category:"At",icon:"♘",level:"Orta",title:"Atla taş kazan",description:"d4 karesindeki atınla f5 karesindeki rakip piyonu al.",fen:"7k/8/8/5p2/3N4/8/8/K7 w - - 0 1",from:"d4",to:"f5",success:"Taşı kazandın! At çapraz değil, L şeklinde giderek taş alır."},
+  {id:"n-4",category:"At",icon:"♘",level:"İleri",title:"At çatalı kur",description:"d5 karesindeki atını f6'ya getir. Hamle hem şah çekecek hem de e8'deki kaleyi tehdit edecek.",fen:"4r3/8/7k/3N4/8/8/8/K7 w - - 0 1",from:"d5",to:"f6",success:"At çatalı! Tek hamlede şahı ve kaleyi aynı anda tehdit ettin."},
+  {id:"b-1",category:"Fil",icon:"♗",level:"Başlangıç",title:"Uzun çaprazı kullan",description:"f1 karesindeki filini açık çaprazdan c4 karesine götür.",fen:"7k/8/8/8/8/8/8/K4B2 w - - 0 1",from:"f1",to:"c4",success:"Güzel! Fil çaprazlarda hareket eder."},
+  {id:"b-2",category:"Fil",icon:"♗",level:"Başlangıç",title:"Filini geliştir",description:"c1 karesindeki filini g5 karesine çıkar.",fen:"7k/8/8/8/8/8/8/K1B5 w - - 0 1",from:"c1",to:"g5",success:"Filini uzun çapraza yerleştirdin."},
+  {id:"b-3",category:"Fil",icon:"♗",level:"Orta",title:"Fil ile taş al",description:"c4 karesindeki filinle f7 karesindeki rakip kaleyi al.",fen:"7k/5r2/8/8/2B5/8/8/K7 w - - 0 1",from:"c4",to:"f7",success:"Filin çapraz boyunca ilerleyip kaleyi aldı."},
+  {id:"b-4",category:"Fil",icon:"♗",level:"İleri",title:"Açmaz oluştur",description:"d3 karesindeki filini b5'e götür. c6'daki at, e8'deki şahın önünde açmaza girecek.",fen:"4k3/8/2n5/8/8/3B4/8/K7 w - - 0 1",from:"d3",to:"b5",success:"Açmaz kurdun! At hareket ederse arkasındaki şah saldırıya açık kalır."},
+  {id:"r-1",category:"Kale",icon:"♖",level:"Başlangıç",title:"Dikey hatta ilerle",description:"a1 karesindeki kaleni açık a sütunundan a8'e sür. Rakip şahı da kontrol edeceksin.",fen:"7k/8/8/8/8/8/8/R6K w - - 0 1",from:"a1",to:"a8",success:"Kale dikey hatta ilerledi ve şah çekti."},
+  {id:"r-2",category:"Kale",icon:"♖",level:"Başlangıç",title:"Yatay hatta ilerle",description:"a4 karesindeki kaleni yatay olarak h4 karesine götür.",fen:"7k/8/8/8/R7/8/8/K7 w - - 0 1",from:"a4",to:"h4",success:"Doğru! Kale yatay ve dikey hareket eder."},
+  {id:"r-3",category:"Kale",icon:"♖",level:"Orta",title:"Kaleyle taş al",description:"a1'deki kalenle a7 karesindeki rakip fili al.",fen:"7k/b7/8/8/8/8/8/R6K w - - 0 1",from:"a1",to:"a7",success:"Kale açık sütunu kullanarak fili aldı."},
+  {id:"q-1",category:"Vezir",icon:"♕",level:"Başlangıç",title:"Dikey hareket",description:"d1 karesindeki vezirini d5 karesine taşı.",fen:"7k/8/8/8/8/8/8/K2Q4 w - - 0 1",from:"d1",to:"d5",success:"Vezir dikey hatta ilerledi."},
+  {id:"q-2",category:"Vezir",icon:"♕",level:"Başlangıç",title:"Yatay hareket",description:"d4 karesindeki vezirini h4 karesine götür.",fen:"7k/8/8/8/3Q4/8/8/K7 w - - 0 1",from:"d4",to:"h4",success:"Vezir yatay olarak ilerledi. Vezir hem kale hem fil gibi hareket eder."},
+  {id:"q-3",category:"Vezir",icon:"♕",level:"Orta",title:"Vezirle taş kazan",description:"d4'teki vezirinle d7 karesindeki rakip kaleyi al.",fen:"k7/3r4/8/8/3Q4/8/8/7K w - - 0 1",from:"d4",to:"d7",success:"Vezir dikey hatta ilerleyip kaleyi aldı."},
+  {id:"k-1",category:"Şah",icon:"♔",level:"Başlangıç",title:"Şahı bir kare ilerlet",description:"e1 karesindeki şahını güvenli d2 karesine götür.",fen:"7k/8/8/8/8/8/8/4K3 w - - 0 1",from:"e1",to:"d2",success:"Şah bir kare hareket etti. Şahı saldırı altındaki kareye götürmemelisin."},
+  {id:"k-2",category:"Şah",icon:"♔",level:"Orta",title:"Şahla merkez kontrolü",description:"e4 karesindeki şahını d5 karesine ilerlet.",fen:"k7/8/8/8/4K3/8/8/8 w - - 0 1",from:"e4",to:"d5",success:"Şahını merkeze yaklaştırdın."},
+  {id:"k-3",category:"Şah",icon:"♔",level:"Orta",title:"Şahı yana taşı",description:"g1 karesindeki şahını h1 karesine götür.",fen:"k7/8/8/8/8/8/8/6K1 w - - 0 1",from:"g1",to:"h1",success:"Doğru! Şah her yöne yalnızca bir kare gider."}
+];
 function App() {
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
   const [user,setUser] = useState(null);
@@ -29,6 +52,10 @@ function App() {
   const moveHistoryRef = useRef(null);
   const [coachBusy,setCoachBusy] = useState(false);
   const [coachError,setCoachError] = useState("");
+  const [practiceFilter,setPracticeFilter] = useState("Tümü");
+  const [practiceExerciseId,setPracticeExerciseId] = useState(null);
+  const [practiceSolved,setPracticeSolved] = useState(false);
+  const [practiceFeedback,setPracticeFeedback] = useState("Tahtadaki taşı seç ve hedef kareye taşı.");
   const [selected,setSelected] = useState(null);
   const [moves,setMoves] = useState([]);
   const movesRef = useRef(moves);
@@ -672,8 +699,33 @@ function App() {
     startStockfishSearch(current.fen());
   }
   function clickSquare(square){
-    if(page==="room"||game.isGameOver())return;
+    if(page==="room"||(page!=="training"&&game.isGameOver()))return;
     const p=game.get(square);
+    if(page==="training"){
+      const exercise=PRACTICE_EXERCISES.find(item=>item.id===practiceExerciseId);
+      if(!exercise||practiceSolved)return;
+      if(selected){
+        const possible=game.moves({square:selected,verbose:true}).find(m=>m.to===square);
+        if(possible){
+          if(selected===exercise.from&&square===exercise.to){
+            localMove(selected,square);
+            setPracticeSolved(true);
+            setPracticeFeedback(exercise.success);
+          }else{
+            setSelected(null);
+            setPracticeFeedback("Bu hamle kurallara uygun, ancak alıştırmanın hedefi farklı. Açıklamayı tekrar oku ve doğru taşı dene.");
+          }
+          return;
+        }
+      }
+      if(p&&p.color==="w"){
+        setSelected(square);
+        setPracticeFeedback("Şimdi seçtiğin taşı hedef kareye götür.");
+      }else{
+        setSelected(null);
+      }
+      return;
+    }
     if(selected){const possible=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(possible){localMove(selected,square);return;}}
     if(p&&p.color===game.turn()&&(page!=="game"||p.color==="w"))setSelected(square);else setSelected(null);
   }
@@ -749,6 +801,36 @@ function App() {
     setMoves([]);
     setSelected(null);
     setPage("game");
+  }
+  function openPracticeExercise(id){
+    const exercise=PRACTICE_EXERCISES.find(item=>item.id===id);
+    if(!exercise) return;
+    cancelStockfishSearch();
+    setPracticeExerciseId(id);
+    setPracticeSolved(false);
+    setPracticeFeedback("Tahtadaki doğru taşı seç ve hedef kareye taşı.");
+    setBoard(exercise.fen);
+    setMoves([]);
+    setSelected(null);
+    setPieceFlight(null);
+    setEngineEvaluation(null);
+    setPage("training");
+  }
+  function resetPracticeExercise(){
+    const exercise=PRACTICE_EXERCISES.find(item=>item.id===practiceExerciseId);
+    if(!exercise) return;
+    setBoard(exercise.fen);
+    setMoves([]);
+    setSelected(null);
+    setPieceFlight(null);
+    setPracticeSolved(false);
+    setPracticeFeedback("Tahtadaki doğru taşı seç ve hedef kareye taşı.");
+  }
+  function nextPracticeExercise(){
+    const currentList=PRACTICE_EXERCISES.filter(item=>practiceFilter==="Tümü"||item.category===practiceFilter);
+    const index=currentList.findIndex(item=>item.id===practiceExerciseId);
+    const next=currentList[(index+1)%currentList.length]||PRACTICE_EXERCISES[0];
+    openPracticeExercise(next.id);
   }
   async function loadFriends(){
     try{const r=await fetch(API+"/api/friends",{headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok)throw new Error(d.error);setFriends(d.friends||[]);setFriendRequests(d.requests||[]);setPage("friends");}catch(e){setError(e.message);}
@@ -874,7 +956,7 @@ function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
+      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
       {error&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
       {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
       {page==="home"&&<div className="page">
@@ -907,13 +989,14 @@ function App() {
          </section>
       </div>}
       {page==="practice"&&<div className="page practice-page">
-        <section className="practice-intro"><span className="pill">✦ GELİŞİM ALANI</span><h2>Her gün biraz daha iyi.</h2><p>Stockfish'e karşı pratik yap, hamlelerini değerlendir ve satranç becerilerini geliştir.</p></section>
-        <section className="practice-start-panel">
-          <span className="practice-start-icon">♟</span>
-          <h2>Hazır mısın?</h2>
-          <p>Pratik maçı mevcut bot seviyenle başlar. Kolay, orta ve zor ayarlarını oyun ekranından değiştirebilirsin.</p>
-          <button className="primary" onClick={startPractice}>Pratiğe başla →</button>
-        </section>
+        <section className="practice-intro"><span className="pill">✦ GELİŞİM ALANI</span><h2>Her taşta ustalaş.</h2><p>Piyon, at, fil, kale, vezir ve şah alıştırmalarını çöz. Hareketleri öğren, taş kazanma ve taktik fikirlerini tahtada dene.</p></section>
+        <div className="practice-library-head"><div><span className="eyebrow">ALIŞTIRMA KÜTÜPHANESİ</span><h2>{PRACTICE_EXERCISES.length} çalışma seni bekliyor</h2></div><button className="secondary" onClick={startPractice}>Bilgisayara karşı oyna ↗</button></div>
+        <div className="practice-filters">{["Tümü","Piyon","At","Fil","Kale","Vezir","Şah","Taktik"].map(category=><button type="button" key={category} className={practiceFilter===category?"active":""} onClick={()=>setPracticeFilter(category)}>{category}{category==="Tümü"?<small>{PRACTICE_EXERCISES.length}</small>:<small>{PRACTICE_EXERCISES.filter(item=>item.category===category).length}</small>}</button>)}</div>
+        <div className="practice-exercise-grid">{PRACTICE_EXERCISES.filter(item=>practiceFilter==="Tümü"||item.category===practiceFilter).map(exercise=><button type="button" key={exercise.id} className="practice-exercise-card" onClick={()=>openPracticeExercise(exercise.id)}><span className="practice-exercise-icon">{exercise.icon}</span><small>{exercise.category} · {exercise.level}</small><b>{exercise.title}</b><p>{exercise.description}</p><strong>Alıştırmaya başla →</strong></button>)}</div>
+      </div>}
+      {page==="training"&&practiceExerciseId&&<div className="game-layout practice-training-layout">
+        <div className="board-panel"><div className="board-top"><div><span className="eyebrow">{activePracticeExercise?.category||"SATranç"} ALIŞTIRMASI</span><h2>{activePracticeExercise?.title}</h2></div><button className="secondary" onClick={()=>setPage("practice")}>← Alıştırmalara dön</button></div>{renderBoard(true)}<div className="board-footer"><span>{practiceSolved?"Alıştırma tamamlandı":"Sıra: Beyaz"}</span><span>{moves.length} hamle</span></div></div>
+        <div className="panel game-info training-info"><span className="eyebrow">GÖREV</span><h3>{activePracticeExercise?.title}</h3><p>{activePracticeExercise?.description}</p><div className={practiceSolved?"training-feedback solved":"training-feedback"}>{practiceFeedback}</div><button className="secondary full" onClick={resetPracticeExercise}>↻ Yeniden dene</button>{practiceSolved&&<button className="primary full" onClick={nextPracticeExercise}>Sonraki alıştırma →</button>}<div className="move-list"><b>Yaptığın hamle</b>{moves.map((move,index)=><span key={index}>{index+1}. {move}</span>)}{!moves.length&&<small className="muted">Henüz hamle yapılmadı.</small>}</div><button className="secondary full" onClick={()=>setPage("practice")}>Alıştırma listesine dön</button></div>
       </div>}
       {page==="auth"&&<div className="center-page"><div className="panel auth-panel"><span className="eyebrow">FTBCHESS HESABI</span><h2>{authMode==="login"?"Tekrar hoş geldin":"Aramıza katıl"}</h2><p>İlerlemen ve puanların hesabında saklansın.</p><div className="tabs"><button type="button" disabled={authSubmitting} className={authMode==="login"?"selected-tab":""} onClick={()=>setAuthMode("login")}>Giriş yap</button><button type="button" disabled={authSubmitting} className={authMode==="register"?"selected-tab":""} onClick={()=>setAuthMode("register")}>Kayıt ol</button></div><form onSubmit={submitAuth} aria-busy={authSubmitting}>{authMode==="login"? <label>Kullanıcı adı veya e-posta<input required disabled={authSubmitting} value={form.login} onChange={e=>setForm({...form,login:e.target.value})}/></label>:<><label>Kullanıcı adı<input required disabled={authSubmitting} minLength="3" value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></label><label>E-posta<input required disabled={authSubmitting} type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></>}<label>Şifre<input required disabled={authSubmitting} type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label><button type="submit" className="primary full" disabled={authSubmitting}>{authSubmitting?(authMode==="login"?"Giriş yapılıyor…":"Hesap oluşturuluyor…"):(authMode==="login"?"Giriş yap":"Hesap oluştur")+" →"}</button></form><small className="muted">Şifreler sunucuda bcrypt ile hashlenerek saklanır.</small></div></div>}
       {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç, açık odaları keşfet veya arkadaşının gönderdiği kodla katıl.</p><div className="time-control-picker"><b>Maç süresi · Her oyuncu</b><div className="time-control-options">{[5,10,15,20].map(minutes=><button type="button" key={minutes} className={roomTimeControl===minutes?"time-control-option selected":"time-control-option"} onClick={()=>setRoomTimeControl(minutes)}>{minutes} dk</button>)}</div></div><button className="primary full" onClick={createRoom}>＋ {roomTimeControl} dakikalık oda oluştur</button><div className="or"><span>ODA BUL</span></div><div className="open-rooms-head"><b>Açık odalar</b><button className="secondary refresh-rooms" onClick={()=>loadPublicRooms()} disabled={roomsLoading}>{roomsLoading?"Yükleniyor…":"↻ Yenile"}</button></div><div className="open-room-list">{!publicRooms.length?<p className="muted room-empty">{roomsLoading?"Açık odalar aranıyor…":"Şu anda katılabileceğin açık oda yok."}</p>:publicRooms.map(item=><div className="open-room-item" key={item.code}><div className="open-room-meta"><b>{item.host.username}</b><small>{item.code} · {item.timeControlMinutes||10} dk · Bekliyor</small></div><button className="primary join-open-room" onClick={()=>joinRoomByCode(item.code)}>Katıl</button></div>)}</div><div className="or"><span>KODLA KATIL</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Açık odalar otomatik olarak 8 saniyede bir yenilenir.</div></div></div>}
