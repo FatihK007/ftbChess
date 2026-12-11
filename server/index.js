@@ -111,6 +111,103 @@ function updateResult(room, chess) {
 }
 
 app.get("/api/health", (_,res)=>res.json({ok:true,app:"ftbChess API",version:"0.2.0"}));
+
+const coachRateLimits = new Map();
+app.post("/api/coach", async (req,res) => {
+  const apiKey=process.env.OPENAI_API_KEY;
+  if(!apiKey) return res.status(503).json({
+    error:"Gerçek AI koçu henüz etkinleştirilmedi. Render Environment bölümüne OPENAI_API_KEY eklenmeli."
+  });
+
+  const ip=String(req.headers["x-forwarded-for"]||req.ip||req.socket.remoteAddress||"unknown").split(",")[0].trim();
+  const now=Date.now();
+  const bucket=coachRateLimits.get(ip)||{startedAt:now,count:0};
+  if(now-bucket.startedAt>=60_000){bucket.startedAt=now;bucket.count=0;}
+  bucket.count+=1;
+  coachRateLimits.set(ip,bucket);
+  if(coachRateLimits.size>5000){
+    for(const [key,value] of coachRateLimits) if(now-value.startedAt>120_000) coachRateLimits.delete(key);
+  }
+  if(bucket.count>18) return res.status(429).json({error:"AI koçuna çok sık mesaj gönderildi. Bir dakika sonra tekrar dene."});
+
+  const {fen,question="",mode="chat",moves=[],history=[]}=req.body||{};
+  if(typeof fen!=="string"||fen.length>200) return res.status(400).json({error:"Satranç konumu geçersiz."});
+  if(typeof question!=="string"||question.length>1200) return res.status(400).json({error:"Soru en fazla 1200 karakter olabilir."});
+  if(!Array.isArray(moves)||moves.length>160) return res.status(400).json({error:"Hamle geçmişi geçersiz."});
+
+  let chess;
+  try{chess=new Chess(fen);}catch{return res.status(400).json({error:"Geçerli bir FEN satranç konumu gönder."});}
+  const moveText=moves
+    .filter(move=>typeof move==="string")
+    .slice(-80)
+    .map((move,index)=>`${index+1}. ${move.slice(0,24)}`)
+    .join(" ");
+  const recentHistory=Array.isArray(history)
+    ? history.slice(-8).filter(item=>
+        item&&["user","assistant"].includes(item.role)&&typeof item.content==="string"
+      ).map(item=>({
+        role:item.role,
+        content:item.content.slice(0,1000)
+      }))
+    : [];
+  const legalMoves=chess.moves().slice(0,80);
+  const gameStatus=chess.isCheckmate()?"şah mat":
+    chess.isDraw()?"berabere":
+    chess.isCheck()?"şah çekilmiş":
+    "oyun devam ediyor";
+  const prompt=[
+    "FTBCHESS CANLI SATRANÇ KOÇU",
+    `İstenen yanıt biçimi: ${mode==="commentary"?"Hamle yorumu; Türkçe, doğal, en fazla 2 kısa cümle.":"Oyuncunun sorusuna Türkçe ve anlaşılır bir satranç öğretmeni gibi yanıt ver."}`,
+    `Mevcut konum FEN: ${chess.fen()}`,
+    `Sıra: ${chess.turn()==="w"?"Beyaz":"Siyah"}`,
+    `Oyun durumu: ${gameStatus}`,
+    `Yasal hamleler: ${legalMoves.join(", ")}`,
+    `Hamle geçmişi (SAN): ${moveText||"Henüz hamle yapılmadı"}`,
+    `Önceki sohbet:${recentHistory.length?"\n"+recentHistory.map(item=>(item.role==="user"?"Oyuncu: ":"Koç: ")+item.content).join("\n"):" yok"}`,
+    `Oyuncunun isteği: ${question.trim()||"Son konumu kısaca yorumla."}`,
+    "Kurallar: FEN ve yasal hamle listesini gerçek konum olarak kabul et. Tahtada olmayan taş, oynanmamış hamle veya kesin olmayan taktik uydurma. Geçerli hamle önereceksen yalnızca verilen yasal hamlelerden seç. Stockfish motoru konumsal hamleyi ayrı hesaplar; sen açıklama, plan, taktik fikir ve öğretici geri bildirim sun. Bilmediğin veya kesin çıkaramadığın şeyi açıkça belirt. Yanıtı Türkçe ver."
+  ].join("\n\n");
+
+  try{
+    const response=await fetch("https://api.openai.com/v1/responses",{
+      method:"POST",
+      headers:{
+        "Authorization":`Bearer ${apiKey}`,
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        model:process.env.OPENAI_MODEL||"gpt-6-luna",
+        instructions:"Sen ftbChess içinde çalışan gerçek bir yapay zekâ satranç koçusun. Kısa, sıcak, öğretici ve dürüst ol. Oyuncuya hamleleri ezberletmek yerine nedenlerini anlat. Her zaman Türkçe yanıt ver.",
+        input:prompt,
+        max_output_tokens:300,
+        store:false
+      }),
+      signal:AbortSignal.timeout(25000)
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok){
+      const detail=data?.error?.message||"AI hizmeti isteği reddetti.";
+      console.error("OpenAI coach API error:",response.status,detail);
+      return res.status(response.status===429?429:502).json({
+        error:response.status===429
+          ?"AI hizmetinin kullanım sınırına ulaşıldı veya kredi gerekiyor. API kullanım ve bakiye ayarlarını kontrol et."
+          :"AI koçu şu anda yanıt veremiyor. API anahtarı, model erişimi ve faturalandırmayı kontrol et."
+      });
+    }
+    const answer=(data.output||[])
+      .filter(item=>item.type==="message")
+      .flatMap(item=>item.content||[])
+      .filter(item=>item.type==="output_text"&&typeof item.text==="string")
+      .map(item=>item.text)
+      .join("\n")
+      .trim();
+    if(!answer) return res.status(502).json({error:"AI koçu boş yanıt döndürdü. Tekrar dene."});
+    res.json({answer,model:data.model||process.env.OPENAI_MODEL||"gpt-6-luna"});
+  }catch(err){
+    console.error("OpenAI coach request failed:",err.message);
+    res.status(504).json({error:"AI koçuna ulaşılamadı. Biraz sonra tekrar dene."});
+  }
+});
 app.post("/api/register", async(req,res)=>{
   const {username,email,password}=req.body||{};
   if(!/^[a-zA-Z0-9_]{3,18}$/.test(username||""))return res.status(400).json({error:"Kullanıcı adı 3-18 karakter olmalı; harf, rakam ve _ kullanılabilir."});
