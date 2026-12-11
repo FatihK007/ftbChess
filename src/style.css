@@ -20,3 +20,37 @@
 .alert button{font-size:20px;line-height:1;flex:0 0 auto;padding:0 4px}
 @media(max-width:1100px){.game-layout{grid-template-columns:minmax(0,600px);justify-content:center}.chessboard{width:min(100%,68vh,540px)}}
 @media(max-width:700px){.game-layout{grid-template-columns:minmax(0,1fr);padding:12px 0;gap:12px}.board-panel,.game-info{padding:10px}.chessboard{width:min(100%,76vh,540px)}.alert{top:8px;width:calc(100vw - 82px);left:calc(66px + (100vw - 66px)/2);font-size:12px;padding:10px 12px}.board-top{margin-bottom:10px}}
+
+
+/* Chess.com-inspired coach panel and smooth piece travel. */
+.chessboard{position:relative;isolation:isolate}
+.piece-flight{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center;z-index:12;pointer-events:none;transform:translate(0,0);transition:transform 340ms cubic-bezier(.2,.78,.22,1);will-change:transform}
+.piece-flight.moving{transform:translate(var(--flight-x),var(--flight-y))}
+.piece-flight span{font-family:"Segoe UI Symbol",serif;font-size:clamp(24px,4.6vw,55px);line-height:1;filter:drop-shadow(0 3px 3px #0007)}
+.coach-card{padding:14px;margin:0 0 22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,var(--panel2),var(--panel));overflow:hidden}
+.coach-card-head{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--text)}
+.coach-card-head small{margin-left:auto;font-size:8px;color:var(--muted);letter-spacing:1px}
+.coach-live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.coach-card-body{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;margin:14px 0 10px}
+.coach-mascot{width:68px;height:68px;position:relative;border-radius:22px;background:radial-gradient(circle at 35% 25%,#4d7181,#1b3041 72%);display:grid;place-items:center;box-shadow:inset 0 1px #ffffff30,0 8px 18px #0002}
+.coach-horse{font-family:"Segoe UI Symbol",serif;color:#f1f6f0;font-size:43px;line-height:1;text-shadow:0 3px 4px #0008;animation:coach-bob 2.8s ease-in-out infinite}
+.coach-mouth{position:absolute;width:9px;height:4px;left:37px;bottom:17px;border-radius:0 0 8px 8px;background:#f5c5a0;opacity:.8}
+.coach-speaking .coach-horse{animation:coach-bob .5s ease-in-out infinite}
+.coach-speaking .coach-mouth{animation:coach-mouth 180ms ease-in-out infinite alternate}
+.coach-spark{position:absolute;width:5px;height:5px;background:#c8ed72;border-radius:50%;box-shadow:0 0 8px #c8ed72;animation:coach-spark 2.1s ease-in-out infinite}
+.coach-spark-one{top:10px;right:12px}.coach-spark-two{bottom:12px;left:9px;animation-delay:.7s}
+.coach-bubble{position:relative;min-height:68px;display:flex;align-items:center;padding:11px 12px;background:var(--bg);border:1px solid var(--line);border-radius:13px 13px 13px 4px}
+.coach-bubble-tail{position:absolute;left:-6px;bottom:14px;width:10px;height:10px;background:var(--bg);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.coach-bubble p{position:relative;margin:0 0 0 0;color:var(--text);font-size:12px;line-height:1.5}
+.coach-voice-bars{display:none;align-items:center;gap:2px;height:12px;margin-left:7px;flex:0 0 auto}
+.coach-speaking .coach-voice-bars{display:flex}
+.coach-voice-bars i{width:2px;height:5px;border-radius:3px;background:var(--accent);animation:coach-wave .38s ease-in-out infinite alternate}
+.coach-voice-bars i:nth-child(2){animation-delay:.1s}.coach-voice-bars i:nth-child(3){animation-delay:.2s}.coach-voice-bars i:nth-child(4){animation-delay:.07s}
+.coach-tip{border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:10px;line-height:1.5}
+.coach-tip span{color:var(--accent);margin-right:5px}
+@keyframes coach-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes coach-mouth{from{height:3px;transform:scaleX(.8)}to{height:8px;transform:scaleX(1.1)}}
+@keyframes coach-spark{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes coach-wave{from{height:3px}to{height:11px}}
+@media(prefers-reduced-motion:reduce){.piece-flight{transition:none}.coach-horse,.coach-speaking .coach-horse,.coach-mouth,.coach-spark,.coach-voice-bars i{animation:none}}
+@media(max-width:700px){.coach-card{padding:11px;margin-bottom:16px}.coach-card-body{grid-template-columns:58px 1fr;gap:9px}.coach-mascot{width:56px;height:56px;border-radius:18px}.coach-horse{font-size:36px}.coach-mouth{left:31px;bottom:14px}.coach-bubble{min-height:60px;padding:9px}.coach-bubble p{font-size:11px}}
