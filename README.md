@@ -2,6 +2,10 @@
 
 React + Vite web client, Express/Socket.IO backend, Electron Windows desktop shell.
 
+## Live website
+
+Play ftbChess online: **https://ftb-chess.vercel.app/** — a free online chess platform with private 1v1 games and Stockfish practice.
+
 ## Run locally
 Requires Node.js 20+.
 ```bash
