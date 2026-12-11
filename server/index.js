@@ -49,8 +49,95 @@ const writeDB = data => {
     fs.renameSync(tmp, DB_FILE);
   }
 };
+function dedupeDuplicateUsers(db) {
+  const users = Array.isArray(db.users) ? db.users : [];
+  if (users.length < 2) return false;
+
+  const parent = users.map((_, index) => index);
+  const findRoot = index => {
+    while (parent[index] !== index) {
+      parent[index] = parent[parent[index]];
+      index = parent[index];
+    }
+    return index;
+  };
+  const unite = (a, b) => {
+    const rootA = findRoot(a), rootB = findRoot(b);
+    if (rootA !== rootB) parent[rootB] = rootA;
+  };
+  const usernameOwner = new Map(), emailOwner = new Map();
+  users.forEach((user, index) => {
+    const username = String(user.username || "").trim().toLowerCase();
+    const email = String(user.email || "").trim().toLowerCase();
+    if (username) {
+      if (usernameOwner.has(username)) unite(index, usernameOwner.get(username));
+      else usernameOwner.set(username, index);
+    }
+    if (email) {
+      if (emailOwner.has(email)) unite(index, emailOwner.get(email));
+      else emailOwner.set(email, index);
+    }
+  });
+
+  const groups = new Map();
+  users.forEach((user, index) => {
+    const root = findRoot(index);
+    if (!groups.has(root)) groups.set(root, []);
+    groups.get(root).push(user);
+  });
+  if ([...groups.values()].every(group => group.length === 1)) return false;
+
+  const canonicalByRoot = new Map();
+  const idMap = new Map();
+  for (const [root, group] of groups) {
+    const ordered = [...group].sort((a, b) => {
+      const aTime = Date.parse(a.createdAt || "") || 0;
+      const bTime = Date.parse(b.createdAt || "") || 0;
+      return aTime - bTime;
+    });
+    const canonical = ordered[0];
+    canonicalByRoot.set(root, canonical);
+    for (const user of group) idMap.set(user.id, canonical.id);
+    canonical.rating = Math.max(...group.map(user => Number(user.rating) || 1000));
+    canonical.wins = group.reduce((sum, user) => sum + (Number(user.wins) || 0), 0);
+    canonical.losses = group.reduce((sum, user) => sum + (Number(user.losses) || 0), 0);
+    canonical.draws = group.reduce((sum, user) => sum + (Number(user.draws) || 0), 0);
+    canonical.createdAt = ordered.find(user => user.createdAt)?.createdAt || canonical.createdAt;
+  }
+
+  const canonicalById = new Map([...canonicalByRoot.values()].map(user => [user.id, user]));
+  for (const [root, group] of groups) {
+    const canonical = canonicalByRoot.get(root);
+    const remapUnique = field => [...new Set(group.flatMap(user => Array.isArray(user[field]) ? user[field] : [])
+      .map(id => idMap.get(id) || id)
+      .filter(id => id && id !== canonical.id))];
+    canonical.friends = remapUnique("friends");
+    canonical.friendRequests = remapUnique("friendRequests");
+  }
+
+  for (const match of (Array.isArray(db.matches) ? db.matches : [])) {
+    for (const side of ["white", "black"]) {
+      const player = match?.[side];
+      if (!player?.id) continue;
+      const canonicalId = idMap.get(player.id) || player.id;
+      player.id = canonicalId;
+      const canonical = canonicalById.get(canonicalId);
+      if (canonical) player.username = canonical.username;
+    }
+  }
+
+  db.users = [...canonicalByRoot.values()];
+  return true;
+}
+
 async function initializeDatabase() {
-  if (!pool) return;
+  if (!pool) {
+    if (dedupeDuplicateUsers(memoryDB)) {
+      console.log("Yinelenen hesaplar birleştirildi.");
+      writeDB(memoryDB);
+    }
+    return;
+  }
   await pool.query(`CREATE TABLE IF NOT EXISTS ftbchess_state (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     data JSONB NOT NULL DEFAULT '{"users":[],"rooms":[],"matches":[]}'::jsonb,
@@ -59,6 +146,10 @@ async function initializeDatabase() {
   const result = await pool.query("SELECT data FROM ftbchess_state WHERE id = 1");
   if (result.rows.length) memoryDB = result.rows[0].data;
   else await pool.query("INSERT INTO ftbchess_state (id, data) VALUES (1, $1::jsonb)", [JSON.stringify(emptyDB())]);
+  if (dedupeDuplicateUsers(memoryDB)) {
+    await pool.query("UPDATE ftbchess_state SET data = $1::jsonb, updated_at = NOW() WHERE id = 1", [JSON.stringify(memoryDB)]);
+    console.log("Yinelenen hesaplar birleştirildi.");
+  }
   console.log("Supabase PostgreSQL bağlantısı hazır.");
 }
 const SECRET = process.env.JWT_SECRET || "CHANGE_THIS_SECRET_BEFORE_DEPLOYMENT";
@@ -113,17 +204,50 @@ function updateResult(room, chess) {
 
 app.get("/api/health", (_,res)=>res.json({ok:true,app:"ftbChess API",version:"0.2.0"}));
 
+let registrationQueue = Promise.resolve();
+function serializeRegistration(task) {
+  const operation = registrationQueue.then(task, task);
+  registrationQueue = operation.then(() => undefined, () => undefined);
+  return operation;
+}
+
 app.post("/api/register", async(req,res)=>{
-  const {username,email,password}=req.body||{};
-  if(!/^[a-zA-Z0-9_]{3,18}$/.test(username||""))return res.status(400).json({error:"Kullanıcı adı 3-18 karakter olmalı; harf, rakam ve _ kullanılabilir."});
-  if(!/^\S+@\S+\.\S+$/.test(email||""))return res.status(400).json({error:"Geçerli bir e-posta adresi gir."});
+  const username=String(req.body?.username||"").trim();
+  const email=String(req.body?.email||"").trim().toLowerCase();
+  const password=req.body?.password;
+  if(!/^[a-zA-Z0-9_]{3,18}$/.test(username))return res.status(400).json({error:"Kullanıcı adı 3-18 karakter olmalı; harf, rakam ve _ kullanılabilir."});
+  if(!/^\S+@\S+\.\S+$/.test(email))return res.status(400).json({error:"Geçerli bir e-posta adresi gir."});
   if(typeof password!=="string"||password.length<8)return res.status(400).json({error:"Şifre en az 8 karakter olmalı."});
-  const db=readDB();
-  if(db.users.some(u=>u.username.toLowerCase()===username.toLowerCase()||u.email.toLowerCase()===email.toLowerCase()))return res.status(409).json({error:"Bu kullanıcı adı veya e-posta zaten kayıtlı."});
-  const user={id:crypto.randomUUID(),username,email,password:await bcrypt.hash(password,12),rating:1000,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
-  db.users.push(user);writeDB(db);
-  const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
-  res.json({token,user:safeUser(user)});
+
+  try {
+    // Hash outside the critical section, then check identity again inside the queue.
+    // Concurrent requests can no longer pass the duplicate check at the same time.
+    const passwordHash = await bcrypt.hash(password,12);
+    const user = await serializeRegistration(async()=>{
+      const db=readDB();
+      db.users=Array.isArray(db.users)?db.users:[];
+      const usernameKey=username.toLowerCase();
+      const emailKey=email.toLowerCase();
+      const duplicate=db.users.some(u=>
+        String(u.username||"").trim().toLowerCase()===usernameKey ||
+        String(u.email||"").trim().toLowerCase()===emailKey
+      );
+      if(duplicate) {
+        const error = new Error("Bu kullanıcı adı veya e-posta zaten kayıtlı.");
+        error.status = 409;
+        throw error;
+      }
+      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:1000,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
+      db.users.push(created);
+      writeDB(db);
+      return created;
+    });
+    const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
+    res.json({token,user:safeUser(user)});
+  } catch(error) {
+    console.error("Kayıt hatası:", error);
+    res.status(error.status||500).json({error:error.status===409?error.message:"Hesap oluşturulurken bir hata oluştu. Tekrar dene."});
+  }
 });
 app.post("/api/login",async(req,res)=>{
   const {login,password}=req.body||{},db=readDB();
