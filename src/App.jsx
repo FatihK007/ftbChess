@@ -6,51 +6,6 @@ const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ft
 const TOKEN_KEY = "ftbchess_token";
 const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
-const MATERIAL = { p:100, n:320, b:335, r:500, q:900, k:20000 };
-function evaluatePosition(chess) {
-  if (chess.isCheckmate()) return chess.turn()==="w" ? -100000 : 100000;
-  if (chess.isDraw()) return 0;
-  let score=0;
-  const board=chess.board();
-  for(let r=0;r<8;r++) for(let f=0;f<8;f++) {
-    const p=board[r][f]; if(!p) continue;
-    const sign=p.color==="w"?1:-1;
-    const center=(3.5-Math.abs(3.5-f))+(3.5-Math.abs(3.5-r));
-    let positional=0;
-    if(p.type==="n"||p.type==="b") positional=center*7;
-    if(p.type==="p") positional=(p.color==="w"?(6-r):(r-1))*5+center*2;
-    if(p.type==="q") positional=center*2;
-    score+=sign*(MATERIAL[p.type]+positional);
-  }
-  return chess.turn()==="w"?score:-score;
-}
-function searchPosition(chess,depth,alpha,beta) {
-  if(depth===0||chess.isGameOver()) return evaluatePosition(chess);
-  const moves=chess.moves({verbose:true});
-  moves.sort((a,b)=>(b.captured?MATERIAL[b.captured]:0)-(a.captured?MATERIAL[a.captured]:0));
-  let best=-Infinity;
-  for(const move of moves) {
-    const child=new Chess(chess.fen()); child.move(move);
-    const score=-searchPosition(child,depth-1,-beta,-alpha);
-    best=Math.max(best,score); alpha=Math.max(alpha,score);
-    if(alpha>=beta) break;
-  }
-  return best;
-}
-function chooseEngineMove(chess,level) {
-  const depth=level==="easy"?1:level==="medium"?2:3;
-  const moves=chess.moves({verbose:true});
-  if(!moves.length)return null;
-  if(level==="easy") return moves[Math.floor(Math.random()*moves.length)];
-  let best=-Infinity, choices=[];
-  for(const move of moves) {
-    const child=new Chess(chess.fen()); child.move(move);
-    const score=-searchPosition(child,depth-1,-Infinity,Infinity);
-    if(score>best){best=score;choices=[move];}
-    else if(score===best)choices.push(move);
-  }
-  return choices[Math.floor(Math.random()*choices.length)];
-}
 function App() {
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
   const [user,setUser] = useState(null);
@@ -64,6 +19,15 @@ function App() {
   const [selected,setSelected] = useState(null);
   const [moves,setMoves] = useState([]);
   const [difficulty,setDifficulty] = useState("easy");
+  const [engineStatus,setEngineStatus] = useState("loading");
+  const stockfishRef = useRef(null);
+  const engineReadyRef = useRef(false);
+  const pendingEngineFenRef = useRef(null);
+  const activeEngineFenRef = useRef(null);
+  const pageRef = useRef(page);
+  const difficultyRef = useRef(difficulty);
+  pageRef.current=page;
+  difficultyRef.current=difficulty;
   const [roomCode,setRoomCode] = useState("");
   const [pendingInvite,setPendingInvite] = useState("");
   const inviteJoinInProgress = useRef(false);
@@ -85,6 +49,81 @@ function App() {
   const turn = game.turn() === "w" ? "Beyaz" : "Siyah";
 
   useEffect(()=>{ document.documentElement.dataset.theme=theme; localStorage.setItem("ftbchess_theme",theme); },[theme]);
+  useEffect(()=>{
+    let worker;
+    try{
+      const workerUrl=new URL(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`,window.location.href);
+      worker=new Worker(workerUrl);
+      stockfishRef.current=worker;
+      setEngineStatus("loading");
+      worker.onmessage=event=>{
+        const line=String(event.data||"").trim();
+        if(line==="uciok"){
+          worker.postMessage("setoption name Threads value 1");
+          worker.postMessage("isready");
+          return;
+        }
+        if(line==="readyok"){
+          engineReadyRef.current=true;
+          setEngineStatus("ready");
+          const pending=pendingEngineFenRef.current;
+          if(pending&&pageRef.current==="game"){
+            pendingEngineFenRef.current=null;
+            startStockfishSearch(pending);
+          }
+          return;
+        }
+        if(line.startsWith("bestmove")){
+          const fen=activeEngineFenRef.current;
+          activeEngineFenRef.current=null;
+          if(!fen||pageRef.current!=="game"){
+            setEngineStatus("ready");
+            return;
+          }
+          const uci=line.split(/\\s+/)[1];
+          if(!uci||uci==="(none)"||uci==="0000"){
+            setEngineStatus("ready");
+            return;
+          }
+          try{
+            const next=new Chess(fen);
+            const move=next.move({
+              from:uci.slice(0,2),
+              to:uci.slice(2,4),
+              promotion:uci[4]||"q"
+            });
+            if(move){
+              setBoard(next.fen());
+              setMoves(previous=>[...previous,move.san]);
+              setEngineStatus("ready");
+            }else{
+              setEngineStatus("error");
+              setError("Stockfish geçerli bir hamle döndürmedi.");
+            }
+          }catch{
+            setEngineStatus("error");
+            setError("Stockfish hamlesi uygulanamadı.");
+          }
+        }
+      };
+      worker.onerror=()=>{
+        engineReadyRef.current=false;
+        setEngineStatus("error");
+        setError("Stockfish yüklenemedi. Sayfayı yenileyip tekrar dene.");
+      };
+      worker.postMessage("uci");
+    }catch(error){
+      setEngineStatus("error");
+      setError("Stockfish başlatılamadı: "+error.message);
+    }
+    return ()=>{
+      if(worker) worker.terminate();
+      if(stockfishRef.current===worker) stockfishRef.current=null;
+      engineReadyRef.current=false;
+      pendingEngineFenRef.current=null;
+      activeEngineFenRef.current=null;
+    };
+  },[]);
   useEffect(()=>{
     const code=new URLSearchParams(window.location.search).get("room");
     if(!code) return;
@@ -263,16 +302,45 @@ function App() {
     }catch(e){setError(e.message);}
   }
   function startLocal(){setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
+  function startStockfishSearch(fen){
+    if(pageRef.current!=="game") return;
+    const worker=stockfishRef.current;
+    if(!worker){
+      setEngineStatus("error");
+      setError("Stockfish motoru henüz başlatılamadı.");
+      return;
+    }
+    if(!engineReadyRef.current){
+      pendingEngineFenRef.current=fen;
+      setEngineStatus("loading");
+      return;
+    }
+    pendingEngineFenRef.current=null;
+    activeEngineFenRef.current=fen;
+    const profile={
+      easy:{skill:2,depth:9},
+      medium:{skill:8,depth:13},
+      hard:{skill:16,depth:17}
+    }[difficultyRef.current]||{skill:8,depth:13};
+    worker.postMessage("stop");
+    worker.postMessage(`setoption name Skill Level value ${profile.skill}`);
+    worker.postMessage(`position fen ${fen}`);
+    worker.postMessage(`go depth ${profile.depth}`);
+    setEngineStatus("thinking");
+  }
+  function cancelStockfishSearch(){
+    pendingEngineFenRef.current=null;
+    activeEngineFenRef.current=null;
+    stockfishRef.current?.postMessage("stop");
+    setEngineStatus(engineReadyRef.current?"ready":"loading");
+  }
   function localMove(from,to){
     const c=new Chess(board);
     try{const m=c.move({from,to,promotion:"q"});if(!m)return;setBoard(c.fen());setMoves(v=>[...v,m.san]);setSelected(null);if(page==="game"&& !c.isGameOver() && page!=="local")setTimeout(()=>aiMove(c),250);}catch{}
   }
   function aiMove(current){
-    const c=new Chess(current.fen());
-    const chosen=chooseEngineMove(c,difficulty);
-    if(!chosen)return;
-    c.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||"q"});
-    setBoard(c.fen());setMoves(v=>[...v,chosen.san]);
+    if(pageRef.current!=="game"||current.isGameOver()) return;
+    startStockfishSearch(current.fen());
   }
   function clickSquare(square){
     if(page==="room"||game.isGameOver())return;
@@ -378,7 +446,7 @@ function App() {
         <div className="chat-box"><b>Oda sohbeti</b><div className="chat-messages">{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={sendRoomChat}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..." disabled={socketStatus!=="connected"}/><button className="primary" disabled={socketStatus!=="connected"||!chatText.trim()}>Gönder</button></form><small className="muted">Sohbet bağlantısı: {socketStatus==="connected"?"Bağlı":socketStatus==="connecting"?"Bağlanıyor...":socketStatus==="disconnected"?"Bağlantı kesildi":"Bağlantı hatası"}</small></div>
         {room?.status==="playing"&&<button className="secondary full" onClick={()=>socket?.emit("game:resign",{code:room?.code})}>Pes et</button>}
         <button className="secondary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;setPage("online");setRoom(null);setChatMessages([]);}}>Odadan ayrıl</button></div></div>}
-      {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{renderBoard(true)}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info"><h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button><small className="muted">Bilgisayar rakibi dahili alfa-beta arama kullanır. Stockfish motoru sonraki sürümde eklenecek.</small></div></div>}
+      {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{renderBoard(true)}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info"><h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button><small className="muted">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle hesaplıyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}. İlk açılışta yaklaşık 1,7 MB indirilir.</small></div></div>}
       {page==="leaderboard"&&<div className="panel leaderboard"><span className="eyebrow">REKABET</span><h2>Oyuncu sıralaması</h2><div className="leader-head"><span>#</span><span>Oyuncu</span><span>ELO</span><span>Galibiyet</span></div>{leaderboard.map((u,i)=><div className="leader-row" key={u.id}><span>{i+1}</span><b>{u.username}{u.id===user?.id?" (Sen)":""}</b><strong>{u.rating}</strong><span>{u.wins}</span></div>)}{!leaderboard.length&&<p className="muted">Henüz sıralamada oyuncu yok. İlk hesabı açanlardan biri ol!</p>}</div>}
       {page==="friends"&&<div className="panel leaderboard"><span className="eyebrow">TOPLULUK</span><h2>Arkadaşlar</h2><form className="friend-form" onSubmit={sendFriendRequest}><label>Kullanıcı adıyla arkadaş ekle<input value={friendName} onChange={e=>setFriendName(e.target.value)} placeholder="Kullanıcı adı"/></label><button className="primary">İstek gönder</button></form><h3>Gelen istekler</h3>{friendRequests.map(f=><div className="leader-row" key={f.id}><b>{f.username}</b><span>{f.rating} ELO</span><button className="primary" onClick={()=>acceptFriend(f.id)}>Kabul et</button></div>)}{!friendRequests.length&&<p className="muted">Bekleyen arkadaşlık isteği yok.</p>}<h3>Arkadaş listen</h3>{friends.map(f=><div className="leader-row" key={f.id}><b>{f.username}</b><strong>{f.rating} ELO</strong><span>{f.wins} galibiyet</span></div>)}{!friends.length&&<p className="muted">Henüz arkadaş eklemedin.</p>}</div>}
       {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white.username}</b> <span>vs</span> <b>{m.black.username}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?m.white.username+" kazandı":m.black.username+" kazandı"}</strong><small>Oda: {m.roomCode} · {m.moves.length} yarım hamle</small></div>)}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış online maçın yok.</p>}</div>}
