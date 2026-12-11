@@ -315,6 +315,126 @@ app.post("/api/friends/accept",auth,(req,res)=>{
   if(!me.friends.includes(userId))me.friends.push(userId);if(!other.friends.includes(me.id))other.friends.push(me.id);
   writeDB(db);res.json({ok:true});
 });
+function createInvitedRoom(owner,timeControlMinutes){
+  const selected=[5,10,15,20].includes(Number(timeControlMinutes))?Number(timeControlMinutes):10;
+  const initialMs=selected*60*1000;
+  const room={
+    code:makeCode(),
+    host:{id:owner.id,username:owner.username},
+    guest:null,
+    fen:new Chess().fen(),
+    moves:[],
+    status:"waiting",
+    createdAt:Date.now(),
+    resultSaved:false,
+    timeControlMinutes:selected,
+    clock:{whiteMs:initialMs,blackMs:initialMs,running:false,turnStartedAt:null}
+  };
+  activeRooms.set(room.code,room);
+  return room;
+}
+
+app.get("/api/friends/invites",auth,(req,res)=>{
+  const db=readDB(),me=findUser(db,req.user.id);
+  if(!me)return res.status(404).json({error:"Kullanıcı bulunamadı."});
+  const now=Date.now();
+  me.gameInvites=(Array.isArray(me.gameInvites)?me.gameInvites:[]).filter(invite=>
+    Number(invite.expiresAt)>now&&activeRooms.get(invite.roomCode)?.status==="waiting"
+  );
+  me.sentGameInvites=Array.isArray(me.sentGameInvites)?me.sentGameInvites:[];
+  writeDB(db);
+  res.json({
+    incoming:me.gameInvites,
+    accepted:me.sentGameInvites.filter(invite=>invite.status==="accepted"&&Number(invite.expiresAt)>now)
+  });
+});
+
+app.post("/api/friends/invite",auth,(req,res)=>{
+  const {friendId}=req.body||{};
+  const requested=Number(req.body?.timeControlMinutes||10);
+  const timeControlMinutes=[5,10,15,20].includes(requested)?requested:10;
+  const db=readDB(),sender=findUser(db,req.user.id),recipient=findUser(db,friendId);
+  if(!sender||!recipient)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  if(sender.id===recipient.id)return res.status(400).json({error:"Kendine davet gönderemezsin."});
+  if(!(sender.friends||[]).includes(recipient.id)||!(recipient.friends||[]).includes(sender.id)){
+    return res.status(403).json({error:"Yalnızca arkadaş listendeki oyuncuları davet edebilirsin."});
+  }
+  const now=Date.now(),expiresAt=now+30*60*1000;
+  recipient.gameInvites=(Array.isArray(recipient.gameInvites)?recipient.gameInvites:[])
+    .filter(invite=>Number(invite.expiresAt)>now&&activeRooms.get(invite.roomCode)?.status==="waiting");
+  if(recipient.gameInvites.some(invite=>invite.fromId===sender.id)){
+    return res.status(409).json({error:"Bu arkadaşına zaten bekleyen bir davet gönderdin."});
+  }
+  const room=createInvitedRoom(sender,timeControlMinutes);
+  const invite={
+    id:crypto.randomUUID(),
+    fromId:sender.id,
+    fromUsername:sender.username,
+    roomCode:room.code,
+    timeControlMinutes,
+    createdAt:now,
+    expiresAt,
+    status:"pending"
+  };
+  recipient.gameInvites.push(invite);
+  sender.sentGameInvites=(Array.isArray(sender.sentGameInvites)?sender.sentGameInvites:[])
+    .filter(item=>Number(item.expiresAt)>now);
+  sender.sentGameInvites.push({...invite,toId:recipient.id,toUsername:recipient.username});
+  writeDB(db);
+  io.to("user:"+recipient.id).emit("friend-invite:new",invite);
+  res.json({ok:true,invite:{...invite,toUsername:recipient.username},message:recipient.username+" oyuncusuna "+timeControlMinutes+" dakikalık davet gönderildi."});
+});
+
+app.post("/api/friends/invites/:inviteId/accept",auth,(req,res)=>{
+  const db=readDB(),recipient=findUser(db,req.user.id);
+  if(!recipient)return res.status(404).json({error:"Kullanıcı bulunamadı."});
+  const invites=Array.isArray(recipient.gameInvites)?recipient.gameInvites:[];
+  const index=invites.findIndex(invite=>invite.id===req.params.inviteId);
+  if(index<0)return res.status(404).json({error:"Davet bulunamadı veya süresi doldu."});
+  const invite=invites[index];
+  if(Number(invite.expiresAt)<=Date.now()){
+    recipient.gameInvites=invites.filter(item=>item.id!==invite.id);
+    writeDB(db);
+    return res.status(410).json({error:"Bu davetin süresi dolmuş."});
+  }
+  const room=activeRooms.get(invite.roomCode);
+  if(!room||room.status!=="waiting"){
+    recipient.gameInvites=invites.filter(item=>item.id!==invite.id);
+    writeDB(db);
+    return res.status(410).json({error:"Davet edilen oda artık mevcut değil."});
+  }
+  recipient.gameInvites=invites.filter(item=>item.id!==invite.id);
+  const sender=findUser(db,invite.fromId);
+  if(sender){
+    sender.sentGameInvites=(Array.isArray(sender.sentGameInvites)?sender.sentGameInvites:[])
+      .map(item=>item.id===invite.id?{...item,status:"accepted",acceptedAt:Date.now()}:item);
+  }
+  writeDB(db);
+  io.to("user:"+invite.fromId).emit("friend-invite:accepted",{
+    id:invite.id,
+    roomCode:invite.roomCode,
+    fromUsername:recipient.username,
+    timeControlMinutes:invite.timeControlMinutes
+  });
+  res.json({ok:true,roomCode:invite.roomCode});
+});
+
+app.post("/api/friends/invites/:inviteId/dismiss",auth,(req,res)=>{
+  const db=readDB(),me=findUser(db,req.user.id);
+  if(!me)return res.status(404).json({error:"Kullanıcı bulunamadı."});
+  const invite=(me.gameInvites||[]).find(item=>item.id===req.params.inviteId);
+  me.gameInvites=(me.gameInvites||[]).filter(item=>item.id!==req.params.inviteId);
+  if(invite){
+    const room=activeRooms.get(invite.roomCode);
+    if(room&&room.status==="waiting"&&room.host.id===invite.fromId) activeRooms.delete(room.code);
+    const sender=findUser(db,invite.fromId);
+    if(sender) sender.sentGameInvites=(sender.sentGameInvites||[]).filter(item=>item.id!==invite.id);
+  }
+  me.sentGameInvites=(me.sentGameInvites||[]).filter(item=>item.id!==req.params.inviteId);
+  writeDB(db);
+  res.json({ok:true});
+});
+
 app.post("/api/rooms",auth,(req,res)=>{
   const requestedMinutes=Number(req.body?.timeControlMinutes||10);
   const timeControlMinutes=[5,10,15,20].includes(requestedMinutes)?requestedMinutes:10;
@@ -357,6 +477,7 @@ io.use((socket,next)=>{
   catch{next(new Error("AUTH_REQUIRED"));}
 });
 io.on("connection",socket=>{
+  socket.join("user:"+socket.user.id);
   socket.on("room:join",({code}={},ack)=>{
     const room=activeRooms.get(String(code||"").toUpperCase());
     if(!room){
