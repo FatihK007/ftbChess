@@ -618,10 +618,10 @@ function App() {
     latestEngineInfoRef.current=null;
     setEngineEvaluation(null);
     const profile={
-      easy:{skill:2,depth:9},
-      medium:{skill:8,depth:13},
-      hard:{skill:16,depth:17}
-    }[difficultyRef.current]||{skill:8,depth:13};
+      easy:{skill:0,depth:3},
+      medium:{skill:1,depth:5},
+      hard:{skill:3,depth:7}
+    }[difficultyRef.current]||{skill:0,depth:3};
     worker.postMessage("stop");
     worker.postMessage(`setoption name Skill Level value ${profile.skill}`);
     worker.postMessage(`position fen ${fen}`);
