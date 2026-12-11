@@ -77,3 +77,12 @@
 .material-difference{grid-column:1/-1;text-align:center;color:var(--text);font-size:11px;font-weight:700}
 .material-legend{grid-column:1/-1;text-align:center;color:var(--muted);font-size:10px}
 @media(max-width:700px){.material-scoreboard{gap:6px;margin-top:9px}.material-score{padding:8px 9px;font-size:11px}.material-score strong{font-size:14px}}
+
+/* Hazır AI koç komutları: klavye ile yazma yerine hızlı eylemler. */
+.coach-quick-title{font-size:10px;font-weight:800;letter-spacing:.8px;color:var(--muted);margin:12px 0 7px}
+.coach-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.coach-quick-button{display:flex;align-items:center;gap:7px;min-height:39px;padding:9px 10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:10px;font-weight:700;transition:border-color .16s,background .16s}
+.coach-quick-button:hover:not(:disabled){border-color:var(--accent);background:var(--panel2)}
+.coach-quick-button span{font-size:14px;color:var(--accent);flex:0 0 auto}
+.coach-quick-button:disabled{opacity:.5;cursor:wait}
+@media(max-width:700px){.coach-quick-actions{gap:6px}.coach-quick-button{font-size:9px;padding:8px;min-height:37px}}
