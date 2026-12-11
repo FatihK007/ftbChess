@@ -180,7 +180,7 @@ function App() {
       </div>
       <div className="coach-chat" aria-live="polite">
         {coachChat.map((item,index)=><div key={index} className={`coach-chat-message ${item.role}`}><b>{item.role==="assistant"?"Koç":"Sen"}</b><p>{item.content}</p></div>)}
-        {coachBusy&&<div className="coach-chat-message assistant"><b>Koç</b><p>Konumu inceliyor…</p></div>}
+        {coachBusy&&<div className="coach-chat-message assistant"><b>Koç</b><p>Hızlıca hesaplıyor…</p></div>}
       </div>
       {coachError&&<p className="coach-error">{coachError}</p>}
       <div className="coach-quick-title">Hazır koç seçenekleri</div>
@@ -233,7 +233,7 @@ function App() {
           const cpMatch=line.match(/\bscore cp (-?\d+)/);
           const mateMatch=line.match(/\bscore mate (-?\d+)/);
           const pvMatch=line.match(/\bpv (.+)$/);
-          if(depth>=6&&(!latestEngineInfoRef.current||depth>=latestEngineInfoRef.current.depth)){
+          if(depth>=4&&(!latestEngineInfoRef.current||depth>=latestEngineInfoRef.current.depth)){
             latestEngineInfoRef.current={
               depth,
               cp:cpMatch?Number(cpMatch[1]):null,
@@ -543,7 +543,7 @@ function App() {
     worker.postMessage("stop");
     worker.postMessage(`setoption name Skill Level value ${profile.skill}`);
     worker.postMessage(`position fen ${fen}`);
-    worker.postMessage(`go depth ${analysisOnly?7:profile.depth}`);
+    worker.postMessage(`go depth ${analysisOnly?5:profile.depth}`);
     setEngineStatus("thinking");
   }
   function cancelStockfishSearch(){
