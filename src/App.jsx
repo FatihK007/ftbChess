@@ -19,7 +19,7 @@ function App() {
   const [board,setBoard] = useState(new Chess().fen());
   const [pieceFlight,setPieceFlight] = useState(null);
   const flightSequenceRef = useRef(0);
-  const [coachMessage,setCoachMessage] = useState("Merhaba! Ben ftbChess koçun. Merkeze hâkim ol, taşlarını geliştir ve şahını güvene al.");
+  const [coachMessage,setCoachMessage] = useState("Ben Stockfish.");
   const [coachTalking,setCoachTalking] = useState(false);
   const [coachChat,setCoachChat] = useState([]);
   const coachChatRef = useRef(null);
@@ -187,14 +187,34 @@ function App() {
   }
   function coachPanel(){
     return <section className={`coach-card ${coachTalking?"coach-speaking":""}`}>
-      <div className="coach-card-head"><span className="coach-live-dot"></span><span>FTBCHESS KOÇU</span><small>STOCKFISH HIZLI KOÇ</small></div>
+      <div className="coach-card-head"><span className="coach-live-dot"></span><span>STOCKFISH KOÇU</span><small>STOCKFISH 19</small></div>
       <div className="coach-card-body">
-        <div className="coach-mascot" aria-label="Animasyonlu satranç atı koçu"><span className="coach-horse">♞</span><span className="coach-mouth"></span><i className="coach-spark coach-spark-one"></i><i className="coach-spark coach-spark-two"></i></div>
+        <div className="coach-mascot" role="img" aria-label="Stockfish satranç koçu maskotu">
+          <svg className="coach-mascot-art" viewBox="0 0 88 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="sfWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e7c58c"/><stop offset=".55" stopColor="#bd8950"/><stop offset="1" stopColor="#87542f"/></linearGradient>
+              <linearGradient id="sfCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f1d9a8"/><stop offset="1" stopColor="#c99a60"/></linearGradient>
+            </defs>
+            <ellipse cx="44" cy="91" rx="29" ry="6" fill="#071b16" opacity=".38"/>
+            <path d="M20 37 Q14 43 16 60 L21 85 Q22 91 29 91 H59 Q67 90 68 83 L72 58 Q73 43 66 37Z" fill="url(#sfWood)" stroke="#75482c" strokeWidth="2.4"/>
+            <path d="M24 51 Q31 57 27 78 M62 49 Q56 58 61 78 M42 47 Q39 61 42 82" fill="none" stroke="#8b5d37" strokeWidth="2.2" opacity=".55" strokeLinecap="round"/>
+            <path d="M17 43 L17 29 Q17 25 22 25 H27 V16 H36 V25 H51 V16 H60 V25 H66 Q71 25 71 30 V44 Q70 51 63 52 H25 Q18 51 17 43Z" fill="url(#sfCap)" stroke="#875a37" strokeWidth="2.5" strokeLinejoin="round"/>
+            <path d="M22 34 Q44 29 66 34" stroke="#fff0cd" strokeWidth="2" opacity=".7" fill="none"/>
+            <path d="M30 39 Q34 36 38 39 M50 39 Q54 36 58 39" stroke="#4a3025" strokeWidth="3.2" strokeLinecap="round"/>
+            <circle cx="34" cy="40" r="2.1" fill="#f8f4df"/><circle cx="54" cy="40" r="2.1" fill="#f8f4df"/>
+            <path d="M37 46 Q44 53 51 46" stroke="#593126" strokeWidth="2.7" strokeLinecap="round" fill="none"/>
+            <path d="M43 49 Q45 50 47 49" stroke="#e58a62" strokeWidth="2" strokeLinecap="round"/>
+            <path d="M14 54 Q5 54 7 66 Q9 72 18 69 M70 54 Q80 54 81 65 Q80 72 70 69" fill="none" stroke="#bd8950" strokeWidth="6" strokeLinecap="round"/>
+            <path d="M29 87 Q44 92 59 87" stroke="#f3d39e" strokeWidth="2" opacity=".65" fill="none" strokeLinecap="round"/>
+            <path d="M13 18 L10 13 M75 20 L79 15" stroke="#e5cf9f" strokeWidth="3" strokeLinecap="round"/>
+          </svg>
+          <i className="coach-spark coach-spark-one"></i><i className="coach-spark coach-spark-two"></i>
+        </div>
         <div className="coach-bubble"><span className="coach-bubble-tail"></span><p>{coachMessage}</p><div className="coach-voice-bars"><i></i><i></i><i></i><i></i></div></div>
       </div>
       <div className="coach-chat" ref={coachChatRef} aria-live="polite">
-        {coachChat.map((item,index)=><div key={index} className={`coach-chat-message ${item.role}`}><b>{item.role==="assistant"?"Koç":"Sen"}</b><p>{item.content}</p></div>)}
-        {coachBusy&&<div className="coach-chat-message assistant"><b>Koç</b><p>Hızlıca hesaplıyor…</p></div>}
+        {coachChat.map((item,index)=><div key={index} className={`coach-chat-message ${item.role}`}><b>{item.role==="assistant"?"Stockfish":"Sen"}</b><p>{item.content}</p></div>)}
+        {coachBusy&&<div className="coach-chat-message assistant"><b>Stockfish</b><p>Konumu hesaplıyor…</p></div>}
       </div>
       {coachError&&<p className="coach-error">{coachError}</p>}
       <div className="coach-quick-title">Hazır koç seçenekleri</div>
