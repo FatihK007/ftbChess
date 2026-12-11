@@ -63,6 +63,7 @@ async function initializeDatabase() {
 }
 const SECRET = process.env.JWT_SECRET || "CHANGE_THIS_SECRET_BEFORE_DEPLOYMENT";
 const app = express();
+app.set("trust proxy",1);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "32kb" }));
 const CLIENT_DIR=process.env.FTB_PUBLIC_DIR||path.resolve(__dirname,"../dist");
@@ -119,7 +120,7 @@ app.post("/api/coach", async (req,res) => {
     error:"Gerçek AI koçu henüz etkinleştirilmedi. Render Environment bölümüne OPENAI_API_KEY eklenmeli."
   });
 
-  const ip=String(req.headers["x-forwarded-for"]||req.ip||req.socket.remoteAddress||"unknown").split(",")[0].trim();
+  const ip=String(req.ip||req.socket.remoteAddress||"unknown");
   const now=Date.now();
   const bucket=coachRateLimits.get(ip)||{startedAt:now,count:0};
   if(now-bucket.startedAt>=60_000){bucket.startedAt=now;bucket.count=0;}
