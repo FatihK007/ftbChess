@@ -132,9 +132,12 @@ async function initializeDatabase() {
   if (!pool) {
     const deduped = dedupeDuplicateUsers(memoryDB);
     const ratingsMigrated = migrateInitialRatings(memoryDB);
-    if (deduped || ratingsMigrated) {
+    const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
+    if (deduped || ratingsMigrated || accountRatingsMigrated) {
       if (deduped) console.log("Yinelenen hesaplar birleştirildi.");
       if (ratingsMigrated) console.log("Başlangıç ELO değerleri bir kez güncellendi.");
+    if (accountRatingsMigrated) console.log("İstenen hesap ve ELO düzenlemeleri bir kez uygulandı.");
+      if (accountRatingsMigrated) console.log("İstenen hesap ve ELO düzenlemeleri bir kez uygulandı.");
       writeDB(memoryDB);
     }
     return;
@@ -149,7 +152,8 @@ async function initializeDatabase() {
   else await pool.query("INSERT INTO ftbchess_state (id, data) VALUES (1, $1::jsonb)", [JSON.stringify(emptyDB())]);
   const deduped = dedupeDuplicateUsers(memoryDB);
   const ratingsMigrated = migrateInitialRatings(memoryDB);
-  if (deduped || ratingsMigrated) {
+  const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
+  if (deduped || ratingsMigrated || accountRatingsMigrated) {
     await pool.query("UPDATE ftbchess_state SET data = $1::jsonb, updated_at = NOW() WHERE id = 1", [JSON.stringify(memoryDB)]);
     if (deduped) console.log("Yinelenen hesaplar birleştirildi.");
     if (ratingsMigrated) console.log("Başlangıç ELO değerleri bir kez güncellendi.");
@@ -164,6 +168,22 @@ function migrateInitialRatings(db) {
     else if (rating === 1012) user.rating = 262;
   }
   db.ratingScaleMigrationV1 = true;
+  return true;
+}
+function migrateRequestedAccountChanges(db) {
+  if (db.accountRatingsMigrationV2) return false;
+  db.users = Array.isArray(db.users) ? db.users : [];
+  const removed = db.users.filter(user => String(user.username || "").trim().toLowerCase() === "nigapro");
+  const removedIds = new Set(removed.map(user => user.id));
+  db.users = db.users.filter(user => !removedIds.has(user.id));
+  for (const user of db.users) {
+    if (Array.isArray(user.friends)) user.friends = user.friends.filter(id => !removedIds.has(id));
+    if (Array.isArray(user.friendRequests)) user.friendRequests = user.friendRequests.filter(id => !removedIds.has(id));
+    const rating = Number(user.rating);
+    if (rating === 262) user.rating = 212;
+    else if (rating === 250) user.rating = 215;
+  }
+  db.accountRatingsMigrationV2 = true;
   return true;
 }
 const SECRET = process.env.JWT_SECRET || "CHANGE_THIS_SECRET_BEFORE_DEPLOYMENT";
@@ -199,7 +219,7 @@ function adminAuth(req,res,next){
     next();
   }catch{return res.status(401).json({error:"Yönetici oturumu sona erdi. Yeniden giriş yap."});}
 }
-const ratingOf = user => Number.isFinite(Number(user?.rating)) ? Number(user.rating) : 250;
+const ratingOf = user => Number.isFinite(Number(user?.rating)) ? Number(user.rating) : 200;
 function safeUser(u) {
   return { id:u.id, username:u.username, rating:ratingOf(u),
     wins:u.wins||0, losses:u.losses||0, draws:u.draws||0,
@@ -277,7 +297,7 @@ app.post("/api/register", async(req,res)=>{
         error.status = 409;
         throw error;
       }
-      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:250,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
+      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
       db.users.push(created);
       writeDB(db);
       return created;
