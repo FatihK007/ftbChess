@@ -55,6 +55,8 @@ function App() {
   const [adminMessage,setAdminMessage] = useState("");
   const [adminOverview,setAdminOverview] = useState(null);
   const [adminMatches,setAdminMatches] = useState([]);
+  const [adminMatchSearch,setAdminMatchSearch] = useState("");
+  const [adminMatchResultFilter,setAdminMatchResultFilter] = useState("all");
   const [adminTab,setAdminTab] = useState("overview");
   const [adminSettings,setAdminSettings] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",startingRating:200,onlineGamesEnabled:true,publicRoomsEnabled:true,friendsEnabled:true,invitesEnabled:true,chatEnabled:true,leaderboardEnabled:true,practiceEnabled:true,aiEnabled:true,profileEnabled:true,showOnlinePlayers:true,maxPublicRooms:100,welcomeMessage:""});
   const [adminTournaments,setAdminTournaments] = useState([]);
@@ -1669,8 +1671,10 @@ function App() {
           {!adminLogs.length&&<p className="muted">Henüz yönetici işlem kaydı yok.</p>}
         </section>}
         {adminTab==="matches"&&<section className="admin-box admin-match-list"><div className="admin-box-heading"><div><h3>Maç kayıtları</h3><small>Son 100 tamamlanmış maç</small></div><b>{adminMatches.length}</b></div>
-          {adminMatches.map(match=><div className="admin-match-row" key={match.id}><div><b>{match.white?.username||"?"}</b><span>vs</span><b>{match.black?.username||"?"}</b><small>{match.roomCode} · {match.moves?.length||0} yarım hamle</small></div><strong>{match.result==="draw"?"Berabere":match.result==="white"?(match.white?.username||"Beyaz")+" kazandı":(match.black?.username||"Siyah")+" kazandı"}</strong><time>{match.endedAt?new Date(match.endedAt).toLocaleString("tr-TR"):"-"}</time><button className="danger-button" disabled={adminLoading} onClick={()=>adminDeleteMatch(match)}>Kaydı sil</button></div>)}
+          <div className="admin-match-filters"><input value={adminMatchSearch} onChange={e=>setAdminMatchSearch(e.target.value)} placeholder="Oyuncu adına göre ara…"/><select value={adminMatchResultFilter} onChange={e=>setAdminMatchResultFilter(e.target.value)}><option value="all">Tüm sonuçlar</option><option value="white">Beyaz kazandı</option><option value="black">Siyah kazandı</option><option value="draw">Berabere</option></select></div>
+          {adminMatches.filter(match=>(adminMatchSearch.trim()===""||(match.white?.username+" "+match.black?.username).toLowerCase().includes(adminMatchSearch.trim().toLowerCase()))&&(adminMatchResultFilter==="all"||match.result===adminMatchResultFilter)).map(match=><div className="admin-match-row" key={match.id}><div><b>{match.white?.username||"?"}</b><span>vs</span><b>{match.black?.username||"?"}</b><small>{match.roomCode} · {match.moves?.length||0} yarım hamle</small></div><strong>{match.result==="draw"?"Berabere":match.result==="white"?(match.white?.username||"Beyaz")+" kazandı":(match.black?.username||"Siyah")+" kazandı"}</strong><time>{match.endedAt?new Date(match.endedAt).toLocaleString("tr-TR"):"-"}</time><button className="danger-button" disabled={adminLoading} onClick={()=>adminDeleteMatch(match)}>Kaydı sil</button></div>)}
           {!adminMatches.length&&<p className="muted">Henüz maç kaydı yok.</p>}
+          {adminMatches.length>0&&!adminMatches.some(match=>(adminMatchSearch.trim()===""||(match.white?.username+" "+match.black?.username).toLowerCase().includes(adminMatchSearch.trim().toLowerCase()))&&(adminMatchResultFilter==="all"||match.result===adminMatchResultFilter))&&<p className="muted">Bu filtrelere uygun maç bulunamadı.</p>}
         </section>}
         {adminTab==="settings"&&<div className="admin-section">
           <section className="admin-box admin-settings-box"><h3>Site kontrolü</h3>
