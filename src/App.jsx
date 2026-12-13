@@ -708,17 +708,9 @@ function App() {
   }
   async function adminAwardTournament(tournament){
     if(tournament.prizesDistributed){setAdminMessage("Bu turnuvanın ödülleri zaten dağıtılmış.");return;}
-    const players=tournament.players||[];
-    if(players.length<3){setAdminMessage("Ödül dağıtımı için en az üç kayıtlı oyuncu gerekli.");return;}
-    const first=window.prompt("1. olan oyuncunun kullanıcı adı:\n"+players.map(p=>p.username).join(", "));
-    if(first===null)return;
-    const second=window.prompt("2. olan oyuncunun kullanıcı adı:");
-    if(second===null)return;
-    const third=window.prompt("3. olan oyuncunun kullanıcı adı:");
-    if(third===null)return;
-    const selected=[first,second,third].map(name=>players.find(p=>p.username.toLowerCase()===name.trim().toLowerCase()));
-    if(selected.some(p=>!p)||new Set(selected.map(p=>p.id)).size!==3){setAdminMessage("Üç farklı kayıtlı oyuncunun kullanıcı adını doğru gir.");return;}
-    try{const response=await fetch(API+"/api/admin/tournaments/"+encodeURIComponent(tournament.id)+"/award",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},body:JSON.stringify({placements:selected.map(p=>({userId:p.id}))})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Turnuva ödülleri dağıtılamadı.");setAdminMessage("Turnuva ödülleri ilk üç oyuncuya dağıtıldı.");await loadAdminUsers();await loadAdminEconomy();}
+    if((tournament.players||[]).length<3){setAdminMessage("Ödül dağıtımı için en az üç kayıtlı oyuncu gerekli.");return;}
+    if(!window.confirm(tournament.name+" turnuvasının kaydedilmiş maç sonuçlarına göre ilk üç oyuncusuna Coin dağıtılsın mı?"))return;
+    try{const response=await fetch(API+"/api/admin/tournaments/"+encodeURIComponent(tournament.id)+"/award",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},body:JSON.stringify({automatic:true})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Turnuva ödülleri dağıtılamadı.");setAdminMessage("Ödüller dağıtıldı: "+(data.winners||[]).map(player=>player.place+". "+player.username).join(", "));await loadAdminUsers();await loadAdminEconomy();}
     catch(error){setAdminMessage(error.message);}
   }
   async function adminToggleMarketProduct(product){
