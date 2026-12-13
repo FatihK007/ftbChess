@@ -765,7 +765,8 @@ app.delete("/api/admin/tournaments/:id",adminAuth,(req,res)=>{
   writeDB(db);recordAdminAction("tournament_deleted",{id:req.params.id});res.json({ok:true});
 });
 app.get("/api/tournaments",(_,res)=>{
-  const tournaments=(readDB().tournaments||[]).map(({id,name,format,maxPlayers,status,players,createdAt,startAt})=>({id,name,format,maxPlayers,status,players:(players||[]).length,createdAt,startAt}));
+  const db=readDB(),economy=defaultEconomy();Object.assign(economy,db.economy||{});
+  const tournaments=(db.tournaments||[]).map(({id,name,format,maxPlayers,status,players,createdAt,startAt,prizesDistributed})=>({id,name,format,maxPlayers,status,players:(players||[]).length,createdAt,startAt,prizesDistributed,prizes:{firstPrize:economy.firstPrize,secondPrize:economy.secondPrize,thirdPrize:economy.thirdPrize}}));
   res.json({tournaments});
 });
 app.post("/api/tournaments/:id/register",auth,(req,res)=>{
