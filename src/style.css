@@ -764,3 +764,7 @@
 .game-result-banner.effect-streak{box-shadow:0 0 24px #e9b84b55;animation:ftbStreakPulse 1.7s ease-in-out infinite alternate}
 @keyframes ftbCheckPulse{from{filter:saturate(.9);box-shadow:0 0 8px #f05b3b33}to{filter:saturate(1.35);box-shadow:0 0 24px #f05b3b77}}
 @keyframes ftbStreakPulse{from{box-shadow:0 0 8px #e9b84b22}to{box-shadow:0 0 28px #e9b84b77}}
+
+
+.market-product-art.frame .market-frame-stage .avatar-frame-svg{position:absolute;inset:auto;width:132px;height:132px;max-width:none;max-height:none;z-index:2;pointer-events:none;filter:drop-shadow(0 0 8px #ffffff66)}
+@media(max-width:700px){.market-product-art.frame .market-frame-stage .avatar-frame-svg{width:110px;height:110px}}
