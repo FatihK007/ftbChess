@@ -540,10 +540,10 @@ function App() {
   },[page]);
   useEffect(()=>{if(page==="admin"&&adminToken)loadAdminUsers();},[page,adminToken]);
   useEffect(()=>{
-    if(page!=="admin"||!adminToken)return;
+    if(page!=="admin"||!adminToken||adminTab==="settings")return;
     const refresh=setInterval(()=>loadAdminUsers(),15000);
     return ()=>clearInterval(refresh);
-  },[page,adminToken]);
+  },[page,adminToken,adminTab]);
   useEffect(()=>{
     if(!token) return;
     loadGameInvites();
@@ -691,6 +691,29 @@ function App() {
       setAdminSettings(data.settings);
       setSiteInfo({maintenanceMode:!!data.settings.maintenanceMode,registrationOpen:data.settings.registrationOpen!==false,announcementEnabled:!!data.settings.announcementEnabled,announcement:data.settings.announcement||""});
       setAdminMessage("Site ayarları kaydedildi.");
+      await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminCloseRoom(room){
+    if(!adminToken||!window.confirm(room.code+" odası kapatılsın mı?"))return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/rooms/"+encodeURIComponent(room.code),{method:"DELETE",headers:{Authorization:"Bearer "+adminToken}});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Oda kapatılamadı.");
+      setAdminMessage(room.code+" odası kapatıldı.");
+      await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminDeleteMatch(match){
+    if(!adminToken||!window.confirm(match.white?.username+" - "+match.black?.username+" maç kaydı silinsin mi?"))return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/matches/"+encodeURIComponent(match.id),{method:"DELETE",headers:{Authorization:"Bearer "+adminToken}});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Maç kaydı silinemedi.");
+      setAdminMatches(items=>items.filter(item=>item.id!==match.id));
+      setAdminMessage("Maç kaydı silindi.");
       await loadAdminUsers();
     }catch(error){setAdminMessage(error.message);}
     finally{setAdminLoading(false);}
@@ -1330,7 +1353,7 @@ function App() {
         {adminMessage&&<p className="admin-message">{adminMessage}</p>}
         {adminTab==="overview"&&<div className="admin-section">
           <div className="admin-stat-grid">
-            <div className="admin-stat-card"><small>Toplam ziyaretçi</small><strong>{adminOverview?.stats?.uniqueVisitors??0}</strong><span>{adminOverview?.stats?.pageViews??0} sayfa görüntüleme</span></div>
+            <div className="admin-stat-card"><small>Tekil ziyaretçi</small><strong>{adminOverview?.stats?.uniqueVisitors??0}</strong><span>{adminOverview?.stats?.pageViews??0} sayfa görüntüleme</span></div>
             <div className="admin-stat-card"><small>Kayıtlı oyuncu</small><strong>{adminOverview?.stats?.totalUsers??adminUsers.length}</strong><span>Son 7 günde +{adminOverview?.stats?.newUsers7d??0}</span></div>
             <div className="admin-stat-card"><small>Şu an çevrimiçi</small><strong>{adminOverview?.stats?.onlineUsers??0}</strong><span>Giriş yapmış oyuncular</span></div>
             <div className="admin-stat-card"><small>Devam eden maç</small><strong>{adminOverview?.stats?.liveMatches??0}</strong><span>{adminOverview?.stats?.waitingRooms??0} bekleyen oda</span></div>
@@ -1343,7 +1366,7 @@ function App() {
               {!adminOverview?.onlinePlayers?.length&&<p className="muted">Şu anda bağlı oyuncu yok.</p>}
             </section>
             <section className="admin-box"><div className="admin-box-heading"><div><h3>Aktif odalar</h3><small>Bekleyen ve oynanan odalar</small></div><b>{adminOverview?.activeRooms?.length||0}</b></div>
-              {(adminOverview?.activeRooms||[]).map(room=><div className="admin-live-row" key={room.code}><b>{room.code}</b><span>{room.host} {room.guest?"vs "+room.guest:"· rakip bekliyor"}</span><small>{room.status==="playing"?"Maçta":"Bekliyor"}</small></div>)}
+              {(adminOverview?.activeRooms||[]).map(room=><div className="admin-live-row" key={room.code}><b>{room.code}</b><span>{room.host} {room.guest?"vs "+room.guest:"· rakip bekliyor"}</span><small>{room.status==="playing"?"Maçta":"Bekliyor"}</small><button className="danger-button admin-room-close" disabled={adminLoading} onClick={()=>adminCloseRoom(room)}>Kapat</button></div>)}
               {!adminOverview?.activeRooms?.length&&<p className="muted">Aktif oda yok.</p>}
             </section>
           </div>
@@ -1369,7 +1392,7 @@ function App() {
           </div>
         </div>}
         {adminTab==="matches"&&<section className="admin-box admin-match-list"><div className="admin-box-heading"><div><h3>Maç kayıtları</h3><small>Son 100 tamamlanmış maç</small></div><b>{adminMatches.length}</b></div>
-          {adminMatches.map(match=><div className="admin-match-row" key={match.id}><div><b>{match.white?.username||"?"}</b><span>vs</span><b>{match.black?.username||"?"}</b><small>{match.roomCode} · {match.moves?.length||0} yarım hamle</small></div><strong>{match.result==="draw"?"Berabere":match.result==="white"?(match.white?.username||"Beyaz")+" kazandı":(match.black?.username||"Siyah")+" kazandı"}</strong><time>{match.endedAt?new Date(match.endedAt).toLocaleString("tr-TR"):"-"}</time></div>)}
+          {adminMatches.map(match=><div className="admin-match-row" key={match.id}><div><b>{match.white?.username||"?"}</b><span>vs</span><b>{match.black?.username||"?"}</b><small>{match.roomCode} · {match.moves?.length||0} yarım hamle</small></div><strong>{match.result==="draw"?"Berabere":match.result==="white"?(match.white?.username||"Beyaz")+" kazandı":(match.black?.username||"Siyah")+" kazandı"}</strong><time>{match.endedAt?new Date(match.endedAt).toLocaleString("tr-TR"):"-"}</time><button className="danger-button" disabled={adminLoading} onClick={()=>adminDeleteMatch(match)}>Kaydı sil</button></div>)}
           {!adminMatches.length&&<p className="muted">Henüz maç kaydı yok.</p>}
         </section>}
         {adminTab==="settings"&&<div className="admin-section">
