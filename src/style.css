@@ -399,3 +399,7 @@
  .admin-player-actions{display:grid;grid-template-columns:1fr 1fr}
  .admin-player-actions button:last-child{grid-column:1/-1}
 }
+
+.admin-room-close{padding:6px 8px;font-size:9px;white-space:nowrap}
+.admin-match-row>.danger-button{padding:7px 9px;font-size:9px;white-space:nowrap}
+@media(max-width:760px){.admin-live-row{flex-wrap:wrap}.admin-live-row>span:not(.admin-live-dot){flex-basis:100%;order:3}.admin-live-row small{margin-left:auto}.admin-match-row>.danger-button{margin-left:auto}}
