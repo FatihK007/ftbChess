@@ -14,14 +14,21 @@ import pg from "pg";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = process.env.FTB_DATA_DIR || path.join(__dirname, "data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
-const defaultSettings = () => ({ maintenanceMode:false, registrationOpen:true, announcementEnabled:false, announcement:"", startingRating:200 });
+const defaultSettings = () => ({
+  maintenanceMode:false, registrationOpen:true, announcementEnabled:false, announcement:"",
+  startingRating:200, onlineGamesEnabled:true, publicRoomsEnabled:true, friendsEnabled:true,
+  invitesEnabled:true, chatEnabled:true, leaderboardEnabled:true, practiceEnabled:true, aiEnabled:true,
+  profileEnabled:true, showOnlinePlayers:true, maxPublicRooms:100, welcomeMessage:""
+});
 const defaultAnalytics = () => ({ pageViews:0, uniqueVisitors:0, visitorIds:[], daily:{} });
-const emptyDB = () => ({ users: [], rooms: [], matches: [], settings:defaultSettings(), analytics:defaultAnalytics() });
+const emptyDB = () => ({ users: [], rooms: [], matches: [], settings:defaultSettings(), analytics:defaultAnalytics(), adminLogs:[], tournaments:[] });
 function ensureAdminData(db) {
   let changed=false;
   if(!db.settings||typeof db.settings!=="object"){db.settings=defaultSettings();changed=true;}
   else for(const [key,value] of Object.entries(defaultSettings())) if(db.settings[key]===undefined){db.settings[key]=value;changed=true;}
   if(!db.analytics||typeof db.analytics!=="object"){db.analytics=defaultAnalytics();changed=true;}
+  if(!Array.isArray(db.adminLogs)){db.adminLogs=[];changed=true;}
+  if(!Array.isArray(db.tournaments)){db.tournaments=[];changed=true;}
   else {
     if(!Number.isFinite(Number(db.analytics.pageViews))){db.analytics.pageViews=0;changed=true;}
     if(!Number.isFinite(Number(db.analytics.uniqueVisitors))){db.analytics.uniqueVisitors=0;changed=true;}
@@ -286,9 +293,17 @@ function updateResult(room, chess, forcedWinner=null) {
 
 app.get("/api/health", (_,res)=>res.json({ok:true,app:"ftbChess API",version:"0.2.0"}));
 app.get("/api/site-info",(_,res)=>{
-  const settings=readDB().settings||defaultSettings();
-  res.json({maintenanceMode:!!settings.maintenanceMode,registrationOpen:settings.registrationOpen!==false,
-    announcementEnabled:!!settings.announcementEnabled,announcement:String(settings.announcement||"")});
+  const settings={...defaultSettings(),...(readDB().settings||{})};
+  res.json({
+    maintenanceMode:!!settings.maintenanceMode,registrationOpen:settings.registrationOpen!==false,
+    announcementEnabled:!!settings.announcementEnabled,announcement:String(settings.announcement||""),
+    onlineGamesEnabled:settings.onlineGamesEnabled!==false,publicRoomsEnabled:settings.publicRoomsEnabled!==false,
+    friendsEnabled:settings.friendsEnabled!==false,invitesEnabled:settings.invitesEnabled!==false,
+    chatEnabled:settings.chatEnabled!==false,leaderboardEnabled:settings.leaderboardEnabled!==false,
+    practiceEnabled:settings.practiceEnabled!==false,aiEnabled:settings.aiEnabled!==false,
+    profileEnabled:settings.profileEnabled!==false,showOnlinePlayers:settings.showOnlinePlayers!==false,
+    welcomeMessage:String(settings.welcomeMessage||"")
+  });
 });
 app.post("/api/visit",(req,res)=>{
   const visitorId=String(req.body?.visitorId||"").slice(0,80);
@@ -404,12 +419,124 @@ app.get("/api/admin/overview",adminAuth,(req,res)=>{
       onlineUsers:onlinePlayers.length,liveMatches:[...activeRooms.values()].filter(room=>room.status==="playing").length,
       waitingRooms:[...activeRooms.values()].filter(room=>room.status==="waiting").length,totalMatches:matches.length,
       pageViews:Number(analytics.pageViews)||0,uniqueVisitors:Number(analytics.uniqueVisitors)||0,
-      newUsers7d:users.filter(user=>(Date.parse(user.createdAt)||0)>=sevenDaysAgo).length},
+      newUsers7d:users.filter(user=>(Date.parse(user.createdAt)||0)>=sevenDaysAgo).length,
+      totalWins:users.reduce((n,user)=>n+(Number(user.wins)||0),0),totalLosses:users.reduce((n,user)=>n+(Number(user.losses)||0),0),
+      totalDraws:users.reduce((n,user)=>n+(Number(user.draws)||0),0),
+      averageRating:users.length?Math.round(users.reduce((n,user)=>n+ratingOf(user),0)/users.length):0,
+      highestRating:users.length?Math.max(...users.map(ratingOf)):0,
+      lowestRating:users.length?Math.min(...users.map(ratingOf)):0,
+      newUsers30d:users.filter(user=>(Date.parse(user.createdAt)||0)>=Date.now()-30*24*60*60*1000).length,
+      tournamentCount:(db.tournaments||[]).length},
+    system:{uptimeSeconds:Math.floor(process.uptime()),nodeVersion:process.version,memoryMb:Math.round(process.memoryUsage().rss/1024/1024),heapUsedMb:Math.round(process.memoryUsage().heapUsed/1024/1024),rooms:activeRooms.size,sockets:io.sockets.sockets.size},
     onlinePlayers,activeRooms:[...activeRooms.values()].map(room=>({code:room.code,status:room.status,host:room.host?.username||"?",guest:room.guest?.username||null,createdAt:room.createdAt,timeControlMinutes:room.timeControlMinutes||10})),
     recentUsers,recentMatches:matches.slice(0,12),settings:{...defaultSettings(),...settings},
     daily:Object.entries(analytics.daily||{}).sort(([a],[b])=>a.localeCompare(b)).slice(-14).map(([date,value])=>({date,views:Number(value.views)||0,uniqueVisitors:Number(value.uniqueVisitors)||0}))
   });
 });
+app.get("/api/admin/logs",adminAuth,(req,res)=>{
+  const limit=Math.min(500,Math.max(1,Number(req.query.limit)||150));
+  res.json({logs:(readDB().adminLogs||[]).slice(0,limit)});
+});
+function recordAdminAction(action,details={}){
+  const db=readDB();db.adminLogs=Array.isArray(db.adminLogs)?db.adminLogs:[];
+  db.adminLogs.unshift({id:crypto.randomUUID(),action:String(action).slice(0,80),details,at:new Date().toISOString()});
+  db.adminLogs=db.adminLogs.slice(0,500);writeDB(db);
+}
+app.get("/api/admin/backup",adminAuth,(req,res)=>{
+  const db=readDB();
+  res.setHeader("Content-Type","application/json");
+  res.setHeader("Content-Disposition",'attachment; filename="ftbchess-backup-'+new Date().toISOString().slice(0,10)+'.json"');
+  res.json({format:"ftbChess-backup-v1",createdAt:new Date().toISOString(),data:db});
+});
+app.post("/api/admin/restore",adminAuth,(req,res)=>{
+  const backup=req.body?.data;
+  if(req.body?.format!=="ftbChess-backup-v1"||!backup||!Array.isArray(backup.users)||!Array.isArray(backup.matches))return res.status(400).json({error:"Geçersiz ftbChess yedek dosyası."});
+  if(backup.users.length>100000||backup.matches.length>500000)return res.status(413).json({error:"Yedek dosyası izin verilen sınırı aşıyor."});
+  if(backup.users.some(user=>!user||typeof user.id!=="string"||typeof user.username!=="string"||typeof user.password!=="string"))return res.status(400).json({error:"Yedekte geçersiz kullanıcı kaydı var."});
+  const restored={...emptyDB(),...backup};
+  ensureAdminData(restored);
+  restored.adminLogs=(readDB().adminLogs||[]).slice(0,490);
+  restored.adminLogs.unshift({id:crypto.randomUUID(),action:"backup_restored",details:{userCount:restored.users.length,matchCount:restored.matches.length},at:new Date().toISOString()});
+  for(const socket of io.sockets.sockets.values())socket.disconnect(true);
+  for(const code of activeRooms.keys())io.to(code).emit("room:error","Veritabanı yedekten geri yüklendi.");
+  activeRooms.clear();
+  writeDB(restored);
+  res.json({ok:true,userCount:restored.users.length,matchCount:restored.matches.length});
+});
+app.post("/api/admin/broadcast",adminAuth,(req,res)=>{
+  const message=String(req.body?.message||"").trim().slice(0,500);
+  if(!message)return res.status(400).json({error:"Duyuru metni boş olamaz."});
+  io.emit("admin:announcement",{message,at:new Date().toISOString()});
+  recordAdminAction("broadcast",{message});
+  res.json({ok:true});
+});
+app.post("/api/admin/operations/bulk-rating",adminAuth,(req,res)=>{
+  const mode=String(req.body?.mode||"set"),value=Number(req.body?.value);
+  if(!Number.isInteger(value)||value<0||value>100000||!["set","add","subtract"].includes(mode))return res.status(400).json({error:"Toplu ELO işlemi geçersiz."});
+  const db=readDB(),scope=req.body?.includeBanned===true?db.users:db.users.filter(user=>!user.banned);
+  for(const user of scope)user.rating=Math.max(0,Math.min(100000,mode==="set"?value:mode==="add"?ratingOf(user)+value:ratingOf(user)-value));
+  writeDB(db);recordAdminAction("bulk_rating",{mode,value,count:scope.length});
+  res.json({ok:true,count:scope.length});
+});
+app.post("/api/admin/operations/reset-stats",adminAuth,(req,res)=>{
+  const db=readDB();for(const user of db.users){user.wins=0;user.losses=0;user.draws=0;}
+  writeDB(db);recordAdminAction("reset_all_stats",{count:db.users.length});res.json({ok:true,count:db.users.length});
+});
+app.post("/api/admin/operations/close-rooms",adminAuth,(req,res)=>{
+  const codes=[...activeRooms.keys()];
+  for(const code of codes){io.to(code).emit("room:error","Tüm odalar yönetici tarafından kapatıldı.");activeRooms.delete(code);}
+  recordAdminAction("close_all_rooms",{count:codes.length});res.json({ok:true,count:codes.length});
+});
+app.delete("/api/admin/operations/matches",adminAuth,(req,res)=>{
+  const db=readDB(),count=(db.matches||[]).length;db.matches=[];writeDB(db);
+  recordAdminAction("clear_all_matches",{count});res.json({ok:true,count});
+});
+app.post("/api/admin/operations/reset-analytics",adminAuth,(req,res)=>{
+  const db=readDB();db.analytics=defaultAnalytics();writeDB(db);recordAdminAction("reset_analytics");res.json({ok:true});
+});
+app.post("/api/admin/operations/clear-logs",adminAuth,(req,res)=>{
+  const db=readDB();db.adminLogs=[];writeDB(db);res.json({ok:true});
+});
+app.post("/api/admin/tournaments",adminAuth,(req,res)=>{
+  const name=String(req.body?.name||"").trim().slice(0,80);
+  const format=["swiss","knockout","round-robin"].includes(req.body?.format)?req.body.format:"swiss";
+  const maxPlayers=Math.max(2,Math.min(256,Number(req.body?.maxPlayers)||32));
+  if(name.length<3)return res.status(400).json({error:"Turnuva adı en az 3 karakter olmalı."});
+  const db=readDB();ensureAdminData(db);
+  const tournament={id:crypto.randomUUID(),name,format,maxPlayers,status:"open",players:[],createdAt:new Date().toISOString(),startAt:req.body?.startAt||null};
+  db.tournaments.unshift(tournament);writeDB(db);recordAdminAction("tournament_created",{id:tournament.id,name});
+  res.json({ok:true,tournament});
+});
+app.get("/api/admin/tournaments",adminAuth,(req,res)=>res.json({tournaments:readDB().tournaments||[]}));
+app.patch("/api/admin/tournaments/:id",adminAuth,(req,res)=>{
+  const db=readDB(),t=(db.tournaments||[]).find(item=>item.id===req.params.id);
+  if(!t)return res.status(404).json({error:"Turnuva bulunamadı."});
+  if(typeof req.body?.name==="string")t.name=req.body.name.trim().slice(0,80);
+  if(["open","closed","live","finished"].includes(req.body?.status))t.status=req.body.status;
+  if(["swiss","knockout","round-robin"].includes(req.body?.format))t.format=req.body.format;
+  if(req.body?.maxPlayers!==undefined)t.maxPlayers=Math.max(2,Math.min(256,Number(req.body.maxPlayers)||32));
+  writeDB(db);recordAdminAction("tournament_updated",{id:t.id,status:t.status});res.json({ok:true,tournament:t});
+});
+app.delete("/api/admin/tournaments/:id",adminAuth,(req,res)=>{
+  const db=readDB(),before=(db.tournaments||[]).length;
+  db.tournaments=(db.tournaments||[]).filter(t=>t.id!==req.params.id);
+  if(db.tournaments.length===before)return res.status(404).json({error:"Turnuva bulunamadı."});
+  writeDB(db);recordAdminAction("tournament_deleted",{id:req.params.id});res.json({ok:true});
+});
+app.get("/api/tournaments",(_,res)=>{
+  const tournaments=(readDB().tournaments||[]).map(({id,name,format,maxPlayers,status,players,createdAt,startAt})=>({id,name,format,maxPlayers,status,players:(players||[]).length,createdAt,startAt}));
+  res.json({tournaments});
+});
+app.post("/api/tournaments/:id/register",auth,(req,res)=>{
+  const db=readDB(),t=(db.tournaments||[]).find(item=>item.id===req.params.id);
+  if(!t||t.status!=="open")return res.status(404).json({error:"Turnuva kayıtları açık değil."});
+  t.players=Array.isArray(t.players)?t.players:[];
+  if(t.players.length>=t.maxPlayers)return res.status(409).json({error:"Turnuva kontenjanı doldu."});
+  if(t.players.some(player=>player.id===req.user.id))return res.status(409).json({error:"Bu turnuvaya zaten kayıtlısın."});
+  t.players.push({id:req.user.id,username:req.user.username,rating:ratingOf(findUser(db,req.user.id))});
+  writeDB(db);res.json({ok:true,count:t.players.length});
+});
+
 app.get("/api/admin/matches",adminAuth,(req,res)=>{
   const limit=Math.min(200,Math.max(1,Number(req.query.limit)||100));
   res.json({matches:(readDB().matches||[]).slice(0,limit)});
@@ -457,12 +584,21 @@ app.patch("/api/admin/settings",adminAuth,(req,res)=>{
   if(typeof body.registrationOpen==="boolean")settings.registrationOpen=body.registrationOpen;
   if(typeof body.announcementEnabled==="boolean")settings.announcementEnabled=body.announcementEnabled;
   if(typeof body.announcement==="string")settings.announcement=body.announcement.trim().slice(0,500);
+  for(const key of ["onlineGamesEnabled","publicRoomsEnabled","friendsEnabled","invitesEnabled","chatEnabled","leaderboardEnabled","practiceEnabled","aiEnabled","profileEnabled","showOnlinePlayers"]){
+    if(typeof body[key]==="boolean")settings[key]=body[key];
+  }
+  if(typeof body.welcomeMessage==="string")settings.welcomeMessage=body.welcomeMessage.trim().slice(0,500);
+  if(body.maxPublicRooms!==undefined){
+    const limit=Number(body.maxPublicRooms);
+    if(!Number.isInteger(limit)||limit<1||limit>500)return res.status(400).json({error:"Açık oda sınırı 1 ile 500 arasında olmalı."});
+    settings.maxPublicRooms=limit;
+  }
   if(body.startingRating!==undefined){
     const rating=Number(body.startingRating);
     if(!Number.isInteger(rating)||rating<100||rating>2000)return res.status(400).json({error:"Başlangıç ELO değeri 100 ile 2000 arasında olmalı."});
     settings.startingRating=rating;
   }
-  writeDB(db);
+  writeDB(db);recordAdminAction("site_settings_updated",{settings:{maintenanceMode:settings.maintenanceMode,registrationOpen:settings.registrationOpen}});
   if(settings.maintenanceMode)for(const socket of io.sockets.sockets.values()){socket.emit("maintenance",{message:"ftbChess bakım moduna alındı."});socket.disconnect(true);}
   res.json({ok:true,settings:{...defaultSettings(),...settings}});
 });
@@ -505,6 +641,7 @@ app.patch("/api/admin/users/:id/rating",adminAuth,(req,res)=>{
   res.json({ok:true,user:{...safeUser(target),banned:!!target.banned,banReason:target.banReason||""}});
 });
 app.get("/api/leaderboard",(_,res)=>{
+  if(readDB().settings?.leaderboardEnabled===false)return res.status(503).json({error:"Oyuncu sıralaması geçici olarak kapatıldı."});
   const users=readDB().users.map(safeUser).sort((a,b)=>b.rating-a.rating).slice(0,100);
   res.json({users});
 });
@@ -513,12 +650,14 @@ app.get("/api/matches",auth,(req,res)=>{
   res.json({matches});
 });
 app.get("/api/friends",auth,(req,res)=>{
+  if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
   const db=readDB(), me=findUser(db,req.user.id);
   const friends=(me.friends||[]).map(id=>findUser(db,id)).filter(Boolean).map(safeUser);
   const requests=(me.friendRequests||[]).map(id=>findUser(db,id)).filter(Boolean).map(safeUser);
   res.json({friends,requests});
 });
 app.post("/api/friends/request",auth,(req,res)=>{
+  if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
   const {username}=req.body||{},db=readDB(),me=findUser(db,req.user.id);
   const target=db.users.find(u=>u.username.toLowerCase()===String(username||"").toLowerCase());
   if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
@@ -529,6 +668,7 @@ app.post("/api/friends/request",auth,(req,res)=>{
   writeDB(db);res.json({ok:true,message:"Arkadaşlık isteği gönderildi."});
 });
 app.post("/api/friends/accept",auth,(req,res)=>{
+  if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
   const {userId}=req.body||{},db=readDB(),me=findUser(db,req.user.id),other=findUser(db,userId);
   if(!other||!(me.friendRequests||[]).includes(userId))return res.status(404).json({error:"İstek bulunamadı."});
   me.friendRequests=me.friendRequests.filter(id=>id!==userId);me.friends=me.friends||[];other.friends=other.friends||[];
@@ -572,6 +712,8 @@ app.get("/api/friends/invites",auth,(req,res)=>{
 });
 
 app.post("/api/friends/invite",auth,(req,res)=>{
+  if(readDB().settings?.invitesEnabled===false)return res.status(403).json({error:"Arkadaş maç davetleri şu anda kapalı."});
+  if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
   const {friendId}=req.body||{};
   const requested=Number(req.body?.timeControlMinutes||10);
   const timeControlMinutes=[5,10,15,20].includes(requested)?requested:10;
@@ -658,6 +800,7 @@ app.post("/api/friends/invites/:inviteId/dismiss",auth,(req,res)=>{
 });
 
 app.post("/api/rooms",auth,(req,res)=>{
+  if(readDB().settings?.onlineGamesEnabled===false)return res.status(403).json({error:"Online maçlar yönetici tarafından kapatıldı."});
   const requestedMinutes=Number(req.body?.timeControlMinutes||10);
   const timeControlMinutes=[5,10,15,20].includes(requestedMinutes)?requestedMinutes:10;
   const initialMs=timeControlMinutes*60*1000;
@@ -678,6 +821,7 @@ app.post("/api/rooms",auth,(req,res)=>{
   activeRooms.set(room.code,room);res.json({room:roomView(room)});
 });
 app.get("/api/rooms/public",auth,(req,res)=>{
+  if(readDB().settings?.publicRoomsEnabled===false)return res.json({rooms:[]});
   const rooms=[...activeRooms.values()]
     .filter(room=>room.status==="waiting"&&!room.guest&&room.host.id!==req.user.id)
     .sort((a,b)=>a.createdAt-b.createdAt)
@@ -709,6 +853,7 @@ io.use((socket,next)=>{
 io.on("connection",socket=>{
   socket.join("user:"+socket.user.id);
   socket.on("room:join",({code}={},ack)=>{
+    if(readDB().settings?.onlineGamesEnabled===false){ack?.({ok:false,error:"Online maçlar yönetici tarafından kapatıldı."});return;}
     const room=activeRooms.get(String(code||"").toUpperCase());
     if(!room){
       const message="Oda bulunamadı veya sunucu yeniden başladı.";
@@ -817,6 +962,7 @@ io.on("connection",socket=>{
     }
   });
   socket.on("room:chat",({code,message}={},ack)=>{
+    if(readDB().settings?.chatEnabled===false){ack?.({ok:false,error:"Oda sohbeti yönetici tarafından kapatıldı."});return;}
     const room=activeRooms.get(String(code||"").toUpperCase());
     if(!room||!socket.rooms.has(room.code)){
       ack?.({ok:false,error:"Sohbet için önce odaya katılmalısın."});
