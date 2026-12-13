@@ -14,7 +14,22 @@ import pg from "pg";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = process.env.FTB_DATA_DIR || path.join(__dirname, "data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
-const emptyDB = () => ({ users: [], rooms: [], matches: [] });
+const defaultSettings = () => ({ maintenanceMode:false, registrationOpen:true, announcementEnabled:false, announcement:"", startingRating:200 });
+const defaultAnalytics = () => ({ pageViews:0, uniqueVisitors:0, visitorIds:[], daily:{} });
+const emptyDB = () => ({ users: [], rooms: [], matches: [], settings:defaultSettings(), analytics:defaultAnalytics() });
+function ensureAdminData(db) {
+  let changed=false;
+  if(!db.settings||typeof db.settings!=="object"){db.settings=defaultSettings();changed=true;}
+  else for(const [key,value] of Object.entries(defaultSettings())) if(db.settings[key]===undefined){db.settings[key]=value;changed=true;}
+  if(!db.analytics||typeof db.analytics!=="object"){db.analytics=defaultAnalytics();changed=true;}
+  else {
+    if(!Number.isFinite(Number(db.analytics.pageViews))){db.analytics.pageViews=0;changed=true;}
+    if(!Number.isFinite(Number(db.analytics.uniqueVisitors))){db.analytics.uniqueVisitors=0;changed=true;}
+    if(!Array.isArray(db.analytics.visitorIds)){db.analytics.visitorIds=[];changed=true;}
+    if(!db.analytics.daily||typeof db.analytics.daily!=="object"){db.analytics.daily={};changed=true;}
+  }
+  return changed;
+}
 let memoryDB = emptyDB();
 let saveQueue = Promise.resolve();
 let pool = null;
@@ -130,13 +145,13 @@ function dedupeDuplicateUsers(db) {
 
 async function initializeDatabase() {
   if (!pool) {
+    const adminDataReady = ensureAdminData(memoryDB);
     const deduped = dedupeDuplicateUsers(memoryDB);
     const ratingsMigrated = migrateInitialRatings(memoryDB);
     const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
-    if (deduped || ratingsMigrated || accountRatingsMigrated) {
+    if (adminDataReady || deduped || ratingsMigrated || accountRatingsMigrated) {
       if (deduped) console.log("Yinelenen hesaplar birleştirildi.");
       if (ratingsMigrated) console.log("Başlangıç ELO değerleri bir kez güncellendi.");
-    if (accountRatingsMigrated) console.log("İstenen hesap ve ELO düzenlemeleri bir kez uygulandı.");
       if (accountRatingsMigrated) console.log("İstenen hesap ve ELO düzenlemeleri bir kez uygulandı.");
       writeDB(memoryDB);
     }
@@ -150,10 +165,11 @@ async function initializeDatabase() {
   const result = await pool.query("SELECT data FROM ftbchess_state WHERE id = 1");
   if (result.rows.length) memoryDB = result.rows[0].data;
   else await pool.query("INSERT INTO ftbchess_state (id, data) VALUES (1, $1::jsonb)", [JSON.stringify(emptyDB())]);
+  const adminDataReady = ensureAdminData(memoryDB);
   const deduped = dedupeDuplicateUsers(memoryDB);
   const ratingsMigrated = migrateInitialRatings(memoryDB);
   const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
-  if (deduped || ratingsMigrated || accountRatingsMigrated) {
+  if (adminDataReady || deduped || ratingsMigrated || accountRatingsMigrated) {
     await pool.query("UPDATE ftbchess_state SET data = $1::jsonb, updated_at = NOW() WHERE id = 1", [JSON.stringify(memoryDB)]);
     if (deduped) console.log("Yinelenen hesaplar birleştirildi.");
     if (ratingsMigrated) console.log("Başlangıç ELO değerleri bir kez güncellendi.");
@@ -191,6 +207,12 @@ const app = express();
 app.set("trust proxy",1);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "32kb" }));
+app.use("/api", (req,res,next)=>{
+  const apiPath=req.path||"";
+  const allowed=apiPath==="/health"||apiPath==="/site-info"||apiPath==="/visit"||apiPath.startsWith("/admin");
+  if(!readDB().settings?.maintenanceMode||allowed)return next();
+  res.status(503).json({error:"ftbChess bakım modunda. Lütfen daha sonra tekrar dene.",maintenance:true});
+});
 const CLIENT_DIR=process.env.FTB_PUBLIC_DIR||path.resolve(__dirname,"../dist");
 app.use(express.static(CLIENT_DIR));
 const server = http.createServer(app);
@@ -263,6 +285,26 @@ function updateResult(room, chess, forcedWinner=null) {
 }
 
 app.get("/api/health", (_,res)=>res.json({ok:true,app:"ftbChess API",version:"0.2.0"}));
+app.get("/api/site-info",(_,res)=>{
+  const settings=readDB().settings||defaultSettings();
+  res.json({maintenanceMode:!!settings.maintenanceMode,registrationOpen:settings.registrationOpen!==false,
+    announcementEnabled:!!settings.announcementEnabled,announcement:String(settings.announcement||"")});
+});
+app.post("/api/visit",(req,res)=>{
+  const visitorId=String(req.body?.visitorId||"").slice(0,80);
+  if(!/^[a-zA-Z0-9_-]{12,80}$/.test(visitorId))return res.status(400).json({error:"Ziyaretçi kimliği geçersiz."});
+  const db=readDB();ensureAdminData(db);
+  const analytics=db.analytics,alreadySeen=analytics.visitorIds.includes(visitorId);
+  if(!alreadySeen){analytics.uniqueVisitors++;analytics.visitorIds.push(visitorId);if(analytics.visitorIds.length>100000)analytics.visitorIds.splice(0,analytics.visitorIds.length-100000);}
+  analytics.pageViews++;
+  const day=new Date().toISOString().slice(0,10);
+  const daily=analytics.daily[day]||(analytics.daily[day]={views:0,uniqueVisitors:0,visitorIds:[]});
+  daily.views++;
+  if(!daily.visitorIds.includes(visitorId)){daily.visitorIds.push(visitorId);daily.uniqueVisitors++;}
+  const keepDays=Object.keys(analytics.daily).sort().slice(-30);
+  for(const key of Object.keys(analytics.daily))if(!keepDays.includes(key))delete analytics.daily[key];
+  writeDB(db);res.json({ok:true});
+});
 
 let registrationQueue = Promise.resolve();
 function serializeRegistration(task) {
@@ -272,6 +314,7 @@ function serializeRegistration(task) {
 }
 
 app.post("/api/register", async(req,res)=>{
+  if(readDB().settings?.registrationOpen===false)return res.status(403).json({error:"Yeni hesap oluşturma şu anda yönetici tarafından kapatıldı."});
   const username=String(req.body?.username||"").trim();
   const email=String(req.body?.email||"").trim().toLowerCase();
   const password=req.body?.password;
@@ -297,7 +340,8 @@ app.post("/api/register", async(req,res)=>{
         error.status = 409;
         throw error;
       }
-      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
+      const startingRating=Number(readDB().settings?.startingRating);
+      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:Number.isInteger(startingRating)&&startingRating>=100&&startingRating<=2000?startingRating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
       db.users.push(created);
       writeDB(db);
       return created;
@@ -342,8 +386,72 @@ app.post("/api/admin/login",(req,res)=>{
   res.json({token,expiresIn:28800});
 });
 app.get("/api/admin/users",adminAuth,(req,res)=>{
-  const users=readDB().users.map(user=>({...safeUser(user),banned:!!user.banned,banReason:user.banReason||""}));
+  const users=readDB().users.map(user=>({...safeUser(user),email:user.email||"",banned:!!user.banned,banReason:user.banReason||"",bannedAt:user.bannedAt||null}));
   res.json({users});
+});
+function adminOnlinePlayers(){
+  const players=new Map();
+  for(const socket of io.sockets.sockets.values())if(socket.user?.id)players.set(socket.user.id,{id:socket.user.id,username:socket.user.username});
+  return [...players.values()];
+}
+app.get("/api/admin/overview",adminAuth,(req,res)=>{
+  const db=readDB(),users=Array.isArray(db.users)?db.users:[],matches=Array.isArray(db.matches)?db.matches:[];
+  const onlinePlayers=adminOnlinePlayers(),sevenDaysAgo=Date.now()-7*24*60*60*1000;
+  const recentUsers=[...users].sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0)).slice(0,8).map(user=>({...safeUser(user),email:user.email||"",banned:!!user.banned}));
+  const settings=db.settings||defaultSettings(),analytics=db.analytics||defaultAnalytics();
+  res.json({
+    stats:{totalUsers:users.length,activeUsers:users.filter(user=>!user.banned).length,bannedUsers:users.filter(user=>user.banned).length,
+      onlineUsers:onlinePlayers.length,liveMatches:[...activeRooms.values()].filter(room=>room.status==="playing").length,
+      waitingRooms:[...activeRooms.values()].filter(room=>room.status==="waiting").length,totalMatches:matches.length,
+      pageViews:Number(analytics.pageViews)||0,uniqueVisitors:Number(analytics.uniqueVisitors)||0,
+      newUsers7d:users.filter(user=>(Date.parse(user.createdAt)||0)>=sevenDaysAgo).length},
+    onlinePlayers,activeRooms:[...activeRooms.values()].map(room=>({code:room.code,status:room.status,host:room.host?.username||"?",guest:room.guest?.username||null,createdAt:room.createdAt,timeControlMinutes:room.timeControlMinutes||10})),
+    recentUsers,recentMatches:matches.slice(0,12),settings:{...defaultSettings(),...settings},
+    daily:Object.entries(analytics.daily||{}).sort(([a],[b])=>a.localeCompare(b)).slice(-14).map(([date,value])=>({date,views:Number(value.views)||0,uniqueVisitors:Number(value.uniqueVisitors)||0}))
+  });
+});
+app.get("/api/admin/matches",adminAuth,(req,res)=>{
+  const limit=Math.min(200,Math.max(1,Number(req.query.limit)||100));
+  res.json({matches:(readDB().matches||[]).slice(0,limit)});
+});
+app.delete("/api/admin/users/:id",adminAuth,(req,res)=>{
+  const db=readDB(),target=findUser(db,req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  db.users=db.users.filter(user=>user.id!==target.id);
+  for(const user of db.users){
+    user.friends=(user.friends||[]).filter(id=>id!==target.id);
+    user.friendRequests=(user.friendRequests||[]).filter(id=>id!==target.id);
+    user.gameInvites=(user.gameInvites||[]).filter(invite=>invite.fromId!==target.id);
+    user.sentGameInvites=(user.sentGameInvites||[]).filter(invite=>invite.toId!==target.id&&invite.fromId!==target.id);
+  }
+  db.matches=(db.matches||[]).filter(match=>match.white?.id!==target.id&&match.black?.id!==target.id);
+  for(const [code,room] of activeRooms){
+    if(room.host?.id===target.id||room.guest?.id===target.id){io.to(code).emit("room:error","Oyuncu hesabı yönetici tarafından silindi; oda kapatıldı.");activeRooms.delete(code);}
+  }
+  io.in("user:"+target.id).disconnectSockets(true);
+  writeDB(db);res.json({ok:true,deletedId:target.id,username:target.username});
+});
+app.patch("/api/admin/users/:id/stats",adminAuth,(req,res)=>{
+  const db=readDB(),target=findUser(db,req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  target.wins=0;target.losses=0;target.draws=0;writeDB(db);
+  res.json({ok:true,user:{...safeUser(target),email:target.email||"",banned:!!target.banned,banReason:target.banReason||""}});
+});
+app.patch("/api/admin/settings",adminAuth,(req,res)=>{
+  const db=readDB();ensureAdminData(db);
+  const body=req.body||{},settings=db.settings;
+  if(typeof body.maintenanceMode==="boolean")settings.maintenanceMode=body.maintenanceMode;
+  if(typeof body.registrationOpen==="boolean")settings.registrationOpen=body.registrationOpen;
+  if(typeof body.announcementEnabled==="boolean")settings.announcementEnabled=body.announcementEnabled;
+  if(typeof body.announcement==="string")settings.announcement=body.announcement.trim().slice(0,500);
+  if(body.startingRating!==undefined){
+    const rating=Number(body.startingRating);
+    if(!Number.isInteger(rating)||rating<100||rating>2000)return res.status(400).json({error:"Başlangıç ELO değeri 100 ile 2000 arasında olmalı."});
+    settings.startingRating=rating;
+  }
+  writeDB(db);
+  if(settings.maintenanceMode)for(const socket of io.sockets.sockets.values()){socket.emit("maintenance",{message:"ftbChess bakım moduna alındı."});socket.disconnect(true);}
+  res.json({ok:true,settings:{...defaultSettings(),...settings}});
 });
 app.patch("/api/admin/users/:id/ban",adminAuth,(req,res)=>{
   const db=readDB(),target=findUser(db,req.params.id);
@@ -577,6 +685,7 @@ app.get("/api/rooms/:code",auth,(req,res)=>{
 
 io.use((socket,next)=>{
   try{
+    if(readDB().settings?.maintenanceMode)return next(new Error("MAINTENANCE"));
     const identity=jwt.verify(socket.handshake.auth?.token,SECRET);
     const account=findUser(readDB(),identity.id);
     if(identity.role==="admin"||!account||account.banned)return next(new Error(account?.banned?"BANNED":"AUTH_REQUIRED"));
