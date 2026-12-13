@@ -1550,7 +1550,6 @@ function App() {
         {siteInfo.friendsEnabled!==false&&<button onClick={loadFriends}>♧ <span>Arkadaşlar</span></button>}
         <button className={page==="tournaments"?"active":""} onClick={()=>setPage("tournaments")}>🏆 <span>Turnuvalar</span></button>
         <button onClick={showHistory}>◷ <span>Maç geçmişi</span></button>
-        </nav>
       </nav>
       <div className="sidebar-bottom">
         <button onClick={()=>setTheme(theme==="dark"?"light":"dark")}>◐ <span>{theme==="dark"?"Açık tema":"Koyu tema"}</span></button>
