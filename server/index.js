@@ -23,14 +23,14 @@ const defaultSettings = () => ({
 const defaultAnalytics = () => ({ pageViews:0, uniqueVisitors:0, visitorIds:[], daily:{} });
 const defaultEconomy = () => ({ winReward:80, drawReward:40, lossReward:10, firstPrize:1200, secondPrize:800, thirdPrize:500, fourthPrize:300, fifthPrize:200, streak3Reward:100, streak5Reward:225, streak10Reward:450, dailyRewards:[40,60,80,100,140,180,250] });
 const defaultMarket = () => [
-  {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Altın tonlarda, satranç temasından esinlenen özel vektör portre. Profilinde ve maçlarda görünür.",price:900,icon:"🐴",preview:"gold",active:true},
-  {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Kraliyet moru tonlarında özel vektör portre. Profilinde ve maçlarda görünür.",price:1350,icon:"👑",preview:"royal",active:true},
-  {id:"avatar-neon-queen",name:"Neon Vezir",category:"avatar",description:"Neon pembe tonlarda özel vektör portre. Profilinde ve maçlarda görünür.",price:1650,icon:"💖",preview:"neon",active:true},
-  {id:"avatar-silver-rook",name:"Gümüş Kale",category:"avatar",description:"Gümüş tonlarda özel vektör portre. Profilinde ve maçlarda görünür.",price:1050,icon:"🏰",preview:"silver",active:true},
+  {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Altın renkli, özel çizilmiş satranç atı SVG görseli. Profilinde ve maçlarda görünür.",price:900,icon:"🐴",preview:"gold",active:true},
+  {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Kraliyet moru tonlarında şah SVG görseli. Profilinde ve maçlarda görünür.",price:1350,icon:"👑",preview:"royal",active:true},
+  {id:"avatar-neon-queen",name:"Neon Vezir",category:"avatar",description:"Neon pembe vezir SVG görseli. Profilinde ve maçlarda görünür.",price:1650,icon:"💖",preview:"neon",active:true},
+  {id:"avatar-silver-rook",name:"Gümüş Kale",category:"avatar",description:"Gümüş renkli kale SVG görseli. Profilinde ve maçlarda görünür.",price:1050,icon:"🏰",preview:"silver",active:true},
   {id:"avatar-ice-bishop",name:"Buz Fili",category:"avatar",description:"Sevimli fil emojisi. Profilinde ve maçlarda görünür.",price:1275,icon:"🐘",preview:"ice",active:true},
   {id:"avatar-crimson-pawn",name:"Kızıl Piyon",category:"avatar",description:"Kırmızı kalp emojisi. Profilinde ve maçlarda görünür.",price:675,icon:"❤️",preview:"crimson",active:true},
-  {id:"avatar-emerald-queen",name:"Zümrüt Vezir",category:"avatar",description:"Zümrüt tonlarda özel vektör portre. Profilinde ve maçlarda görünür.",price:1950,icon:"💚",preview:"emerald",active:true},
-  {id:"avatar-shadow-knight",name:"Gölge At",category:"avatar",description:"Gölge tonlarda özel vektör portre. Profilinde ve maçlarda görünür.",price:1725,icon:"🐈‍⬛",preview:"shadow",active:true},
+  {id:"avatar-emerald-queen",name:"Zümrüt Vezir",category:"avatar",description:"Zümrüt renkli vezir SVG görseli. Profilinde ve maçlarda görünür.",price:1950,icon:"💚",preview:"emerald",active:true},
+  {id:"avatar-shadow-knight",name:"Gölge At",category:"avatar",description:"Gölge renkli satranç atı SVG görseli. Profilinde ve maçlarda görünür.",price:1725,icon:"🐈‍⬛",preview:"shadow",active:true},
   {id:"frame-gold",name:"Altın Profil Çerçevesi",category:"frame",description:"Profiline altın çerçeve ekler.",price:1875,icon:"🏅",active:true},
   {id:"frame-diamond",name:"Elmas Profil Çerçevesi",category:"frame",description:"Parlak elmas profil çerçevesi.",price:3750,icon:"💎",active:true},
   {id:"frame-flame",name:"Alev Çerçeve",category:"frame",description:"Kızıl alev efektli profil çerçevesi.",price:3150,icon:"🔥",active:true},
