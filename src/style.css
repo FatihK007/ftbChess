@@ -579,3 +579,7 @@
 .avatar.frame-diamond{outline:3px solid #8adfff;outline-offset:2px;box-shadow:0 0 14px rgba(100,210,255,.45)}
 .tournament-prizes{font-weight:700;color:#d6a43c;font-size:13px}
 .top-user .membership-label{color:#d5a8ff}
+
+.game-result-banner.effect-victory{animation:ftbVictoryGlow 1.8s ease-in-out infinite alternate}
+.game-result-banner.effect-checkmate{border:1px solid #d7aa45;box-shadow:0 0 22px rgba(215,170,69,.35);letter-spacing:.04em}
+@keyframes ftbVictoryGlow{from{box-shadow:0 0 0 rgba(205,164,75,0)}to{box-shadow:0 0 26px rgba(205,164,75,.42)}}
