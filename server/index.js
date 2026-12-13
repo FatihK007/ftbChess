@@ -21,6 +21,50 @@ const defaultSettings = () => ({
   profileEnabled:true, showOnlinePlayers:true, maxPublicRooms:100, welcomeMessage:""
 });
 const defaultAnalytics = () => ({ pageViews:0, uniqueVisitors:0, visitorIds:[], daily:{} });
+const defaultEconomy = () => ({ winReward:10, drawReward:2, firstPrize:50000, secondPrize:25000, thirdPrize:12000 });
+const defaultMarket = () => [
+  {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Altın işlemeli at profil görseli.",price:1200,icon:"♞",preview:"gold",active:true},
+  {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Kraliyet tarzı şah profil görseli.",price:1800,icon:"♚",preview:"royal",active:true},
+  {id:"avatar-neon-queen",name:"Neon Vezir",category:"avatar",description:"Neon ışıklı vezir profil görseli.",price:2200,icon:"♛",preview:"neon",active:true},
+  {id:"frame-gold",name:"Altın Profil Çerçevesi",category:"frame",description:"Profiline altın çerçeve ekler.",price:2500,icon:"🏅",active:true},
+  {id:"frame-diamond",name:"Elmas Profil Çerçevesi",category:"frame",description:"Parlak elmas profil çerçevesi.",price:5000,icon:"💎",active:true},
+  {id:"theme-wood",name:"Klasik Ahşap Tahta",category:"board",description:"Sıcak ahşap tonlarında satranç tahtası.",price:1500,icon:"🪵",active:true},
+  {id:"theme-neon",name:"Neon Gece Tahtası",category:"board",description:"Neon mavi ve mor satranç tahtası.",price:3500,icon:"🌌",active:true},
+  {id:"theme-marble",name:"Mermer Tahta",category:"board",description:"Mermer dokulu özel satranç tahtası.",price:4500,icon:"🏛️",active:true},
+  {id:"pieces-crystal",name:"Kristal Taş Seti",category:"pieces",description:"Kristal görünümlü satranç taşları.",price:3000,icon:"🔮",active:true},
+  {id:"pieces-royal",name:"Kraliyet Taş Seti",category:"pieces",description:"Klasik kraliyet satranç taşları.",price:4000,icon:"👑",active:true},
+  {id:"effect-checkmate",name:"Şah Mat Efekti",category:"effect",description:"Şah mat anında özel görsel efekt.",price:2800,icon:"✨",active:true},
+  {id:"effect-victory",name:"Zafer Animasyonu",category:"effect",description:"Galibiyet ekranında özel animasyon.",price:3200,icon:"🎉",active:true},
+  {id:"membership-pro-1d",name:"ftb Pro · 1 Gün",category:"membership",tier:"pro",durationDays:1,description:"ftb Pro ayrıcalıkları, 24 saat boyunca.",price:9000,icon:"♟",active:true},
+  {id:"membership-pro-30d",name:"ftb Pro · 30 Gün",category:"membership",tier:"pro",durationDays:30,description:"ftb Pro ayrıcalıkları, 30 gün boyunca.",price:120000,icon:"♟",active:true},
+  {id:"membership-premium-1d",name:"ftb Premium · 1 Gün",category:"membership",tier:"premium",durationDays:1,description:"En üst düzey ftbChess ayrıcalıkları, 24 saat boyunca.",price:18000,icon:"👑",active:true},
+  {id:"membership-premium-30d",name:"ftb Premium · 30 Gün",category:"membership",tier:"premium",durationDays:30,description:"En üst düzey ftbChess ayrıcalıkları, 30 gün boyunca.",price:250000,icon:"👑",active:true}
+];
+function ensureEconomyData(db){
+  let changed=false;
+  if(!db.economy||typeof db.economy!=="object"){db.economy=defaultEconomy();changed=true;}
+  else for(const [key,value] of Object.entries(defaultEconomy()))if(!Number.isFinite(Number(db.economy[key]))){db.economy[key]=value;changed=true;}
+  if(!Array.isArray(db.marketProducts)){db.marketProducts=defaultMarket();changed=true;}
+  if(!Array.isArray(db.coinTransactions)){db.coinTransactions=[];changed=true;}
+  for(const user of db.users||[]){
+    if(!Number.isFinite(Number(user.coins))){user.coins=0;changed=true;}
+    if(!Array.isArray(user.inventory)){user.inventory=[];changed=true;}
+    if(!user.equipped||typeof user.equipped!=="object"){user.equipped={};changed=true;}
+  }
+  return changed;
+}
+function addCoins(db,user,amount,type,details={}){
+  const value=Math.floor(Number(amount));
+  if(!user||!Number.isSafeInteger(value)||value<=0)return false;
+  db.coinTransactions=Array.isArray(db.coinTransactions)?db.coinTransactions:[];
+  const reference=details.referenceId;
+  if(reference&&db.coinTransactions.some(tx=>tx.referenceId===reference&&tx.userId===user.id&&tx.type===type))return false;
+  user.coins=Math.max(0,Number(user.coins)||0)+value;
+  db.coinTransactions.unshift({id:crypto.randomUUID(),userId:user.id,username:user.username,amount:value,balance:user.coins,type,details,referenceId:reference||null,createdAt:new Date().toISOString()});
+  db.coinTransactions=db.coinTransactions.slice(0,10000);
+  return true;
+}
+
 const emptyDB = () => ({ users: [], rooms: [], matches: [], settings:defaultSettings(), analytics:defaultAnalytics(), adminLogs:[], tournaments:[] });
 function ensureAdminData(db) {
   let changed=false;
@@ -157,7 +201,7 @@ async function initializeDatabase() {
     const deduped = dedupeDuplicateUsers(memoryDB);
     const ratingsMigrated = migrateInitialRatings(memoryDB);
     const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
-    if (adminDataReady || deduped || ratingsMigrated || accountRatingsMigrated) {
+    if (adminDataReady || economyReady || deduped || ratingsMigrated || accountRatingsMigrated) {
       if (deduped) console.log("Yinelenen hesaplar birleştirildi.");
       if (ratingsMigrated) console.log("Başlangıç ELO değerleri bir kez güncellendi.");
       if (accountRatingsMigrated) console.log("İstenen hesap ve ELO düzenlemeleri bir kez uygulandı.");
@@ -177,7 +221,7 @@ async function initializeDatabase() {
   const deduped = dedupeDuplicateUsers(memoryDB);
   const ratingsMigrated = migrateInitialRatings(memoryDB);
   const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
-  if (adminDataReady || deduped || ratingsMigrated || accountRatingsMigrated) {
+  if (adminDataReady || economyReady || deduped || ratingsMigrated || accountRatingsMigrated) {
     await pool.query("UPDATE ftbchess_state SET data = $1::jsonb, updated_at = NOW() WHERE id = 1", [JSON.stringify(memoryDB)]);
     if (deduped) console.log("Yinelenen hesaplar birleştirildi.");
     if (ratingsMigrated) console.log("Başlangıç ELO değerleri bir kez güncellendi.");
@@ -251,6 +295,10 @@ function adminAuth(req,res,next){
 }
 const ratingOf = user => Number.isFinite(Number(user?.rating)) ? Number(user.rating) : 200;
 function safeUser(u) {
+  if(!Number.isFinite(Number(u.coins)))u.coins=0;
+  if(!Array.isArray(u.inventory))u.inventory=[];
+  if(!u.equipped||typeof u.equipped!=="object")u.equipped={};
+
   return { id:u.id, username:u.username, rating:ratingOf(u),
     wins:u.wins||0, losses:u.losses||0, draws:u.draws||0,
     friends:u.friends||[], friendRequests:u.friendRequests||[], createdAt:u.createdAt, lastLoginAt:u.lastLoginAt||null };
@@ -287,7 +335,12 @@ function updateResult(room, chess, forcedWinner=null) {
   if(result==="white"){white.wins=(white.wins||0)+1;black.losses=(black.losses||0)+1;}
   else if(result==="black"){black.wins=(black.wins||0)+1;white.losses=(white.losses||0)+1;}
   else {white.draws=(white.draws||0)+1;black.draws=(black.draws||0)+1;}
-  db.matches.unshift({id:crypto.randomUUID(),roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString()});
+  const matchId=crypto.randomUUID();
+  db.matches.unshift({id:matchId,roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString()});
+  ensureEconomyData(db);
+  const winner=result==="white"?white:result==="black"?black:null;
+  if(winner)addCoins(db,winner,db.economy.winReward||10,"match_win",{matchId,opponent:(winner.id===white.id?black.username:white.username),roomCode:room.code});
+  else {addCoins(db,white,db.economy.drawReward||2,"match_draw",{matchId,roomCode:room.code});addCoins(db,black,db.economy.drawReward||2,"match_draw",{matchId,roomCode:room.code});}
   db.matches=db.matches.slice(0,5000); writeDB(db);
   room.result=result;
 }
@@ -480,6 +533,95 @@ app.get("/api/admin/overview",adminAuth,(req,res)=>{
   });
 });
 app.get("/api/admin/security",adminAuth,(req,res)=>{
+app.get("/api/market",auth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id);
+  const now=Date.now();if(user.membership?.expiresAt&&Date.parse(user.membership.expiresAt)<=now)user.membership=null;
+  writeDB(db);
+  res.json({coins:Number(user.coins)||0,products:(db.marketProducts||[]).filter(item=>item.active!==false),inventory:user.inventory||[],equipped:user.equipped||{},membership:user.membership||null,transactions:(db.coinTransactions||[]).filter(tx=>tx.userId===user.id).slice(0,50)});
+});
+app.post("/api/market/purchase",auth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id),product=(db.marketProducts||[]).find(item=>item.id===req.body?.productId&&item.active!==false);
+  if(!product)return res.status(404).json({error:"Ürün bulunamadı veya satışta değil."});
+  if((user.inventory||[]).includes(product.id))return res.status(409).json({error:"Bu ürüne zaten sahipsin."});
+  const price=Math.max(0,Math.floor(Number(product.price)||0));
+  if((Number(user.coins)||0)<price)return res.status(400).json({error:"Yetersiz ftbCoin."});
+  user.coins-=price;user.inventory.push(product.id);
+  const tx={id:crypto.randomUUID(),userId:user.id,username:user.username,amount:-price,balance:user.coins,type:"market_purchase",details:{productId:product.id,productName:product.name},createdAt:new Date().toISOString()};
+  db.coinTransactions.unshift(tx);
+  if(product.category==="membership"){
+    const now=Date.now(),current=user.membership&&Date.parse(user.membership.expiresAt)>now?Date.parse(user.membership.expiresAt):now;
+    const tier=product.tier==="premium"?"premium":"pro";
+    const activeTier=user.membership?.tier==="premium"&&current>now?"premium":tier;
+    user.membership={tier:activeTier,startedAt:new Date(now).toISOString(),expiresAt:new Date(current+Math.max(1,Number(product.durationDays)||1)*86400000).toISOString()};
+  }
+  writeDB(db);res.json({ok:true,coins:user.coins,inventory:user.inventory,membership:user.membership,product});
+});
+app.post("/api/profile/avatar",auth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id),membership=user.membership;
+  if(!membership||!["pro","premium"].includes(membership.tier)||Date.parse(membership.expiresAt)<=Date.now())return res.status(403).json({error:"Fotoğraf yüklemek için aktif ftb Pro veya ftb Premium üyeliği gerekli."});
+  const data=String(req.body?.data||"");
+  if(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(data)||data.length>1400000)return res.status(400).json({error:"PNG, JPG, WEBP veya GIF biçiminde en fazla 1 MB fotoğraf yükleyebilirsin."});
+  user.avatar=data;writeDB(db);res.json({ok:true,avatar:user.avatar});
+});
+app.post("/api/profile/equip",auth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id),{slot,productId}=req.body||{};
+  const allowed={avatar:"avatar",frame:"frame",board:"board",pieces:"pieces",effect:"effect"};
+  const product=(db.marketProducts||[]).find(item=>item.id===productId);
+  if(!allowed[slot]||!product||product.category!==allowed[slot]||!(user.inventory||[]).includes(productId))return res.status(400).json({error:"Bu ürün bu alana takılamaz veya ürün sende yok."});
+  user.equipped[slot]=productId;writeDB(db);res.json({ok:true,equipped:user.equipped});
+});
+app.get("/api/admin/economy",adminAuth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);
+  res.json({settings:db.economy,products:db.marketProducts,transactions:(db.coinTransactions||[]).slice(0,200),users:(db.users||[]).map(user=>({id:user.id,username:user.username,coins:Number(user.coins)||0,membership:user.membership||null}))});
+});
+app.patch("/api/admin/economy",adminAuth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);
+  for(const key of ["winReward","drawReward","firstPrize","secondPrize","thirdPrize"]){
+    if(req.body?.[key]!==undefined){const value=Number(req.body[key]);if(!Number.isSafeInteger(value)||value<0||value>10000000)return res.status(400).json({error:"Ödül değerleri 0 ile 10.000.000 arasında tam sayı olmalı."});db.economy[key]=value;}
+  }
+  writeDB(db);recordAdminAction("economy_settings_updated",db.economy);res.json({ok:true,settings:db.economy});
+});
+app.post("/api/admin/economy/grant",adminAuth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const user=findUser(db,String(req.body?.userId||"")),amount=Number(req.body?.amount);
+  if(!user)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  if(!Number.isSafeInteger(amount)||amount===0||Math.abs(amount)>10000000)return res.status(400).json({error:"Miktar sıfırdan farklı ve en fazla 10.000.000 olmalı."});
+  if(amount>0)addCoins(db,user,amount,"admin_grant",{admin:true});
+  else {const debit=Math.min(user.coins||0,Math.abs(amount));user.coins-=debit;db.coinTransactions.unshift({id:crypto.randomUUID(),userId:user.id,username:user.username,amount:-debit,balance:user.coins,type:"admin_deduction",details:{admin:true},createdAt:new Date().toISOString()});}
+  writeDB(db);recordAdminAction("economy_balance_adjusted",{userId:user.id,amount});res.json({ok:true,coins:user.coins});
+});
+app.put("/api/admin/market/:id",adminAuth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const item=(db.marketProducts||[]).find(product=>product.id===req.params.id);
+  if(!item)return res.status(404).json({error:"Market ürünü bulunamadı."});
+  if(req.body?.name!==undefined)item.name=String(req.body.name).trim().slice(0,80);
+  if(req.body?.description!==undefined)item.description=String(req.body.description).trim().slice(0,240);
+  if(req.body?.price!==undefined){const price=Number(req.body.price);if(!Number.isSafeInteger(price)||price<0||price>10000000)return res.status(400).json({error:"Ürün fiyatı geçersiz."});item.price=price;}
+  if(typeof req.body?.active==="boolean")item.active=req.body.active;
+  writeDB(db);recordAdminAction("market_product_updated",{id:item.id,name:item.name,price:item.price,active:item.active});res.json({ok:true,product:item});
+});
+app.post("/api/admin/market",adminAuth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const name=String(req.body?.name||"").trim().slice(0,80),category=String(req.body?.category||"");
+  const price=Number(req.body?.price);
+  if(name.length<2||!["avatar","frame","board","pieces","effect"].includes(category)||!Number.isSafeInteger(price)||price<0||price>10000000)return res.status(400).json({error:"Ürün adı, kategorisi veya fiyatı geçersiz."});
+  const product={id:"custom-"+crypto.randomUUID(),name,category,description:String(req.body?.description||"").slice(0,240),price,icon:String(req.body?.icon||"♟").slice(0,8),active:true};
+  db.marketProducts.push(product);writeDB(db);recordAdminAction("market_product_created",{id:product.id,name});res.json({ok:true,product});
+});
+app.post("/api/admin/tournaments/:id/award",adminAuth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const tournament=(db.tournaments||[]).find(item=>item.id===req.params.id);
+  if(!tournament)return res.status(404).json({error:"Turnuva bulunamadı."});
+  if(tournament.prizesDistributed)return res.status(409).json({error:"Bu turnuvanın ödülleri zaten dağıtıldı."});
+  const placements=Array.isArray(req.body?.placements)?req.body.placements:[];
+  if(placements.length!==3)return res.status(400).json({error:"Birinci, ikinci ve üçüncü oyuncu seçilmeli."});
+  const prizeKeys=["firstPrize","secondPrize","thirdPrize"];
+  for(let i=0;i<3;i++){
+    const user=findUser(db,String(placements[i]?.userId||""));
+    if(!user)return res.status(404).json({error:(i+1)+". sıradaki oyuncu bulunamadı."});
+    if(placements.slice(0,i).some(p=>p.userId===user.id))return res.status(400).json({error:"Bir oyuncu birden fazla derece alamaz."});
+  }
+  placements.forEach((placement,index)=>{const player=findUser(db,placement.userId);addCoins(db,player,db.economy[prizeKeys[index]],"tournament_prize",{tournamentId:tournament.id,place:index+1,referenceId:"tournament:"+tournament.id+":"+player.id});});
+  tournament.prizesDistributed=true;tournament.prizesDistributedAt=new Date().toISOString();tournament.status="finished";
+  writeDB(db);recordAdminAction("tournament_prizes_distributed",{id:tournament.id});res.json({ok:true,prizesDistributed:true});
+});
+
   const now=Date.now(),attempts=[...adminLoginAttempts.values()];
   res.json({blockedAddresses:attempts.filter(item=>item.blockedUntil>now).length,failedAttempts:attempts.reduce((sum,item)=>sum+item.count,0),lockedUntil:attempts.filter(item=>item.blockedUntil>now).map(item=>item.blockedUntil).sort((a,b)=>b-a)[0]||null,adminSessionHours:8});
 });
@@ -1089,7 +1231,9 @@ io.on("connection",socket=>{
       white.rating=Math.max(100,Math.round(ratingOf(white)+k*((winner==="white"?1:0)-ew)));
       black.rating=Math.max(100,Math.round(ratingOf(black)+k*((winner==="black"?1:0)-eb)));
       if(winner==="white"){white.wins=(white.wins||0)+1;black.losses=(black.losses||0)+1;}else{black.wins=(black.wins||0)+1;white.losses=(white.losses||0)+1;}
-      db.matches.unshift({id:crypto.randomUUID(),roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result:winner,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString(),resignation:true});
+      const matchId=crypto.randomUUID();
+      db.matches.unshift({id:matchId,roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result:winner,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString(),resignation:true});
+      ensureEconomyData(db);addCoins(db,winner==="white"?white:black,db.economy.winReward||10,"match_win",{matchId,roomCode:room.code,resignation:true});
       writeDB(db);room.result=winner;room.resultSaved=true;
     }
     io.to(room.code).emit("room:update",{...roomView(room),result:room.result||null});
