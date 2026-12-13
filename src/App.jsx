@@ -138,7 +138,21 @@ function renderAvatarFrame(frameId){
   if(!frameId)return null;
   const palette={"frame-gold":["#fff0a8","#b77913"],"frame-diamond":["#dffaff","#5a9ec7"],"frame-flame":["#ffc0a0","#cf342c"],"frame-ice":["#e4fbff","#5ab8e6"]};
   const [a,b]=palette[frameId]||["#fff","#888"];
-  return <svg className={"avatar-frame-svg "+frameId} viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id={"frame-"+frameId} x1="0" y1="0" x2="1" y2="1"><stop stopColor={a}/><stop offset=".55" stopColor={b}/><stop offset="1" stopColor={a}/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke={"url(#frame-"+frameId+")"} strokeWidth="7"/><circle cx="50" cy="50" r="40" fill="none" stroke={a} strokeOpacity=".8" strokeWidth="1.5" strokeDasharray={frameId==="frame-diamond"?"2 4":"none"}/></svg>;
+  const details=frameId==="frame-gold"
+    ? <g fill={a} stroke={b} strokeWidth="1.2">{Array.from({length:8},(_,i)=><circle key={i} cx="50" cy="5" r="2.5" transform={"rotate("+i*45+" 50 50)"}/>)}</g>
+    : frameId==="frame-diamond"
+    ? <g fill={a} stroke="#fff" strokeOpacity=".9" strokeWidth=".8">{Array.from({length:8},(_,i)=><path key={i} d="M50 0 54 7 50 12 46 7Z" transform={"rotate("+i*45+" 50 50)"}/>)}</g>
+    : frameId==="frame-flame"
+    ? <g fill="none" stroke={a} strokeWidth="2.4" strokeLinecap="round">{Array.from({length:8},(_,i)=><path key={i} d="M50 1q-7 7 0 13q7-6 0-13Z" transform={"rotate("+i*45+" 50 50)"}/>)}</g>
+    : <g fill="none" stroke={a} strokeWidth="1.7" strokeLinecap="round">{Array.from({length:8},(_,i)=><path key={i} d="M50 0 50 12m-4-5 4 5 4-5" transform={"rotate("+i*45+" 50 50)"}/>)}</g>;
+  return <svg className={"avatar-frame-svg "+frameId} viewBox="0 0 100 100" aria-hidden="true">
+    <defs><linearGradient id={"frame-"+frameId} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".28" stopColor={a}/><stop offset=".58" stopColor={b}/><stop offset="1" stopColor={a}/></linearGradient></defs>
+    <circle cx="50" cy="50" r="46" fill="none" stroke="#050b16" strokeOpacity=".7" strokeWidth="11"/>
+    <circle cx="50" cy="50" r="46" fill="none" stroke={"url(#frame-"+frameId+")"} strokeWidth="7"/>
+    <circle cx="50" cy="50" r="40" fill="none" stroke={a} strokeOpacity=".9" strokeWidth="1.5" strokeDasharray={frameId==="frame-diamond"?"2 3":"none"}/>
+    {details}
+    <path d="M20 19Q50 1 80 19" fill="none" stroke="#fff" strokeOpacity=".72" strokeWidth="1.3"/>
+  </svg>;
 }
 const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
