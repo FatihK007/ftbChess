@@ -332,9 +332,9 @@ function safeUser(u) {
 function findUser(db,id) { return db.users.find(u=>u.id===id); }
 function roomPlayer(id) { const player=findUser(readDB(),id);return player?{id:player.id,username:player.username,rating:ratingOf(player),wins:player.wins||0,losses:player.losses||0,draws:player.draws||0,avatar:player.avatar||null,equipped:player.equipped||{},membership:player.membership||null}:null; }
 function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingOf(u) }; }
-function roomView(r) {
+function roomView(r,includeProfiles=true) {
   return {
-    code:r.code, status:r.status, host:roomPlayer(r.host?.id)||r.host, guest:r.guest?(roomPlayer(r.guest.id)||r.guest):null, fen:r.fen,
+    code:r.code, status:r.status, host:includeProfiles?(roomPlayer(r.host?.id)||r.host):r.host, guest:r.guest?(includeProfiles?(roomPlayer(r.guest.id)||r.guest):r.guest):null, fen:r.fen,
     moves:r.moves, createdAt:r.createdAt, result:r.result||null,
     timeControlMinutes:r.timeControlMinutes||10,
     clock:r.clock ? {...r.clock} : null
@@ -1277,7 +1277,7 @@ io.on("connection",socket=>{
       }else if(room.clock?.running){
         room.clock.turnStartedAt=now;
       }
-      io.to(room.code).emit("room:update",{...roomView(room),lastMove:move.san,lastMoveFrom:move.from,lastMoveTo:move.to,lastMovePiece:move.piece,lastMoveColor:move.color,lastMovePromotion:move.promotion||null,result:room.result||null});
+      io.to(room.code).emit("room:update",{...roomView(room,false),lastMove:move.san,lastMoveFrom:move.from,lastMoveTo:move.to,lastMovePiece:move.piece,lastMoveColor:move.color,lastMovePromotion:move.promotion||null,result:room.result||null});
     }catch{
       if(room.clock?.running) room.clock.turnStartedAt=now;
       socket.emit("game:error","Geçersiz hamle.");
