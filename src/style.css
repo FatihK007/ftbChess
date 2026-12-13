@@ -403,3 +403,50 @@
 .admin-room-close{padding:6px 8px;font-size:9px;white-space:nowrap}
 .admin-match-row>.danger-button{padding:7px 9px;font-size:9px;white-space:nowrap}
 @media(max-width:760px){.admin-live-row{flex-wrap:wrap}.admin-live-row>span:not(.admin-live-dot){flex-basis:100%;order:3}.admin-live-row small{margin-left:auto}.admin-match-row>.danger-button{margin-left:auto}}
+
+/* Admin advanced tools and tournament management */
+.admin-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-create-user{margin-bottom:14px}
+.admin-create-user h3,.admin-tournament-create h3{margin:0;font:800 15px Manrope}
+.admin-create-user label,.admin-tournament-create label{display:grid;gap:7px;margin:0;color:var(--muted);font-size:11px;font-weight:800}
+.admin-create-user input,.admin-tournament-create input,.admin-tournament-create select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)}
+.admin-bulk-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.admin-bulk-actions label{display:flex;align-items:center;gap:7px;margin:0;font-size:11px;font-weight:800;color:var(--text)}
+.admin-bulk-actions input,.admin-player-select input{width:16px;height:16px;accent-color:var(--accent)}
+.admin-bulk-actions>span{color:var(--muted);font-size:11px;margin-right:auto}
+.admin-player-select{margin:0;display:flex;align-items:center;justify-content:center}
+.admin-player-select input{margin:0}
+.admin-setting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:12px 0}
+.admin-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.admin-tool-grid button{min-height:42px}
+.admin-tournament-create{display:grid;gap:12px}
+.admin-tournament-create>div:first-child p{margin:5px 0 0}
+.admin-tournament-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:14px 0;border-top:1px solid var(--line)}
+.admin-tournament-row>div:first-child{display:grid;gap:4px;min-width:0}
+.admin-tournament-row>div:first-child b{font-size:13px;overflow-wrap:anywhere}
+.admin-tournament-row>div:first-child small{color:var(--muted);font-size:10px}
+.admin-tournament-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}
+.admin-tournament-actions button{padding:8px 10px;font-size:10px}
+.admin-log-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:11px}
+.admin-log-row>div{display:grid;gap:4px;min-width:0}
+.admin-log-row>div b{overflow-wrap:anywhere}
+.admin-log-row>div small{color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+.admin-log-row time{color:var(--muted);font-size:10px;white-space:nowrap}
+.admin-public-tournament-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+.admin-public-tournament{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.admin-public-tournament h3{font:800 17px Manrope;margin:0;overflow-wrap:anywhere}
+.admin-public-tournament p{margin:0;color:var(--muted);font-size:12px}
+.admin-public-tournament .primary{margin-top:auto}
+.admin-public-tournament-grid>.muted{grid-column:1/-1;padding:20px}
+.admin-settings-box input[type=number]{max-width:200px}
+.admin-bulk-actions button{font-size:10px;padding:9px 11px}
+@media(max-width:850px){
+ .admin-public-tournament-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-form-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .admin-setting-grid,.admin-tool-grid,.admin-public-tournament-grid{grid-template-columns:1fr}
+ .admin-bulk-actions{align-items:stretch}
+ .admin-bulk-actions label{width:100%}
+ .admin-log-row{flex-direction:column}
+}
