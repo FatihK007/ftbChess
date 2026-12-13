@@ -54,7 +54,13 @@ function App() {
   const [adminOverview,setAdminOverview] = useState(null);
   const [adminMatches,setAdminMatches] = useState([]);
   const [adminTab,setAdminTab] = useState("overview");
-  const [adminSettings,setAdminSettings] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",startingRating:200});
+  const [adminSettings,setAdminSettings] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",startingRating:200,onlineGamesEnabled:true,publicRoomsEnabled:true,friendsEnabled:true,invitesEnabled:true,chatEnabled:true,leaderboardEnabled:true,practiceEnabled:true,aiEnabled:true,profileEnabled:true,showOnlinePlayers:true,maxPublicRooms:100,welcomeMessage:""});
+  const [adminTournaments,setAdminTournaments] = useState([]);
+  const [adminLogs,setAdminLogs] = useState([]);
+  const [newTournament,setNewTournament] = useState({name:"",format:"swiss",maxPlayers:32,startAt:""});
+  const [adminBroadcastMessage,setAdminBroadcastMessage] = useState("");
+  const [bulkElo,setBulkElo] = useState({mode:"set",value:200,includeBanned:false});
+  const [adminBackupFile,setAdminBackupFile] = useState(null);
   const [siteInfo,setSiteInfo] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:""});
   const [checkWarningSquare,setCheckWarningSquare] = useState(null);
   const checkWarningTimerRef = useRef(null);
@@ -636,19 +642,27 @@ function App() {
     setAdminMessage("");
     try{
       const headers={Authorization:"Bearer "+adminToken};
-      const [usersResponse,overviewResponse,matchesResponse]=await Promise.all([
+      const [usersResponse,overviewResponse,matchesResponse,tournamentsResponse,logsResponse]=await Promise.all([
         fetch(API+"/api/admin/users",{headers}),
         fetch(API+"/api/admin/overview",{headers}),
-        fetch(API+"/api/admin/matches?limit=100",{headers})
+        fetch(API+"/api/admin/matches?limit=100",{headers}),
+        fetch(API+"/api/admin/tournaments",{headers}),
+        fetch(API+"/api/admin/logs?limit=150",{headers})
       ]);
-      const [usersData,overviewData,matchesData]=await Promise.all([usersResponse.json(),overviewResponse.json(),matchesResponse.json()]);
+      const [usersData,overviewData,matchesData,tournamentsData,logsData]=await Promise.all([
+        usersResponse.json(),overviewResponse.json(),matchesResponse.json(),tournamentsResponse.json(),logsResponse.json()
+      ]);
       if(!usersResponse.ok)throw new Error(usersData.error||"Oyuncular yüklenemedi.");
       if(!overviewResponse.ok)throw new Error(overviewData.error||"İstatistikler yüklenemedi.");
       if(!matchesResponse.ok)throw new Error(matchesData.error||"Maçlar yüklenemedi.");
+      if(!tournamentsResponse.ok)throw new Error(tournamentsData.error||"Turnuvalar yüklenemedi.");
+      if(!logsResponse.ok)throw new Error(logsData.error||"Yönetici kayıtları yüklenemedi.");
       setAdminUsers(usersData.users||[]);
       setAdminOverview(overviewData);
       setAdminMatches(matchesData.matches||[]);
-      setAdminSettings(overviewData.settings||{maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",startingRating:200});
+      setAdminTournaments(tournamentsData.tournaments||[]);
+      setAdminLogs(logsData.logs||[]);
+      setAdminSettings(overviewData.settings||{maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",startingRating:200,onlineGamesEnabled:true,publicRoomsEnabled:true,friendsEnabled:true,invitesEnabled:true,chatEnabled:true,leaderboardEnabled:true,practiceEnabled:true,aiEnabled:true,profileEnabled:true,showOnlinePlayers:true,maxPublicRooms:100,welcomeMessage:""});
       setSiteInfo({maintenanceMode:!!overviewData.settings?.maintenanceMode,registrationOpen:overviewData.settings?.registrationOpen!==false,announcementEnabled:!!overviewData.settings?.announcementEnabled,announcement:overviewData.settings?.announcement||""});
     }catch(error){
       setAdminMessage(error.message);
@@ -703,6 +717,88 @@ function App() {
       const data=await response.json();if(!response.ok)throw new Error(data.error||"Oda kapatılamadı.");
       setAdminMessage(room.code+" odası kapatıldı.");
       await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminBroadcast(){
+    if(!adminToken||!adminBroadcastMessage.trim())return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/broadcast",{method:"POST",headers:{Authorization:"Bearer "+adminToken,"Content-Type":"application/json"},body:JSON.stringify({message:adminBroadcastMessage})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Duyuru gönderilemedi.");
+      setAdminBroadcastMessage("");setAdminMessage("Duyuru çevrimiçi oyunculara gönderildi.");await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminBulkRating(){
+    if(!adminToken||!window.confirm("Toplu ELO işlemi seçilen oyunculara uygulansın mı?"))return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/operations/bulk-rating",{method:"POST",headers:{Authorization:"Bearer "+adminToken,"Content-Type":"application/json"},body:JSON.stringify({...bulkElo,value:Number(bulkElo.value)})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Toplu ELO işlemi başarısız.");
+      setAdminMessage(data.count+" oyuncunun ELO puanı güncellendi.");await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminRunOperation(path,label,method="POST"){
+    if(!adminToken||!window.confirm(label+" işlemi uygulansın mı?"))return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/operations/"+path,{method,headers:{Authorization:"Bearer "+adminToken}});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"İşlem başarısız.");
+      setAdminMessage(label+" tamamlandı.");await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminCreateTournament(e){
+    e.preventDefault();if(!adminToken)return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/tournaments",{method:"POST",headers:{Authorization:"Bearer "+adminToken,"Content-Type":"application/json"},body:JSON.stringify({...newTournament,maxPlayers:Number(newTournament.maxPlayers)})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Turnuva oluşturulamadı.");
+      setNewTournament({name:"",format:"swiss",maxPlayers:32,startAt:""});setAdminMessage("Turnuva oluşturuldu.");await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminTournamentAction(tournament,body,remove=false){
+    if(!adminToken||!window.confirm(remove?tournament.name+" turnuvası silinsin mi?":tournament.name+" turnuvasının durumu değiştirilsin mi?"))return;
+    setAdminLoading(true);
+    try{
+      const response=await fetch(API+"/api/admin/tournaments/"+encodeURIComponent(tournament.id),{method:remove?"DELETE":"PATCH",headers:{Authorization:"Bearer "+adminToken,"Content-Type":"application/json"},body:remove?undefined:JSON.stringify(body)});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Turnuva güncellenemedi.");
+      setAdminMessage(remove?"Turnuva silindi.":"Turnuva güncellendi.");await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  function adminDownloadText(filename,text,type="text/plain"){
+    const blob=new Blob([text],{type:type+";charset=utf-8"}),url=URL.createObjectURL(blob);
+    const anchor=document.createElement("a");anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+  }
+  function adminExportUsers(){
+    const rows=[["Kullanıcı adı","E-posta","ELO","Galibiyet","Mağlubiyet","Beraberlik","Durum","Kayıt tarihi"],...adminUsers.map(u=>[u.username,u.email||"",u.rating,u.wins,u.losses,u.draws,u.banned?"Yasaklı":"Aktif",u.createdAt||""])];
+    adminDownloadText("ftbchess-oyuncular.csv",rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n"),"text/csv");
+  }
+  function adminExportMatches(){
+    const rows=[["Beyaz","Siyah","Sonuç","Oda","Yarım hamle","Tarih"],...adminMatches.map(m=>[m.white?.username,m.black?.username,m.result,m.roomCode,m.moves?.length,m.endedAt])];
+    adminDownloadText("ftbchess-maclar.csv",rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n"),"text/csv");
+  }
+  async function adminDownloadBackup(){
+    if(!adminToken)return;
+    try{
+      const response=await fetch(API+"/api/admin/backup",{headers:{Authorization:"Bearer "+adminToken}});
+      if(!response.ok){const data=await response.json();throw new Error(data.error||"Yedek alınamadı.");}
+      const data=await response.text();adminDownloadText("ftbchess-yedek-"+new Date().toISOString().slice(0,10)+".json",data,"application/json");
+      setAdminMessage("Veritabanı yedeği indirildi. Dosyayı güvenli yerde sakla.");
+    }catch(error){setAdminMessage(error.message);}
+  }
+  async function adminRestoreBackup(){
+    if(!adminToken||!adminBackupFile||!window.confirm("Yedek geri yüklendiğinde mevcut veritabanının üzerine yazılacak. Devam edilsin mi?"))return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const backup=JSON.parse(await adminBackupFile.text());
+      const response=await fetch(API+"/api/admin/restore",{method:"POST",headers:{Authorization:"Bearer "+adminToken,"Content-Type":"application/json"},body:JSON.stringify(backup)});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Yedek geri yüklenemedi.");
+      setAdminBackupFile(null);setAdminMessage("Yedek yüklendi: "+data.userCount+" oyuncu, "+data.matchCount+" maç.");await loadAdminUsers();
     }catch(error){setAdminMessage(error.message);}
     finally{setAdminLoading(false);}
   }
@@ -1348,7 +1444,7 @@ function App() {
       {page==="admin"&&<div className="page admin-page">
         <section className="admin-hero"><div><span className="eyebrow">YÖNETİM MERKEZİ</span><h2>ftbChess kontrol merkezi</h2><p>Oyuncuları, maçları, ziyaretçileri ve sitenin çalışma ayarlarını buradan yönet.</p></div><button className="secondary" onClick={loadAdminUsers} disabled={adminLoading}>↻ Tüm verileri yenile</button></section>
         <nav className="admin-tabs">
-          {[["overview","Genel bakış"],["players","Oyuncular"],["matches","Maçlar"],["settings","Site ayarları"]].map(([key,label])=><button key={key} className={adminTab===key?"active":""} onClick={()=>setAdminTab(key)}>{label}</button>)}
+          {[["overview","Genel bakış"],["players","Oyuncular"],["matches","Maçlar"],["tournaments","Turnuvalar"],["tools","Toplu işlemler"],["settings","Site ayarları"],["backup","Yedekleme"],["logs","İşlem kayıtları"]].map(([key,label])=><button key={key} className={adminTab===key?"active":""} onClick={()=>setAdminTab(key)}>{label}</button>)}
         </nav>
         {adminMessage&&<p className="admin-message">{adminMessage}</p>}
         {adminTab==="overview"&&<div className="admin-section">
@@ -1391,6 +1487,50 @@ function App() {
           {adminUsers.length>0&&!adminUsers.some(player=>(player.username+" "+(player.email||"")).toLowerCase().includes(adminSearch.trim().toLowerCase()))&&<p className="muted">Aramana uygun oyuncu bulunamadı.</p>}
           </div>
         </div>}
+        {adminTab==="tournaments"&&<div className="admin-section">
+          <form className="admin-box admin-tournament-create" onSubmit={adminCreateTournament}>
+            <div><h3>Yeni turnuva oluştur</h3><p className="muted">Turnuva oluştur ve oyuncu kayıtlarını aç. Formatı ve kontenjanı belirle.</p></div>
+            <label>Turnuva adı<input required minLength="3" maxLength="80" value={newTournament.name} onChange={e=>setNewTournament(v=>({...v,name:e.target.value}))} placeholder="Örn. ftbChess Haftalık Kupası"/></label>
+            <div className="admin-form-grid"><label>Format<select value={newTournament.format} onChange={e=>setNewTournament(v=>({...v,format:e.target.value}))}><option value="swiss">İsviçre sistemi</option><option value="knockout">Eleme</option><option value="round-robin">Herkes birbiriyle</option></select></label><label>Oyuncu sınırı<input type="number" min="2" max="256" value={newTournament.maxPlayers} onChange={e=>setNewTournament(v=>({...v,maxPlayers:e.target.value}))}/></label></div>
+            <button className="primary" disabled={adminLoading}>Turnuva oluştur</button>
+          </form>
+          <section className="admin-box"><h3>Turnuva listesi</h3>
+            {(adminTournaments||[]).map(t=><div className="admin-tournament-row" key={t.id}><div><b>{t.name}</b><small>{t.players?.length||0}/{t.maxPlayers} oyuncu · {t.format}</small></div><span className={"admin-status "+(t.status==="open"?"":"banned")}>{({open:"Kayıt açık",closed:"Kapalı",live:"Devam ediyor",finished:"Tamamlandı"})[t.status]||t.status}</span><div className="admin-tournament-actions">
+              <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"open"})}>Aç</button>
+              <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"closed"})}>Kapat</button>
+              <button className="primary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"live"})}>Başlat</button>
+              <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"finished"})}>Bitir</button>
+              <button className="danger-button" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{},true)}>Sil</button>
+            </div></div>)}
+            {!adminTournaments.length&&<p className="muted">Henüz turnuva oluşturulmadı.</p>}
+          </section>
+        </div>}
+        {adminTab==="tools"&&<div className="admin-section">
+          <section className="admin-box"><h3>Toplu ELO yönetimi</h3><p className="muted">Tüm aktif oyuncuların puanını sabitle, artır veya azalt.</p>
+            <div className="admin-form-grid"><label>İşlem<select value={bulkElo.mode} onChange={e=>setBulkElo(v=>({...v,mode:e.target.value}))}><option value="set">Herkesi bu puana ayarla</option><option value="add">Herkese puan ekle</option><option value="subtract">Herkesten puan düş</option></select></label><label>Değer<input type="number" min="0" max="100000" value={bulkElo.value} onChange={e=>setBulkElo(v=>({...v,value:e.target.value}))}/></label></div>
+            <label className="admin-setting-toggle"><span><b>Yasaklı hesapları da dahil et</b><small>Kapalıyken yalnızca aktif hesaplar değişir.</small></span><input type="checkbox" checked={bulkElo.includeBanned} onChange={e=>setBulkElo(v=>({...v,includeBanned:e.target.checked}))}/></label>
+            <button className="primary" disabled={adminLoading} onClick={adminBulkRating}>Toplu ELO işlemini uygula</button>
+          </section>
+          <section className="admin-box"><h3>Canlı duyuru</h3><p className="muted">Şu anda bağlı oyuncuların ekranına anlık mesaj gönder.</p><textarea rows="3" maxLength="500" value={adminBroadcastMessage} onChange={e=>setAdminBroadcastMessage(e.target.value)} placeholder="Oyunculara gönderilecek mesaj…"/><button className="primary" disabled={adminLoading||!adminBroadcastMessage.trim()} onClick={adminBroadcast}>Duyuruyu gönder</button></section>
+          <section className="admin-box"><h3>Toplu sistem işlemleri</h3><p className="muted">Bu işlemler tüm oyuncuları veya tüm kayıtları etkileyebilir. Her işlem ayrıca onay ister.</p>
+            <div className="admin-tool-grid">
+              <button className="secondary" disabled={adminLoading} onClick={()=>adminRunOperation("reset-stats","Tüm oyuncu istatistiklerini sıfırla")}>Tüm istatistikleri sıfırla</button>
+              <button className="secondary" disabled={adminLoading} onClick={()=>adminRunOperation("close-rooms","Tüm açık odaları kapat")}>Tüm odaları kapat</button>
+              <button className="danger-button" disabled={adminLoading} onClick={()=>adminRunOperation("matches","Tüm maç kayıtlarını sil","DELETE")}>Tüm maç kayıtlarını sil</button>
+              <button className="secondary" disabled={adminLoading} onClick={()=>adminRunOperation("reset-analytics","Ziyaretçi istatistiklerini sıfırla")}>Ziyaretçi sayacını sıfırla</button>
+              <button className="secondary" disabled={adminLoading} onClick={()=>adminRunOperation("clear-logs","Yönetici işlem kayıtlarını temizle")}>İşlem kayıtlarını temizle</button>
+            </div>
+          </section>
+        </div>}
+        {adminTab==="backup"&&<div className="admin-section">
+          <section className="admin-box"><h3>Veritabanı yedeği</h3><p className="muted">Oyuncular, maçlar, turnuvalar, site ayarları ve istatistikleri JSON dosyası olarak indir.</p><button className="primary" onClick={adminDownloadBackup}>Yedeği indir</button></section>
+          <section className="admin-box"><h3>Yedekten geri yükle</h3><p className="muted">Yalnızca ftbChess tarafından oluşturulmuş JSON yedekleri kabul edilir. Geri yükleme mevcut veritabanının yerini alır.</p><input type="file" accept=".json,application/json" onChange={e=>setAdminBackupFile(e.target.files?.[0]||null)}/><button className="danger-button" disabled={adminLoading||!adminBackupFile} onClick={adminRestoreBackup}>Yedeği geri yükle</button></section>
+          <section className="admin-box"><h3>Tablo dışa aktarma</h3><p className="muted">İndirilen CSV dosyalarını Excel veya LibreOffice ile açabilirsin.</p><div className="admin-tool-grid"><button className="secondary" onClick={adminExportUsers}>Oyuncuları CSV indir</button><button className="secondary" onClick={adminExportMatches}>Maçları CSV indir</button></div></section>
+        </div>}
+        {adminTab==="logs"&&<section className="admin-box"><div className="admin-box-heading"><div><h3>Yönetici işlem kayıtları</h3><small>Son 150 yönetim işlemi</small></div><b>{adminLogs.length}</b></div>
+          {(adminLogs||[]).map(log=><div className="admin-log-row" key={log.id}><div><b>{log.action}</b><small>{JSON.stringify(log.details||{})}</small></div><time>{log.at?new Date(log.at).toLocaleString("tr-TR"):"-"}</time></div>)}
+          {!adminLogs.length&&<p className="muted">Henüz yönetici işlem kaydı yok.</p>}
+        </section>}
         {adminTab==="matches"&&<section className="admin-box admin-match-list"><div className="admin-box-heading"><div><h3>Maç kayıtları</h3><small>Son 100 tamamlanmış maç</small></div><b>{adminMatches.length}</b></div>
           {adminMatches.map(match=><div className="admin-match-row" key={match.id}><div><b>{match.white?.username||"?"}</b><span>vs</span><b>{match.black?.username||"?"}</b><small>{match.roomCode} · {match.moves?.length||0} yarım hamle</small></div><strong>{match.result==="draw"?"Berabere":match.result==="white"?(match.white?.username||"Beyaz")+" kazandı":(match.black?.username||"Siyah")+" kazandı"}</strong><time>{match.endedAt?new Date(match.endedAt).toLocaleString("tr-TR"):"-"}</time><button className="danger-button" disabled={adminLoading} onClick={()=>adminDeleteMatch(match)}>Kaydı sil</button></div>)}
           {!adminMatches.length&&<p className="muted">Henüz maç kaydı yok.</p>}
@@ -1403,6 +1543,13 @@ function App() {
             <label>Site duyurusu<textarea rows="3" maxLength="500" value={adminSettings.announcement||""} onChange={e=>setAdminSettings(value=>({...value,announcement:e.target.value}))} placeholder="Oyuncuların göreceği duyuruyu yaz…"/></label>
             <label>Yeni hesapların başlangıç ELO puanı<input type="number" min="100" max="2000" value={adminSettings.startingRating??200} onChange={e=>setAdminSettings(value=>({...value,startingRating:e.target.value}))}/></label>
             <p className="muted">Başlangıç ELO ayarı yalnızca bundan sonra açılacak hesapları etkiler.</p>
+            <label>Yeni üyelerin karşılama mesajı<textarea rows="2" maxLength="500" value={adminSettings.welcomeMessage||""} onChange={e=>setAdminSettings(value=>({...value,welcomeMessage:e.target.value}))}/></label>
+            <label>En fazla açık oda<input type="number" min="1" max="500" value={adminSettings.maxPublicRooms??100} onChange={e=>setAdminSettings(value=>({...value,maxPublicRooms:e.target.value}))}/></label>
+            <div className="admin-setting-grid">
+              {[
+                ["onlineGamesEnabled","Online maç sistemi"],["publicRoomsEnabled","Herkese açık odalar"],["friendsEnabled","Arkadaşlık sistemi"],["invitesEnabled","Maç davetleri"],["chatEnabled","Oda sohbeti"],["leaderboardEnabled","Oyuncu sıralaması"],["practiceEnabled","Satranç alıştırmaları"],["aiEnabled","Bilgisayar rakibi"],["profileEnabled","Oyuncu profilleri"],["showOnlinePlayers","Çevrimiçi listesi"]
+              ].map(([key,label])=><label className="admin-setting-toggle" key={key}><span><b>{label}</b><small>{adminSettings[key]===false?"Kapalı":"Açık"}</small></span><input type="checkbox" checked={adminSettings[key]!==false} onChange={e=>setAdminSettings(value=>({...value,[key]:e.target.checked}))}/></label>)}
+            </div>
             <button className="primary" onClick={adminSaveSettings} disabled={adminLoading}>{adminLoading?"Kaydediliyor…":"Ayarları kaydet"}</button>
           </section>
         </div>}
