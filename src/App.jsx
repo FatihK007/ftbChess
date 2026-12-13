@@ -147,7 +147,8 @@ function App() {
   const [selectedFriend,setSelectedFriend] = useState(null);
   const [matchHistory,setMatchHistory] = useState([]);
   const [marketData,setMarketData] = useState({coins:0,products:[],inventory:[],equipped:{},membership:null,transactions:[]});
-  const [marketCategory,setMarketCategory] = useState("all");\n  const [marketBuying,setMarketBuying] = useState(false);
+  const [marketCategory,setMarketCategory] = useState("all");
+  const [marketBuying,setMarketBuying] = useState(false);
   const [adminEconomy,setAdminEconomy] = useState({settings:{winReward:10,drawReward:2,firstPrize:50000,secondPrize:25000,thirdPrize:12000},products:[],transactions:[],users:[]});
   const [economyGrant,setEconomyGrant] = useState({userId:"",amount:1000});
   const [newMarketProduct,setNewMarketProduct] = useState({name:"",category:"avatar",description:"",price:1000,icon:"♟"});
