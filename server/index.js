@@ -59,7 +59,7 @@ const defaultMarket = () => [
 function ensureEconomyData(db){
   let changed=false;
   if(!db.economy||typeof db.economy!=="object"){db.economy=defaultEconomy();changed=true;}
-  else for(const [key,value] of Object.entries(defaultEconomy()))if(!Number.isFinite(Number(db.economy[key]))){db.economy[key]=value;changed=true;}
+  else for(const [key,value] of Object.entries(defaultEconomy()))if(Array.isArray(value)?(!Array.isArray(db.economy[key])||db.economy[key].length!==value.length):!Number.isFinite(Number(db.economy[key]))){db.economy[key]=value;changed=true;}
   if(!Array.isArray(db.marketProducts)){db.marketProducts=defaultMarket();changed=true;}
   else for(const product of defaultMarket()){
     const existing=db.marketProducts.find(item=>item.id===product.id);
