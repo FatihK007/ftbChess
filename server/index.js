@@ -23,14 +23,14 @@ const defaultSettings = () => ({
 const defaultAnalytics = () => ({ pageViews:0, uniqueVisitors:0, visitorIds:[], daily:{} });
 const defaultEconomy = () => ({ winReward:80, drawReward:40, lossReward:10, firstPrize:1200, secondPrize:800, thirdPrize:500, fourthPrize:300, fifthPrize:200, streak3Reward:100, streak5Reward:225, streak10Reward:450, dailyRewards:[40,60,80,100,140,180,250] });
 const defaultMarket = () => [
-  {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Altın işlemeli at profil görseli.",price:900,icon:"♞",preview:"gold",active:true},
-  {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Kraliyet tarzı şah profil görseli.",price:1350,icon:"♚",preview:"royal",active:true},
-  {id:"avatar-neon-queen",name:"Neon Vezir",category:"avatar",description:"Neon ışıklı vezir profil görseli.",price:1650,icon:"♛",preview:"neon",active:true},
-  {id:"avatar-silver-rook",name:"Gümüş Kale",category:"avatar",description:"Gümüş zırhlı kale profil simgesi.",price:1050,icon:"♜",preview:"silver",active:true},
-  {id:"avatar-ice-bishop",name:"Buz Fili",category:"avatar",description:"Buz kristali görünümlü fil.",price:1275,icon:"♝",preview:"ice",active:true},
-  {id:"avatar-crimson-pawn",name:"Kızıl Piyon",category:"avatar",description:"Kızıl tonlarda piyon profil simgesi.",price:675,icon:"♟",preview:"crimson",active:true},
-  {id:"avatar-emerald-queen",name:"Zümrüt Vezir",category:"avatar",description:"Zümrüt yeşili özel vezir simgesi.",price:1950,icon:"♛",preview:"emerald",active:true},
-  {id:"avatar-shadow-knight",name:"Gölge At",category:"avatar",description:"Karanlık temalı at profil simgesi.",price:1725,icon:"♞",preview:"shadow",active:true},
+  {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Sevimli altın at emojisi. Profilinde ve maçlarda görünür.",price:900,icon:"🐴",preview:"gold",active:true},
+  {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Renkli taç emojisi. Profilinde ve maçlarda görünür.",price:1350,icon:"👑",preview:"royal",active:true},
+  {id:"avatar-neon-queen",name:"Neon Vezir",category:"avatar",description:"Pembe kalp emojisi. Profilinde ve maçlarda görünür.",price:1650,icon:"💖",preview:"neon",active:true},
+  {id:"avatar-silver-rook",name:"Gümüş Kale",category:"avatar",description:"Işıltılı kale emojisi. Profilinde ve maçlarda görünür.",price:1050,icon:"🏰",preview:"silver",active:true},
+  {id:"avatar-ice-bishop",name:"Buz Fili",category:"avatar",description:"Sevimli fil emojisi. Profilinde ve maçlarda görünür.",price:1275,icon:"🐘",preview:"ice",active:true},
+  {id:"avatar-crimson-pawn",name:"Kızıl Piyon",category:"avatar",description:"Kırmızı kalp emojisi. Profilinde ve maçlarda görünür.",price:675,icon:"❤️",preview:"crimson",active:true},
+  {id:"avatar-emerald-queen",name:"Zümrüt Vezir",category:"avatar",description:"Yeşil kalp emojisi. Profilinde ve maçlarda görünür.",price:1950,icon:"💚",preview:"emerald",active:true},
+  {id:"avatar-shadow-knight",name:"Gölge At",category:"avatar",description:"Sevimli siyah kedi emojisi. Profilinde ve maçlarda görünür.",price:1725,icon:"🐈‍⬛",preview:"shadow",active:true},
   {id:"frame-gold",name:"Altın Profil Çerçevesi",category:"frame",description:"Profiline altın çerçeve ekler.",price:1875,icon:"🏅",active:true},
   {id:"frame-diamond",name:"Elmas Profil Çerçevesi",category:"frame",description:"Parlak elmas profil çerçevesi.",price:3750,icon:"💎",active:true},
   {id:"frame-flame",name:"Alev Çerçeve",category:"frame",description:"Kızıl alev efektli profil çerçevesi.",price:3150,icon:"🔥",active:true},
@@ -64,7 +64,7 @@ function ensureEconomyData(db){
   else for(const product of defaultMarket()){
     const existing=db.marketProducts.find(item=>item.id===product.id);
     if(!existing){db.marketProducts.push(product);changed=true;}
-    else if(existing.price!==product.price){existing.price=product.price;changed=true;}
+    else {if(existing.price!==product.price){existing.price=product.price;changed=true;}if(product.category==="avatar"&&existing.icon!==product.icon){existing.icon=product.icon;existing.description=product.description;changed=true;}}
   }
   if(!db.rewardBalanceMigrationV1){db.economy={...db.economy,...defaultEconomy()};db.rewardBalanceMigrationV1=true;changed=true;}
   if(!Array.isArray(db.economy.dailyRewards)||db.economy.dailyRewards.length!==7){db.economy.dailyRewards=defaultEconomy().dailyRewards;changed=true;}
@@ -330,10 +330,11 @@ function safeUser(u) {
     friends:u.friends||[], friendRequests:u.friendRequests||[], createdAt:u.createdAt, lastLoginAt:u.lastLoginAt||null };
 }
 function findUser(db,id) { return db.users.find(u=>u.id===id); }
+function roomPlayer(id) { const player=findUser(readDB(),id);return player?{id:player.id,username:player.username,rating:ratingOf(player),wins:player.wins||0,losses:player.losses||0,draws:player.draws||0,avatar:player.avatar||null,equipped:player.equipped||{},membership:player.membership||null}:null; }
 function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingOf(u) }; }
 function roomView(r) {
   return {
-    code:r.code, status:r.status, host:r.host, guest:r.guest, fen:r.fen,
+    code:r.code, status:r.status, host:roomPlayer(r.host?.id)||r.host, guest:r.guest?(roomPlayer(r.guest.id)||r.guest):null, fen:r.fen,
     moves:r.moves, createdAt:r.createdAt, result:r.result||null,
     timeControlMinutes:r.timeControlMinutes||10,
     clock:r.clock ? {...r.clock} : null
