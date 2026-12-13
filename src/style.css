@@ -450,3 +450,40 @@
  .admin-bulk-actions label{width:100%}
  .admin-log-row{flex-direction:column}
 }
+
+/* Admin lists with richer controls */
+.admin-toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.admin-toolbar label{min-width:0}
+.admin-toolbar select,.admin-match-filters select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font-size:11px}
+.admin-player-row{grid-template-columns:22px minmax(130px,1fr) minmax(185px,auto) minmax(200px,auto)}
+.admin-player-actions{max-width:100%}
+.admin-player-actions button{flex:0 0 auto}
+.admin-match-filters{display:grid;grid-template-columns:minmax(180px,1fr) 190px;gap:10px;margin:12px 0 16px}
+.admin-match-filters input{padding:11px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text)}
+.admin-round{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.admin-round>b{display:block;margin-bottom:7px;font-size:12px}
+.admin-pairing{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:11px}
+.admin-pairing select{max-width:150px;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);font-size:10px}
+.text-admin-action{padding:2px 4px;background:transparent;color:var(--accent);font-size:10px;text-decoration:underline}
+@media(max-width:1050px){
+ .admin-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-player-row{grid-template-columns:22px minmax(130px,1fr) minmax(180px,auto)}
+ .admin-player-info{grid-column:2}
+ .admin-player-rating{grid-column:3}
+ .admin-player-actions{grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:760px){
+ .admin-toolbar{grid-template-columns:1fr 1fr}
+ .admin-player-row{grid-template-columns:22px minmax(0,1fr)}
+ .admin-player-info{grid-column:2}
+ .admin-player-rating{grid-column:2}
+ .admin-player-actions{grid-column:1/-1}
+ .admin-match-filters{grid-template-columns:1fr}
+ .admin-pairing{align-items:stretch;flex-direction:column}
+ .admin-pairing select{max-width:none;width:100%}
+}
+@media(max-width:440px){
+ .admin-toolbar{grid-template-columns:1fr}
+ .admin-player-row{grid-template-columns:22px minmax(0,1fr)}
+ .admin-player-rating,.admin-player-actions{grid-column:1/-1}
+}
