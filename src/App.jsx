@@ -628,7 +628,8 @@ function App() {
       }
       roomRef.current=r;
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
-      if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);\n      if(r.status==="finished")fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(response=>response.json()).then(data=>{if(data.user)setUser(data.user);}).catch(()=>{});
+      if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);
+      if(r.status==="finished")fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(response=>response.json()).then(data=>{if(data.user)setUser(data.user);}).catch(()=>{});
     });
     s.on("friend-invite:new",invite=>{
       setIncomingGameInvites(items=>items.some(item=>item.id===invite.id)?items:[invite,...items]);
