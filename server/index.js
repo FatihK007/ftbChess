@@ -213,7 +213,7 @@ const SECRET = process.env.JWT_SECRET || "CHANGE_THIS_SECRET_BEFORE_DEPLOYMENT";
 const app = express();
 app.set("trust proxy",1);
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "16mb" }));
 app.use("/api", (req,res,next)=>{
   const apiPath=req.path||"";
   const allowed=apiPath==="/health"||apiPath==="/site-info"||apiPath==="/visit"||apiPath.startsWith("/admin");
@@ -852,6 +852,7 @@ app.post("/api/friends/invite",auth,(req,res)=>{
 });
 
 app.post("/api/friends/invites/:inviteId/accept",auth,(req,res)=>{
+  if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
   if(readDB().settings?.invitesEnabled===false)return res.status(403).json({error:"Maç davetleri şu anda kapalı."});
   const db=readDB(),recipient=findUser(db,req.user.id);
   if(!recipient)return res.status(404).json({error:"Kullanıcı bulunamadı."});
@@ -904,6 +905,9 @@ app.post("/api/friends/invites/:inviteId/dismiss",auth,(req,res)=>{
 
 app.post("/api/rooms",auth,(req,res)=>{
   if(readDB().settings?.onlineGamesEnabled===false)return res.status(403).json({error:"Online maçlar yönetici tarafından kapatıldı."});
+  const roomLimit=Math.max(1,Number(readDB().settings?.maxPublicRooms)||100);
+  const waitingRoomCount=[...activeRooms.values()].filter(room=>room.status==="waiting").length;
+  if(waitingRoomCount>=roomLimit)return res.status(429).json({error:"Açık oda sınırına ulaşıldı. Biraz sonra tekrar dene."});
   const requestedMinutes=Number(req.body?.timeControlMinutes||10);
   const timeControlMinutes=[5,10,15,20].includes(requestedMinutes)?requestedMinutes:10;
   const initialMs=timeControlMinutes*60*1000;
