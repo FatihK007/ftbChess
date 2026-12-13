@@ -4,7 +4,7 @@ import { io } from "socket.io-client";
 
 const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ftbchess.onrender.com" : "http://localhost:3001")).replace(/\/+$/, "");
 const TOKEN_KEY = "ftbchess_token";
-const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
+const avatarProductIcons = {"avatar-gold-knight":"♞","avatar-royal-king":"♚","avatar-neon-queen":"♛"};\nconst pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
 const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
 const PRACTICE_EXERCISES = [
@@ -628,7 +628,7 @@ function App() {
       }
       roomRef.current=r;
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
-      if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);
+      if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);\n      if(r.status==="finished")fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(response=>response.json()).then(data=>{if(data.user)setUser(data.user);}).catch(()=>{});
     });
     s.on("friend-invite:new",invite=>{
       setIncomingGameInvites(items=>items.some(item=>item.id===invite.id)?items:[invite,...items]);
@@ -1668,7 +1668,7 @@ function App() {
       </nav>
       <div className="sidebar-bottom">
         <button onClick={()=>setTheme(theme==="dark"?"light":"dark")}>◐ <span>{theme==="dark"?"Açık tema":"Koyu tema"}</span></button>
-        {user?(siteInfo.profileEnabled!==false?<div className="user-card"><div className="avatar">{user.avatar?<img src={user.avatar} alt="Profil"/>:user.username[0].toUpperCase()}</div><div className="user-info"><b>{user.username}</b><small>{user.rating} ELO</small></div><button className="logout" onClick={logout}>↪</button></div>:<button onClick={logout}>↪ <span>Çıkış yap</span></button>):<button onClick={()=>{setAuthMode("login");setPage("auth")}}>⇥ <span>Giriş yap</span></button>}
+        {user?(siteInfo.profileEnabled!==false?<div className="user-card"><div className={"avatar "+(user.equipped?.frame||"")}>{user.avatar?<img src={user.avatar} alt="Profil"/>:avatarProductIcons[user.equipped?.avatar]||user.username[0].toUpperCase()}</div><div className="user-info"><b>{user.username}</b><small>{user.rating} ELO</small></div><button className="logout" onClick={logout}>↪</button></div>:<button onClick={logout}>↪ <span>Çıkış yap</span></button>):<button onClick={()=>{setAuthMode("login");setPage("auth")}}>⇥ <span>Giriş yap</span></button>}
       </div>
     </aside>
     <main className="main-content">
@@ -1849,7 +1849,7 @@ function App() {
            <p>ftbChess üzerinde oda oluşturup arkadaşını davet edebilir, hamle geçmişini takip edebilir, taş alma puanlarını görebilir ve Stockfish ile konum değerlendirmesi yapabilirsin. Amacımız satranç oynamayı kolay, erişilebilir ve ücretsiz hale getirmek.</p>
          </section>
       </div>}
-      {page==="tournaments"&&<div className="page admin-public-tournaments"><section className="practice-intro"><span className="pill">♟ TURNUVALAR</span><h2>Turnuvaya katıl.</h2><p>ftbChess üzerinde açılmış turnuvaları keşfet ve yerini ayırt.</p></section><div className="admin-public-tournament-grid">{publicTournaments.filter(t=>t.status!=="finished").map(t=><article className="admin-public-tournament" key={t.id}><span className="eyebrow">{t.format==="swiss"?"İSVİÇRE SİSTEMİ":t.format==="knockout"?"ELEME":"HERKES BİRBİRİYLE"}</span><h3>{t.name}</h3><p>{t.players}/{t.maxPlayers} oyuncu kayıtlı</p><span className={"admin-status "+(t.status==="open"?"":"banned")}>{t.status==="open"?"Kayıt açık":t.status==="live"?"Devam ediyor":"Kayıt kapalı"}</span><button className="primary full" disabled={t.status!=="open"||t.players>=t.maxPlayers} onClick={()=>registerTournament(t)}>{t.status!=="open"?"Kayıt kapalı":t.players>=t.maxPlayers?"Kontenjan dolu":"Turnuvaya katıl"}</button></article>)}{!publicTournaments.length&&<p className="muted">Henüz turnuva yok. Yeni turnuvalar burada görünecek.</p>}</div></div>}
+      {page==="tournaments"&&<div className="page admin-public-tournaments"><section className="practice-intro"><span className="pill">♟ TURNUVALAR</span><h2>Turnuvaya katıl.</h2><p>ftbChess üzerinde açılmış turnuvaları keşfet ve yerini ayırt.</p></section><div className="admin-public-tournament-grid">{publicTournaments.filter(t=>t.status!=="finished").map(t=><article className="admin-public-tournament" key={t.id}><span className="eyebrow">{t.format==="swiss"?"İSVİÇRE SİSTEMİ":t.format==="knockout"?"ELEME":"HERKES BİRBİRİYLE"}</span><h3>{t.name}</h3><p>{t.players}/{t.maxPlayers} oyuncu kayıtlı</p>{t.prizes&&<p className="tournament-prizes">🥇 {Number(t.prizes.firstPrize||0).toLocaleString("tr-TR")} · 🥈 {Number(t.prizes.secondPrize||0).toLocaleString("tr-TR")} · 🥉 {Number(t.prizes.thirdPrize||0).toLocaleString("tr-TR")} Coin</p>}<span className={"admin-status "+(t.status==="open"?"":"banned")}>{t.status==="open"?"Kayıt açık":t.status==="live"?"Devam ediyor":"Kayıt kapalı"}</span><button className="primary full" disabled={t.status!=="open"||t.players>=t.maxPlayers} onClick={()=>registerTournament(t)}>{t.status!=="open"?"Kayıt kapalı":t.players>=t.maxPlayers?"Kontenjan dolu":"Turnuvaya katıl"}</button></article>)}{!publicTournaments.length&&<p className="muted">Henüz turnuva yok. Yeni turnuvalar burada görünecek.</p>}</div></div>}
 
       {page==="discover"&&<div className="page discover-page">
         <section className="practice-intro"><span className="pill">♟ FTBCHESS GELİŞİM MERKEZİ</span><h2>Her gün biraz daha güçlen.</h2><p>Günlük bulmacanı çöz, başarı rozetlerini kazan, liginde yüksel ve geçmiş maçlarını yeniden incele.</p></section>
