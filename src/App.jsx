@@ -16,16 +16,24 @@ const avatarPalette = {
   "avatar-shadow-knight":["#d9d8e8","#55516d","#28243d","♞"]
 };
 function renderAvatarGraphic(avatarId, fallback="♟"){
-  const [light,mid,dark,symbol]=avatarPalette[avatarId]||["#e8eaf0","#9299aa","#42495c",fallback];
-  return <svg className="avatar-art-svg" viewBox="0 0 100 100" role="img" aria-label="Satranç temalı profil görseli">
-    <defs><linearGradient id={"avatar-bg-"+(avatarId||"default")} x1="0" y1="0" x2="1" y2="1"><stop stopColor={light}/><stop offset="1" stopColor={mid}/></linearGradient></defs>
+  const [light,mid,dark]=avatarPalette[avatarId]||["#e8eaf0","#9299aa","#42495c"];
+  const pieces={
+    "avatar-gold-knight":{name:"Altın satranç atı",path:<><path d="M28 77c7-7 10-15 9-25-1-11 4-23 17-31 2 9 8 13 17 16 7 3 10 10 8 18l-5 10 8 12H28Z" /><path d="M48 40c7-5 14-4 20 1-5 1-9 4-12 8" fill="none" stroke={light} strokeWidth="4" strokeLinecap="round"/><path d="M68 33l8 5-8 2" fill={light}/><circle cx="66" cy="49" r="3.5" fill={light}/><path d="M29 78h53l8 9H21Z" /></>},
+    "avatar-royal-king":{name:"Kraliyet şahı",path:<><path d="M31 29 24 17l17 9 9-15 9 15 17-9-7 12-3 9H34Z"/><path d="M46 10h8v17h-8z" fill={light}/><path d="M37 39h26l5 33H32Z"/><path d="M26 72h48l8 12H18Z"/><path d="M22 86h56v6H22Z"/></>},
+    "avatar-neon-queen":{name:"Neon vezir",path:<><path d="M24 28 17 15l18 12 15-18 15 18 18-12-7 13-8 13H32Z"/><circle cx="17" cy="14" r="5"/><circle cx="50" cy="9" r="5"/><circle cx="83" cy="14" r="5"/><path d="M34 42h32l-5 30H39Z"/><path d="M28 73h44l8 12H20Z"/><path d="M22 86h56v6H22Z"/></>},
+    "avatar-silver-rook":{name:"Gümüş kale",path:<><path d="M24 17h14v13h10V17h14v13h14v11H24Z"/><path d="M29 41h42l5 35H24Z"/><path d="M19 76h62l7 10H12Z"/><path d="M17 87h66v6H17Z"/><path d="M39 49h22v27H39Z" fill={light} opacity=".35"/></>},
+    "avatar-ice-bishop":{name:"Buz fili",path:<><path d="M50 12c-12 0-21 10-21 22 0 8 4 14 11 18l-8 22h36l-8-22c7-4 11-10 11-18 0-12-9-22-21-22Z"/><path d="m61 20-21 28" stroke={light} strokeWidth="5" strokeLinecap="round"/><path d="M25 75h50l9 11H16Z"/><path d="M20 87h60v6H20Z"/></>},
+    "avatar-crimson-pawn":{name:"Kızıl piyon",path:<><circle cx="50" cy="26" r="14"/><path d="M39 42c-1 8-5 17-12 28h46c-7-11-11-20-12-28Z"/><path d="M24 72h52l8 13H16Z"/><path d="M20 86h60v7H20Z"/></>},
+    "avatar-emerald-queen":{name:"Zümrüt vezir",path:<><path d="M24 28 17 15l18 12 15-18 15 18 18-12-7 13-8 13H32Z"/><circle cx="17" cy="14" r="5"/><circle cx="50" cy="9" r="5"/><circle cx="83" cy="14" r="5"/><path d="M34 42h32l-5 30H39Z"/><path d="M28 73h44l8 12H20Z"/><path d="M22 86h56v6H22Z"/></>},
+    "avatar-shadow-knight":{name:"Gölge satranç atı",path:<><path d="M28 77c7-7 10-15 9-25-1-11 4-23 17-31 2 9 8 13 17 16 7 3 10 10 8 18l-5 10 8 12H28Z"/><path d="M48 40c7-5 14-4 20 1-5 1-9 4-12 8" fill="none" stroke={light} strokeWidth="4" strokeLinecap="round"/><path d="M29 78h53l8 9H21Z"/></>}
+  };
+  const piece=pieces[avatarId];
+  return <svg className="avatar-art-svg" viewBox="0 0 100 100" role="img" aria-label={piece?.name||"Satranç taşı profil görseli"}>
+    <defs><linearGradient id={"avatar-bg-"+(avatarId||"default")} x1="0" y1="0" x2="1" y2="1"><stop stopColor={light}/><stop offset="1" stopColor={mid}/></linearGradient><linearGradient id={"piece-shine-"+(avatarId||"default")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" stopOpacity=".95"/><stop offset=".48" stopColor={mid}/><stop offset="1" stopColor={dark}/></linearGradient></defs>
     <circle cx="50" cy="50" r="49" fill={"url(#avatar-bg-"+(avatarId||"default")+")"}/>
-    <circle cx="50" cy="39" r="19" fill="#fff4e9" stroke={dark} strokeWidth="2.5"/>
-    <path d="M17 91c2-22 15-34 33-34s31 12 33 34" fill={dark} stroke="#fff" strokeWidth="2"/>
-    <path d="M36 37c2-13 25-17 30-1-6-5-11-6-16-4-5 2-8 5-14 5Z" fill={dark}/>
-    <path d="M42 45h.5M58 45h.5" stroke={dark} strokeWidth="3" strokeLinecap="round"/>
-    <path d="M44 53q6 5 12 0" fill="none" stroke={dark} strokeWidth="2" strokeLinecap="round"/>
-    <circle cx="76" cy="23" r="15" fill="#fff" opacity=".9"/><text x="76" y="29" textAnchor="middle" fontSize="19" fontWeight="700" fill={mid}>{symbol}</text>
+    <circle cx="50" cy="50" r="43" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="1.5"/>
+    <g fill={"url(#piece-shine-"+(avatarId||"default")+")"} stroke={dark} strokeWidth="2.5" strokeLinejoin="round" transform="translate(0 2)">{piece?.path||<><path d="M50 12 22 78h56Z"/><path d="M18 80h64v10H18Z"/></>}</g>
+    <path d="M30 90h40" stroke="#fff" strokeOpacity=".75" strokeWidth="2" strokeLinecap="round"/>
   </svg>;
 }
 function renderAvatarFrame(frameId){
