@@ -612,18 +612,24 @@ app.post("/api/admin/tournaments/:id/award",adminAuth,(req,res)=>{
   const db=readDB();ensureEconomyData(db);const tournament=(db.tournaments||[]).find(item=>item.id===req.params.id);
   if(!tournament)return res.status(404).json({error:"Turnuva bulunamadı."});
   if(tournament.prizesDistributed)return res.status(409).json({error:"Bu turnuvanın ödülleri zaten dağıtıldı."});
-  const placements=Array.isArray(req.body?.placements)?req.body.placements:[];
-  if(placements.length!==3)return res.status(400).json({error:"Birinci, ikinci ve üçüncü oyuncu seçilmeli."});
-  const prizeKeys=["firstPrize","secondPrize","thirdPrize"];
-  for(let i=0;i<3;i++){
-    const user=findUser(db,String(placements[i]?.userId||""));
-    if(!user)return res.status(404).json({error:(i+1)+". sıradaki oyuncu bulunamadı."});
-    if(!(tournament.players||[]).some(player=>player.id===user.id))return res.status(400).json({error:"Ödül yalnızca turnuvaya kayıtlı oyunculara verilebilir."});
-    if(placements.slice(0,i).some(p=>p.userId===user.id))return res.status(400).json({error:"Bir oyuncu birden fazla derece alamaz."});
+  const standings=new Map((tournament.players||[]).map(player=>[player.id,{...player,points:0}]));
+  let completedPairings=0;
+  for(const round of tournament.rounds||[])for(const pairing of round.pairings||[]){
+    if(!pairing.result)continue;
+    const white=standings.get(pairing.white?.id),black=standings.get(pairing.black?.id);
+    if(pairing.result==="white"&&white){white.points+=1;completedPairings++;}
+    else if(pairing.result==="black"&&black){black.points+=1;completedPairings++;}
+    else if(pairing.result==="draw"){if(white)white.points+=0.5;if(black)black.points+=0.5;completedPairings++;}
   }
-  placements.forEach((placement,index)=>{const player=findUser(db,placement.userId);addCoins(db,player,db.economy[prizeKeys[index]],"tournament_prize",{tournamentId:tournament.id,place:index+1,referenceId:"tournament:"+tournament.id+":"+player.id});});
+  if(completedPairings===0)return res.status(400).json({error:"Önce turnuva maçlarının sonuçlarını kaydetmelisin."});
+  const placements=[...standings.values()].sort((a,b)=>b.points-a.points||(Number(b.rating)||0)-(Number(a.rating)||0)).slice(0,3);
+  if(placements.length!==3)return res.status(400).json({error:"Ödül dağıtımı için en az üç turnuva oyuncusu gerekli."});
+  const prizeKeys=["firstPrize","secondPrize","thirdPrize"];
+  placements.forEach((placement,index)=>{const player=findUser(db,placement.id);addCoins(db,player,db.economy[prizeKeys[index]],"tournament_prize",{tournamentId:tournament.id,place:index+1,referenceId:"tournament:"+tournament.id+":"+player.id});});
   tournament.prizesDistributed=true;tournament.prizesDistributedAt=new Date().toISOString();tournament.status="finished";
-  writeDB(db);recordAdminAction("tournament_prizes_distributed",{id:tournament.id});res.json({ok:true,prizesDistributed:true});
+  tournament.finalStandings=placements.map((player,index)=>({id:player.id,username:player.username,points:player.points,place:index+1}));
+  writeDB(db);recordAdminAction("tournament_prizes_distributed",{id:tournament.id,winners:tournament.finalStandings});
+  res.json({ok:true,prizesDistributed:true,winners:tournament.finalStandings});
 });
 
 app.get("/api/admin/security",adminAuth,(req,res)=>{
