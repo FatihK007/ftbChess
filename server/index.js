@@ -468,6 +468,13 @@ app.get("/api/admin/overview",adminAuth,(req,res)=>{
     daily:Object.entries(analytics.daily||{}).sort(([a],[b])=>a.localeCompare(b)).slice(-14).map(([date,value])=>({date,views:Number(value.views)||0,uniqueVisitors:Number(value.uniqueVisitors)||0}))
   });
 });
+app.get("/api/admin/security",adminAuth,(req,res)=>{
+  const now=Date.now(),attempts=[...adminLoginAttempts.values()];
+  res.json({blockedAddresses:attempts.filter(item=>item.blockedUntil>now).length,failedAttempts:attempts.reduce((sum,item)=>sum+item.count,0),lockedUntil:attempts.filter(item=>item.blockedUntil>now).map(item=>item.blockedUntil).sort((a,b)=>b-a)[0]||null,adminSessionHours:8});
+});
+app.post("/api/admin/security/clear-login-locks",adminAuth,(req,res)=>{
+  const count=adminLoginAttempts.size;adminLoginAttempts.clear();recordAdminAction("admin_login_locks_cleared",{count});res.json({ok:true,count});
+});
 app.get("/api/admin/logs",adminAuth,(req,res)=>{
   const limit=Math.min(500,Math.max(1,Number(req.query.limit)||150));
   res.json({logs:(readDB().adminLogs||[]).slice(0,limit)});
@@ -543,6 +550,35 @@ app.post("/api/admin/tournaments",adminAuth,(req,res)=>{
   res.json({ok:true,tournament});
 });
 app.get("/api/admin/tournaments",adminAuth,(req,res)=>res.json({tournaments:readDB().tournaments||[]}));
+app.delete("/api/admin/tournaments/:id/players/:userId",adminAuth,(req,res)=>{
+  const db=readDB(),t=(db.tournaments||[]).find(item=>item.id===req.params.id);
+  if(!t)return res.status(404).json({error:"Turnuva bulunamadı."});
+  t.players=(t.players||[]).filter(player=>player.id!==req.params.userId);
+  writeDB(db);recordAdminAction("tournament_player_removed",{tournamentId:t.id,userId:req.params.userId});res.json({ok:true,players:t.players});
+});
+app.post("/api/admin/tournaments/:id/pairings",adminAuth,(req,res)=>{
+  const db=readDB(),t=(db.tournaments||[]).find(item=>item.id===req.params.id);
+  if(!t)return res.status(404).json({error:"Turnuva bulunamadı."});
+  const players=[...(t.players||[])].sort((a,b)=>(b.rating||0)-(a.rating||0));
+  if(players.length<2)return res.status(400).json({error:"Eşleştirme için en az iki oyuncu gerekli."});
+  t.rounds=Array.isArray(t.rounds)?t.rounds:[];
+  const roundNumber=t.rounds.length+1,pairings=[];
+  for(let i=0;i<players.length;i+=2)pairings.push({id:crypto.randomUUID(),white:players[i],black:players[i+1]||null,result:null});
+  t.rounds.push({number:roundNumber,pairings,createdAt:new Date().toISOString()});
+  t.status="live";writeDB(db);recordAdminAction("tournament_pairings_created",{id:t.id,round:roundNumber,pairCount:pairings.length});
+  res.json({ok:true,round:t.rounds[t.rounds.length-1]});
+});
+app.patch("/api/admin/tournaments/:id/pairings/:pairingId",adminAuth,(req,res)=>{
+  const db=readDB(),t=(db.tournaments||[]).find(item=>item.id===req.params.id);
+  if(!t)return res.status(404).json({error:"Turnuva bulunamadı."});
+  let target=null;
+  for(const round of t.rounds||[])target=(round.pairings||[]).find(pair=>pair.id===req.params.pairingId)||target;
+  if(!target)return res.status(404).json({error:"Eşleşme bulunamadı."});
+  if(!["white","black","draw","pending"].includes(req.body?.result))return res.status(400).json({error:"Maç sonucu geçersiz."});
+  target.result=req.body.result==="pending"?null:req.body.result;
+  writeDB(db);recordAdminAction("tournament_pairing_result",{tournamentId:t.id,pairingId:target.id,result:target.result});
+  res.json({ok:true,pairing:target});
+});
 app.patch("/api/admin/tournaments/:id",adminAuth,(req,res)=>{
   const db=readDB(),t=(db.tournaments||[]).find(item=>item.id===req.params.id);
   if(!t)return res.status(404).json({error:"Turnuva bulunamadı."});
@@ -609,8 +645,38 @@ app.delete("/api/admin/users/:id",adminAuth,(req,res)=>{
 app.patch("/api/admin/users/:id/stats",adminAuth,(req,res)=>{
   const db=readDB(),target=findUser(db,req.params.id);
   if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
-  target.wins=0;target.losses=0;target.draws=0;writeDB(db);
+  for(const key of ["wins","losses","draws"]){
+    const value=req.body?.[key]===undefined?0:Number(req.body[key]);
+    if(!Number.isInteger(value)||value<0||value>1000000)return res.status(400).json({error:"İstatistik değerleri 0 ile 1000000 arasında tam sayı olmalı."});
+    target[key]=value;
+  }
+  writeDB(db);recordAdminAction("player_stats_updated",{id:target.id,wins:target.wins,losses:target.losses,draws:target.draws});
   res.json({ok:true,user:{...safeUser(target),email:target.email||"",banned:!!target.banned,banReason:target.banReason||""}});
+});
+app.post("/api/admin/users/:id/kick",adminAuth,(req,res)=>{
+  const target=findUser(readDB(),req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  const before=io.sockets.sockets.size;io.in("user:"+target.id).disconnectSockets(true);
+  recordAdminAction("player_kicked",{id:target.id,username:target.username});
+  res.json({ok:true,disconnected:before>io.sockets.sockets.size});
+});
+app.post("/api/admin/users/:id/message",adminAuth,(req,res)=>{
+  const target=findUser(readDB(),req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  const message=String(req.body?.message||"").trim().slice(0,300);
+  if(!message)return res.status(400).json({error:"Mesaj boş olamaz."});
+  io.to("user:"+target.id).emit("admin:announcement",{message,at:new Date().toISOString()});
+  recordAdminAction("private_player_message",{id:target.id,username:target.username});
+  res.json({ok:true});
+});
+app.post("/api/admin/users/:id/reset-password",adminAuth,async(req,res)=>{
+  const db=readDB(),target=findUser(db,req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  const temporaryPassword=crypto.randomBytes(12).toString("base64url");
+  target.password=await bcrypt.hash(temporaryPassword,12);writeDB(db);
+  io.in("user:"+target.id).disconnectSockets(true);
+  recordAdminAction("player_password_reset",{id:target.id,username:target.username});
+  res.json({ok:true,temporaryPassword});
 });
 app.patch("/api/admin/settings",adminAuth,(req,res)=>{
   const db=readDB();ensureAdminData(db);
@@ -732,6 +798,7 @@ function createInvitedRoom(owner,timeControlMinutes){
 }
 
 app.get("/api/friends/invites",auth,(req,res)=>{
+  if(readDB().settings?.invitesEnabled===false)return res.json({incoming:[],accepted:[]});
   const db=readDB(),me=findUser(db,req.user.id);
   if(!me)return res.status(404).json({error:"Kullanıcı bulunamadı."});
   const now=Date.now();
@@ -785,6 +852,7 @@ app.post("/api/friends/invite",auth,(req,res)=>{
 });
 
 app.post("/api/friends/invites/:inviteId/accept",auth,(req,res)=>{
+  if(readDB().settings?.invitesEnabled===false)return res.status(403).json({error:"Maç davetleri şu anda kapalı."});
   const db=readDB(),recipient=findUser(db,req.user.id);
   if(!recipient)return res.status(404).json({error:"Kullanıcı bulunamadı."});
   const invites=Array.isArray(recipient.gameInvites)?recipient.gameInvites:[];
@@ -860,6 +928,7 @@ app.get("/api/rooms/public",auth,(req,res)=>{
   const rooms=[...activeRooms.values()]
     .filter(room=>room.status==="waiting"&&!room.guest&&room.host.id!==req.user.id)
     .sort((a,b)=>a.createdAt-b.createdAt)
+    .slice(0,Math.max(1,Number(readDB().settings?.maxPublicRooms)||100))
     .map(room=>({
       code:room.code,
       host:{username:room.host.username},
