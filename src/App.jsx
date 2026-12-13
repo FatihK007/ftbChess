@@ -4,7 +4,7 @@ import { io } from "socket.io-client";
 
 const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ftbchess.onrender.com" : "http://localhost:3001")).replace(/\/+$/, "");
 const TOKEN_KEY = "ftbchess_token";
-const avatarProductIcons = {"avatar-gold-knight":"♞","avatar-royal-king":"♚","avatar-neon-queen":"♛"};
+const avatarProductIcons = {"avatar-gold-knight":"♞","avatar-royal-king":"♚","avatar-neon-queen":"♛","avatar-silver-rook":"♜","avatar-ice-bishop":"♝","avatar-crimson-pawn":"♟","avatar-emerald-queen":"♛","avatar-shadow-knight":"♞"};
 const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
 const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
