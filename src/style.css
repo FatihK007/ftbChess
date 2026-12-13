@@ -321,3 +321,81 @@
 .coach-analyze-button:disabled{opacity:.6;cursor:wait}
 .coach-chat-message.assistant p{line-height:1.55}
 .game-result-banner{margin:0 0 12px}
+
+
+/* Expanded ftbChess administrator control center */
+.admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.admin-tabs button{padding:10px 15px;border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:800}
+.admin-tabs button.active{background:var(--accent);color:var(--accentText)}
+.admin-section{display:grid;gap:16px}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.admin-stat-card{display:grid;gap:6px;padding:17px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+.admin-stat-card small,.admin-stat-card span{color:var(--muted);font-size:11px}
+.admin-stat-card strong{font:800 27px Manrope;color:var(--text);overflow-wrap:anywhere}
+.admin-two-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-box{min-width:0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.admin-box h3{font:800 15px Manrope;margin:0 0 13px}
+.admin-box-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.admin-box-heading h3{margin:0 0 4px}
+.admin-box-heading small{color:var(--muted);font-size:10px}
+.admin-box-heading>b{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:9px;background:var(--panel2);color:var(--accent);font-size:13px}
+.admin-live-row{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 0;border-top:1px solid var(--line);font-size:11px}
+.admin-live-row>b{font-size:12px}
+.admin-live-row>span:not(.admin-live-dot){flex:1;min-width:0;color:var(--muted);overflow-wrap:anywhere}
+.admin-live-row small{margin-left:auto;color:var(--muted);white-space:nowrap;font-size:10px}
+.admin-live-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#36b77e;box-shadow:0 0 0 3px #36b77e20}
+.admin-list-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);font-size:11px}
+.admin-list-row>b{overflow-wrap:anywhere}
+.admin-list-row>span{color:var(--accent);font-weight:800;text-align:right}
+.admin-list-row>small{grid-column:1/-1;color:var(--muted);font-size:10px}
+.admin-daily-list{display:grid;gap:9px}
+.admin-daily-row{display:grid;grid-template-columns:54px minmax(50px,1fr) 38px 62px;align-items:center;gap:9px;font-size:10px}
+.admin-daily-row>span,.admin-daily-row>small{color:var(--muted)}
+.admin-daily-row>div{height:8px;overflow:hidden;border-radius:20px;background:var(--panel2)}
+.admin-daily-row i{display:block;height:100%;min-width:3px;border-radius:20px;background:var(--accent)}
+.admin-daily-row>b{text-align:right}
+.admin-player-row{grid-template-columns:minmax(145px,1fr) minmax(185px,auto) minmax(180px,auto)}
+.admin-player-info>small{overflow-wrap:anywhere}
+.admin-player-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.admin-player-actions button{padding:8px 10px;font-size:10px;white-space:nowrap}
+.admin-match-list{margin-top:0}
+.admin-match-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:11px}
+.admin-match-row>div{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:6px;min-width:0}
+.admin-match-row>div b{overflow-wrap:anywhere}
+.admin-match-row>div span,.admin-match-row time{color:var(--muted)}
+.admin-match-row>div small{grid-column:1/-1;color:var(--muted);font-size:10px}
+.admin-match-row>strong{font-size:10px;text-align:right}
+.admin-match-row time{font-size:10px;white-space:nowrap}
+.admin-settings-box{max-width:760px}
+.admin-settings-box>label:not(.admin-setting-toggle){display:grid;gap:8px;margin:16px 0;color:var(--muted);font-size:11px;font-weight:800}
+.admin-settings-box textarea{width:100%;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit;outline:none}
+.admin-settings-box textarea:focus{border-color:var(--accent)}
+.admin-setting-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);color:var(--text);margin:0}
+.admin-setting-toggle span{display:grid;gap:4px}
+.admin-setting-toggle b{font-size:12px}
+.admin-setting-toggle small{color:var(--muted);font-size:10px;line-height:1.4}
+.admin-setting-toggle input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.site-announcement{margin:14px 0 0;padding:12px 15px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--text);font-size:12px;font-weight:700}
+.maintenance-announcement{border-color:#c77b37;background:#c77b371a}
+@media(max-width:1050px){
+ .admin-player-row{grid-template-columns:minmax(130px,1fr) minmax(180px,auto)}
+ .admin-player-actions{grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:760px){
+ .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-two-column{grid-template-columns:1fr}
+ .admin-match-row{align-items:flex-start;flex-wrap:wrap}
+ .admin-match-row>time{width:100%}
+ .admin-player-row{grid-template-columns:1fr}
+ .admin-player-info,.admin-player-rating,.admin-player-actions{grid-column:auto}
+ .admin-player-rating{align-items:end}
+ .admin-player-actions{justify-content:flex-start}
+}
+@media(max-width:440px){
+ .admin-stat-card{padding:12px}
+ .admin-stat-card strong{font-size:23px}
+ .admin-tabs button{flex:1;padding:9px 5px;font-size:10px}
+ .admin-daily-row{grid-template-columns:46px minmax(30px,1fr) 30px 48px;gap:6px}
+ .admin-player-actions{display:grid;grid-template-columns:1fr 1fr}
+ .admin-player-actions button:last-child{grid-column:1/-1}
+}
