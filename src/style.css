@@ -660,3 +660,5 @@
 .market-product-art.frame .avatar-frame-svg{position:static;width:100%;height:100%;max-width:130px;max-height:130px}
 .market-profile-preview{padding:0;overflow:visible}
 .market-preview-avatar{width:70px;height:70px}
+
+.market-product-art.gold .avatar-art-svg,.market-product-art.royal .avatar-art-svg,.market-product-art.neon .avatar-art-svg,.market-product-art.silver .avatar-art-svg,.market-product-art.ice .avatar-art-svg,.market-product-art.crimson .avatar-art-svg,.market-product-art.emerald .avatar-art-svg,.market-product-art.shadow .avatar-art-svg{width:100%;height:100%;max-width:116px;max-height:116px}
