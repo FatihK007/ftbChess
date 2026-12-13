@@ -993,6 +993,7 @@ io.on("connection",socket=>{
     });
   });
   socket.on("game:move",({code,from,to,promotion}={})=>{
+    if(readDB().settings?.onlineGamesEnabled===false)return socket.emit("game:error","Online maçlar yönetici tarafından kapatıldı.");
     const room=activeRooms.get(String(code||"").toUpperCase());
     if(!room||room.status!=="playing"||room.resultSaved)return;
     const isHost=room.host.id===socket.user.id,isGuest=room.guest?.id===socket.user.id;
