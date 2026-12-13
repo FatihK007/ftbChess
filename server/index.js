@@ -49,19 +49,23 @@ const defaultMarket = () => [
   {id:"effect-victory",name:"Zafer Animasyonu",category:"effect",description:"Galibiyet ekranında özel animasyon.",price:3200,icon:"🎉",active:true},
   {id:"effect-check-warning",name:"Şah Uyarı Efekti",category:"effect",description:"Şah çekildiğinde özel uyarı görünümü.",price:2600,icon:"⚡",active:true},
   {id:"effect-streak",name:"Seri Galibiyet Efekti",category:"effect",description:"Galibiyet ekranında seri zafer parıltısı.",price:3900,icon:"🏆",active:true},
-  {id:"membership-pro-1d",name:"ftb Pro · 1 Gün",category:"membership",tier:"pro",durationDays:1,description:"ftb Pro ayrıcalıkları, 24 saat boyunca.",price:9000,icon:"♟",active:true},
-  {id:"membership-pro-7d",name:"ftb Pro · 7 Gün",category:"membership",tier:"pro",durationDays:7,description:"ftb Pro ayrıcalıkları, 7 gün boyunca.",price:35000,icon:"♟",active:true},
-  {id:"membership-pro-30d",name:"ftb Pro · 30 Gün",category:"membership",tier:"pro",durationDays:30,description:"ftb Pro ayrıcalıkları, 30 gün boyunca.",price:120000,icon:"♟",active:true},
-  {id:"membership-premium-1d",name:"ftb Premium · 1 Gün",category:"membership",tier:"premium",durationDays:1,description:"En üst düzey ftbChess ayrıcalıkları, 24 saat boyunca.",price:18000,icon:"👑",active:true},
-  {id:"membership-premium-7d",name:"ftb Premium · 7 Gün",category:"membership",tier:"premium",durationDays:7,description:"En üst düzey ftbChess ayrıcalıkları, 7 gün boyunca.",price:70000,icon:"👑",active:true},
-  {id:"membership-premium-30d",name:"ftb Premium · 30 Gün",category:"membership",tier:"premium",durationDays:30,description:"En üst düzey ftbChess ayrıcalıkları, 30 gün boyunca.",price:250000,icon:"👑",active:true}
+  {id:"membership-pro-1d",name:"ftb Pro · 1 Gün",category:"membership",tier:"pro",durationDays:1,description:"ftb Pro ayrıcalıkları, 24 saat boyunca.",price:7000,icon:"♟",active:true},
+  {id:"membership-pro-7d",name:"ftb Pro · 7 Gün",category:"membership",tier:"pro",durationDays:7,description:"ftb Pro ayrıcalıkları, 7 gün boyunca.",price:27000,icon:"♟",active:true},
+  {id:"membership-pro-30d",name:"ftb Pro · 30 Gün",category:"membership",tier:"pro",durationDays:30,description:"ftb Pro ayrıcalıkları, 30 gün boyunca.",price:90000,icon:"♟",active:true},
+  {id:"membership-premium-1d",name:"ftb Premium · 1 Gün",category:"membership",tier:"premium",durationDays:1,description:"En üst düzey ftbChess ayrıcalıkları, 24 saat boyunca.",price:14000,icon:"👑",active:true},
+  {id:"membership-premium-7d",name:"ftb Premium · 7 Gün",category:"membership",tier:"premium",durationDays:7,description:"En üst düzey ftbChess ayrıcalıkları, 7 gün boyunca.",price:52000,icon:"👑",active:true},
+  {id:"membership-premium-30d",name:"ftb Premium · 30 Gün",category:"membership",tier:"premium",durationDays:30,description:"En üst düzey ftbChess ayrıcalıkları, 30 gün boyunca.",price:190000,icon:"👑",active:true}
 ];
 function ensureEconomyData(db){
   let changed=false;
   if(!db.economy||typeof db.economy!=="object"){db.economy=defaultEconomy();changed=true;}
   else for(const [key,value] of Object.entries(defaultEconomy()))if(!Number.isFinite(Number(db.economy[key]))){db.economy[key]=value;changed=true;}
   if(!Array.isArray(db.marketProducts)){db.marketProducts=defaultMarket();changed=true;}
-  else for(const product of defaultMarket())if(!db.marketProducts.some(item=>item.id===product.id)){db.marketProducts.push(product);changed=true;}
+  else for(const product of defaultMarket()){
+    const existing=db.marketProducts.find(item=>item.id===product.id);
+    if(!existing){db.marketProducts.push(product);changed=true;}
+    else if(product.category==="membership"&&existing.price!==product.price){existing.price=product.price;changed=true;}
+  }
   if(!Array.isArray(db.coinTransactions)){db.coinTransactions=[];changed=true;}
   for(const user of db.users||[]){
     if(!Number.isFinite(Number(user.coins))){user.coins=0;changed=true;}
