@@ -69,7 +69,7 @@ function App() {
   const [selectedAdminUsers,setSelectedAdminUsers] = useState([]);
   const [newAdminUser,setNewAdminUser] = useState({username:"",email:"",password:""});
   const [publicTournaments,setPublicTournaments] = useState([]);
-  const [siteInfo,setSiteInfo] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:""});
+  const [siteInfo,setSiteInfo] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",onlineGamesEnabled:true,publicRoomsEnabled:true,friendsEnabled:true,invitesEnabled:true,chatEnabled:true,leaderboardEnabled:true,practiceEnabled:true,aiEnabled:true,profileEnabled:true,showOnlinePlayers:true,welcomeMessage:""});
   const [checkWarningSquare,setCheckWarningSquare] = useState(null);
   const checkWarningTimerRef = useRef(null);
   const [board,setBoard] = useState(new Chess().fen());
@@ -1555,7 +1555,7 @@ function App() {
       </nav>
       <div className="sidebar-bottom">
         <button onClick={()=>setTheme(theme==="dark"?"light":"dark")}>◐ <span>{theme==="dark"?"Açık tema":"Koyu tema"}</span></button>
-        {user?<div className="user-card"><div className="avatar">{user.username[0].toUpperCase()}</div><div className="user-info"><b>{user.username}</b><small>{user.rating} ELO</small></div><button className="logout" onClick={logout}>↪</button></div>:<button onClick={()=>{setAuthMode("login");setPage("auth")}}>⇥ <span>Giriş yap</span></button>}
+        {user?(siteInfo.profileEnabled!==false?<div className="user-card"><div className="avatar">{user.username[0].toUpperCase()}</div><div className="user-info"><b>{user.username}</b><small>{user.rating} ELO</small></div><button className="logout" onClick={logout}>↪</button></div>:<button onClick={logout}>↪ <span>Çıkış yap</span></button>):<button onClick={()=>{setAuthMode("login");setPage("auth")}}>⇥ <span>Giriş yap</span></button>}
       </div>
     </aside>
     <main className="main-content">
@@ -1564,6 +1564,7 @@ function App() {
       {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
       {siteInfo.maintenanceMode&&page!=="admin"&&page!=="admin-login"&&<div className="site-announcement maintenance-announcement">ftbChess şu anda bakım modunda. Lütfen daha sonra tekrar dene.</div>}
       {siteInfo.announcementEnabled&&siteInfo.announcement&&<div className="site-announcement">{siteInfo.announcement}</div>}
+      {page==="home"&&siteInfo.welcomeMessage&&<div className="site-announcement">{siteInfo.welcomeMessage}</div>}
       {page==="admin-login"&&<div className="center-page"><form className="panel admin-login-panel" onSubmit={adminLogin}><span className="eyebrow">ÖZEL ERİŞİM</span><h2>Yönetici girişi</h2><p>Bu alan yalnızca site yöneticisi içindir.</p><label>Yönetici şifresi<input type="password" autoComplete="current-password" value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Şifre" required/></label>{adminMessage&&<p className="admin-message error-text">{adminMessage}</p>}<button className="primary full" type="submit" disabled={adminLoading}>{adminLoading?"Kontrol ediliyor…":"Panele giriş yap →"}</button></form></div>}
       {page==="admin"&&<div className="page admin-page">
         <section className="admin-hero"><div><span className="eyebrow">YÖNETİM MERKEZİ</span><h2>ftbChess kontrol merkezi</h2><p>Oyuncuları, maçları, ziyaretçileri ve sitenin çalışma ayarlarını buradan yönet.</p></div><button className="secondary" onClick={loadAdminUsers} disabled={adminLoading}>↻ Tüm verileri yenile</button></section>
@@ -1589,10 +1590,10 @@ function App() {
             <div className="admin-stat-card"><small>Turnuvalar</small><strong>{adminOverview?.stats?.tournamentCount??0}</strong><span>Oluşturulmuş turnuva</span></div>
           </div>
           <div className="admin-two-column">
-            <section className="admin-box"><div className="admin-box-heading"><div><h3>Şu an çevrimiçi oyuncular</h3><small>15 saniyede bir yenilenir</small></div><b>{adminOverview?.onlinePlayers?.length||0}</b></div>
+            {adminSettings.showOnlinePlayers!==false&&<section className="admin-box"><div className="admin-box-heading"><div><h3>Şu an çevrimiçi oyuncular</h3><small>15 saniyede bir yenilenir</small></div><b>{adminOverview?.onlinePlayers?.length||0}</b></div>
               {(adminOverview?.onlinePlayers||[]).map(player=><div className="admin-live-row" key={player.id}><span className="admin-live-dot"/><b>{player.username}</b><small>Çevrimiçi</small></div>)}
               {!adminOverview?.onlinePlayers?.length&&<p className="muted">Şu anda bağlı oyuncu yok.</p>}
-            </section>
+            </section>}
             <section className="admin-box"><div className="admin-box-heading"><div><h3>Aktif odalar</h3><small>Bekleyen ve oynanan odalar</small></div><b>{adminOverview?.activeRooms?.length||0}</b></div>
               {(adminOverview?.activeRooms||[]).map(room=><div className="admin-live-row" key={room.code}><b>{room.code}</b><span>{room.host} {room.guest?"vs "+room.guest:"· rakip bekliyor"}</span><small>{room.status==="playing"?"Maçta":"Bekliyor"}</small><button className="danger-button admin-room-close" disabled={adminLoading} onClick={()=>adminCloseRoom(room)}>Kapat</button></div>)}
               {!adminOverview?.activeRooms?.length&&<p className="muted">Aktif oda yok.</p>}
