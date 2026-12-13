@@ -28,6 +28,7 @@ function ensureAdminData(db) {
   else for(const [key,value] of Object.entries(defaultSettings())) if(db.settings[key]===undefined){db.settings[key]=value;changed=true;}
   if(!db.analytics||typeof db.analytics!=="object"){db.analytics=defaultAnalytics();changed=true;}
   if(!Array.isArray(db.adminLogs)){db.adminLogs=[];changed=true;}
+  if(!Array.isArray(db.userActivity)){db.userActivity=[];changed=true;}
   if(!Array.isArray(db.tournaments)){db.tournaments=[];changed=true;}
   else {
     if(!Number.isFinite(Number(db.analytics.pageViews))){db.analytics.pageViews=0;changed=true;}
@@ -360,6 +361,7 @@ app.post("/api/register", async(req,res)=>{
       const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:Number.isInteger(startingRating)&&startingRating>=100&&startingRating<=2000?startingRating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt,lastLoginAt:createdAt};
       db.users.push(created);
       writeDB(db);
+      recordUserActivity("account_created",created,{source:"registration"});
       return created;
     });
     const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
@@ -376,8 +378,14 @@ app.post("/api/login",async(req,res)=>{
   if(user.banned)return res.status(403).json({error:"Yasaklandın. "+(user.banReason||"Bu hesap yönetici tarafından yasaklandı."),banned:true,reason:user.banReason||""});
   user.lastLoginAt=new Date().toISOString();
   writeDB(db);
+  recordUserActivity("login",user,{source:"password"});
   const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
   res.json({token,user:safeUser(user)});
+});
+app.post("/api/logout",auth,(req,res)=>{
+  const user=findUser(readDB(),req.user.id);
+  if(user)recordUserActivity("logout",user);
+  res.json({ok:true});
 });
 app.get("/api/me",auth,(req,res)=>{
   const user=findUser(readDB(),req.user.id);
@@ -410,7 +418,7 @@ app.post("/api/admin/users",adminAuth,async(req,res)=>{
   if(db.users.some(user=>user.username.toLowerCase()===username.toLowerCase()||user.email.toLowerCase()===email))return res.status(409).json({error:"Kullanıcı adı veya e-posta kullanımda."});
   const passwordHash=await bcrypt.hash(password,12),rating=Number(db.settings?.startingRating)||200;
   const user={id:crypto.randomUUID(),username,email,password:passwordHash,rating,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString(),lastLoginAt:null};
-  db.users.push(user);writeDB(db);recordAdminAction("user_created",{id:user.id,username});
+  db.users.push(user);writeDB(db);recordAdminAction("user_created",{id:user.id,username});recordUserActivity("account_created",user,{source:"admin"});
   res.json({ok:true,user:{...safeUser(user),email,banned:false,banReason:""}});
 });
 app.patch("/api/admin/users/:id/profile",adminAuth,(req,res)=>{
@@ -478,10 +486,24 @@ app.get("/api/admin/security",adminAuth,(req,res)=>{
 app.post("/api/admin/security/clear-login-locks",adminAuth,(req,res)=>{
   const count=adminLoginAttempts.size;adminLoginAttempts.clear();recordAdminAction("admin_login_locks_cleared",{count});res.json({ok:true,count});
 });
+app.get("/api/admin/activity",adminAuth,(req,res)=>{
+  const limit=Math.min(500,Math.max(1,Number(req.query.limit)||200));
+  const db=readDB();
+  const online=adminOnlinePlayers();
+  const onlineIds=new Set(online.map(player=>player.id));
+  const users=(db.users||[]).map(user=>({id:user.id,username:user.username,email:user.email||"",rating:ratingOf(user),createdAt:user.createdAt,lastLoginAt:user.lastLoginAt||null,online:onlineIds.has(user.id),banned:!!user.banned})).sort((a,b)=>Number(b.online)-Number(a.online)||(Date.parse(b.lastLoginAt)||0)-(Date.parse(a.lastLoginAt)||0));
+  res.json({activity:(db.userActivity||[]).slice(0,limit),users,onlineCount:online.length,totalUsers:users.length});
+});
 app.get("/api/admin/logs",adminAuth,(req,res)=>{
   const limit=Math.min(500,Math.max(1,Number(req.query.limit)||150));
   res.json({logs:(readDB().adminLogs||[]).slice(0,limit)});
 });
+function recordUserActivity(type,user,details={}){
+  if(!user?.id)return;
+  const db=readDB();db.userActivity=Array.isArray(db.userActivity)?db.userActivity:[];
+  db.userActivity.unshift({id:crypto.randomUUID(),type,userId:user.id,username:String(user.username||"").slice(0,40),details,at:new Date().toISOString()});
+  db.userActivity=db.userActivity.slice(0,500);writeDB(db);
+}
 function recordAdminAction(action,details={}){
   const db=readDB();db.adminLogs=Array.isArray(db.adminLogs)?db.adminLogs:[];
   db.adminLogs.unshift({id:crypto.randomUUID(),action:String(action).slice(0,80),details,at:new Date().toISOString()});
