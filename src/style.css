@@ -528,7 +528,7 @@
 
 /* ftbChess economy, market and membership */
 .market-page{display:flex;flex-direction:column;gap:22px}
-.market-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:28px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(125deg,rgba(190,145,54,.16),rgba(111,78,170,.12))}
+.market-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(125deg,rgba(190,145,54,.16),rgba(111,78,170,.12))}
 .market-hero h2{font-size:clamp(25px,4vw,38px);margin:8px 0}
 .market-hero p,.membership-card p,.market-product p,.market-profile p{color:var(--muted);line-height:1.55}
 .coin-wallet{display:flex;flex-direction:column;gap:7px;min-width:190px;padding:18px;border:1px solid rgba(205,164,75,.35);border-radius:16px;background:rgba(205,164,75,.1)}
@@ -574,3 +574,8 @@
   .market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:420px){.market-grid{grid-template-columns:1fr}}
+
+.avatar.frame-gold{outline:3px solid #d7aa45;outline-offset:2px;box-shadow:0 0 12px rgba(215,170,69,.35)}
+.avatar.frame-diamond{outline:3px solid #8adfff;outline-offset:2px;box-shadow:0 0 14px rgba(100,210,255,.45)}
+.tournament-prizes{font-weight:700;color:#d6a43c;font-size:13px}
+.top-user .membership-label{color:#d5a8ff}
