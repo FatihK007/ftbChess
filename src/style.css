@@ -524,3 +524,53 @@
 .friend-suggestion-add{flex-shrink:0;border-radius:7px;background:var(--accent);color:var(--accentText);padding:8px 10px;font-size:11px;font-weight:800}
 @media(max-height:760px) and (min-width:701px){.sidebar{padding-top:16px;padding-bottom:12px}.brand{padding-bottom:18px}.sidebar nav{gap:3px}nav button{padding:10px 12px}}
 @media(max-width:700px){.sidebar{height:100dvh}.sidebar nav{padding-bottom:8px}}
+
+
+/* ftbChess economy, market and membership */
+.market-page{display:flex;flex-direction:column;gap:22px}
+.market-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:28px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(125deg,rgba(190,145,54,.16),rgba(111,78,170,.12))}
+.market-hero h2{font-size:clamp(25px,4vw,38px);margin:8px 0}
+.market-hero p,.membership-card p,.market-product p,.market-profile p{color:var(--muted);line-height:1.55}
+.coin-wallet{display:flex;flex-direction:column;gap:7px;min-width:190px;padding:18px;border:1px solid rgba(205,164,75,.35);border-radius:16px;background:rgba(205,164,75,.1)}
+.coin-wallet small{color:var(--muted)}
+.coin-wallet strong{font-size:20px;color:#d7a83e;white-space:nowrap}
+.market-memberships{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.membership-card{padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--panel)}
+.membership-card h3{font-size:26px;margin:8px 0}
+.membership-card b{display:block;margin-top:14px;font-size:13px}
+.membership-card.pro{border-color:rgba(205,164,75,.55);background:linear-gradient(140deg,rgba(205,164,75,.13),var(--panel))}
+.membership-card.premium{border-color:rgba(157,111,226,.6);background:linear-gradient(140deg,rgba(157,111,226,.18),var(--panel))}
+.market-toolbar{display:flex;gap:8px;overflow-x:auto;padding:3px 0 8px}
+.market-toolbar button{white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:9px 14px;background:var(--panel);color:var(--text);cursor:pointer}
+.market-toolbar button.active{background:var(--accent);color:white;border-color:var(--accent)}
+.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.market-product{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--border);border-radius:17px;background:var(--panel);min-width:0}
+.market-product-art{height:125px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,rgba(205,164,75,.2),rgba(100,120,170,.13));font-size:58px}
+.market-product-art.neon,.market-product-art.effect{background:linear-gradient(135deg,#101b3b,#40316b);color:#8ddcff;text-shadow:0 0 20px #48baff}
+.market-product-art.royal,.market-product-art.frame{background:linear-gradient(135deg,#3b2a16,#98713b);color:#ffe2a0}
+.market-product-art.board{background:linear-gradient(135deg,#543b27,#c59b67)}
+.market-product-info{flex:1}
+.market-product-info small{font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:800}
+.market-product-info h3{font-size:17px;margin:7px 0}
+.market-product-info p{font-size:12px;min-height:38px;margin:0 0 12px}
+.market-product-info strong{color:#d6a43c}
+.market-profile{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.upload-avatar-button{position:relative;overflow:hidden;white-space:nowrap}
+.upload-avatar-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.user-card .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.chessboard.theme-wood .square.light{background:#e6c79a}
+.chessboard.theme-wood .square.dark{background:#98683f}
+.chessboard.theme-neon .square.light{background:#9bdcff}
+.chessboard.theme-neon .square.dark{background:#253b78}
+.chessboard.theme-marble .square.light{background:#e6e4df}
+.chessboard.theme-marble .square.dark{background:#777d89}
+.chessboard.pieces-crystal .white-piece,.chessboard.pieces-royal .white-piece{text-shadow:0 1px 2px #333,0 0 8px rgba(255,255,255,.7)}
+.chessboard.pieces-crystal .black-piece{filter:drop-shadow(0 0 5px #79d8ff)}
+.chessboard.pieces-royal .black-piece{filter:drop-shadow(0 1px 4px #d2a64e)}
+@media(max-width:700px){
+  .market-hero,.market-profile{align-items:stretch;flex-direction:column}
+  .market-memberships{grid-template-columns:1fr}
+  .coin-wallet{min-width:0}
+  .market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){.market-grid{grid-template-columns:1fr}}
