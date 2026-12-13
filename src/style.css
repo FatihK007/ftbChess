@@ -583,3 +583,10 @@
 .game-result-banner.effect-victory{animation:ftbVictoryGlow 1.8s ease-in-out infinite alternate}
 .game-result-banner.effect-checkmate{border:1px solid #d7aa45;box-shadow:0 0 22px rgba(215,170,69,.35);letter-spacing:.04em}
 @keyframes ftbVictoryGlow{from{box-shadow:0 0 0 rgba(205,164,75,0)}to{box-shadow:0 0 26px rgba(205,164,75,.42)}}
+
+.market-profile-preview{width:74px;height:74px;flex:0 0 74px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--panel2);font-size:34px;border:2px solid var(--line)}
+.market-profile-preview img{width:100%;height:100%;object-fit:cover}
+.market-product-art.gold{background:linear-gradient(135deg,#4a3512,#d5ad56);color:#fff0b8;text-shadow:0 0 12px #ffcf65}
+.market-product-art.royal{background:linear-gradient(135deg,#302044,#9a73bc);color:#f3dcff;text-shadow:0 0 12px #c69aff}
+.top-user{max-width:280px}
+@media(max-width:700px){.market-profile-preview{align-self:center}}
