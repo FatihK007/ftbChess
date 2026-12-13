@@ -61,6 +61,9 @@ function App() {
   const [adminBroadcastMessage,setAdminBroadcastMessage] = useState("");
   const [bulkElo,setBulkElo] = useState({mode:"set",value:200,includeBanned:false});
   const [adminBackupFile,setAdminBackupFile] = useState(null);
+  const [selectedAdminUsers,setSelectedAdminUsers] = useState([]);
+  const [newAdminUser,setNewAdminUser] = useState({username:"",email:"",password:""});
+  const [publicTournaments,setPublicTournaments] = useState([]);
   const [siteInfo,setSiteInfo] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:""});
   const [checkWarningSquare,setCheckWarningSquare] = useState(null);
   const checkWarningTimerRef = useRef(null);
@@ -537,6 +540,10 @@ function App() {
     fetch(API+"/api/site-info").then(response=>response.json()).then(data=>setSiteInfo(data)).catch(()=>{});
   },[]);
   useEffect(()=>{
+    if(page!=="tournaments")return;
+    fetch(API+"/api/tournaments").then(response=>response.json()).then(data=>setPublicTournaments(data.tournaments||[])).catch(()=>setError("Turnuvalar yüklenemedi."));
+  },[page]);
+  useEffect(()=>{
     let visitorId=localStorage.getItem("ftbchess_visitor_id");
     if(!visitorId){
       visitorId=window.crypto?.randomUUID?.()||("v_"+Math.random().toString(36).slice(2)+Date.now().toString(36));
@@ -615,6 +622,8 @@ function App() {
         s.on("room:error",setError);
     s.on("game:error",setError);
     s.on("room:chat",m=>setChatMessages(v=>[...v,m].slice(-100)));
+    s.on("admin:announcement",payload=>setNotice("YÖNETİCİ DUYURUSU: "+(payload?.message||"")));
+    s.on("maintenance",payload=>{setNotice(payload?.message||"ftbChess bakım moduna alındı.");setPage("home");});
     return ()=>{
       s.disconnect();
       if(socketRef.current===s) socketRef.current=null;
@@ -719,6 +728,45 @@ function App() {
       await loadAdminUsers();
     }catch(error){setAdminMessage(error.message);}
     finally{setAdminLoading(false);}
+  }
+  async function adminCreateUser(e){
+    e.preventDefault();if(!adminToken)return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/users",{method:"POST",headers:{Authorization:"Bearer "+adminToken,"Content-Type":"application/json"},body:JSON.stringify(newAdminUser)});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Hesap oluşturulamadı.");
+      setNewAdminUser({username:"",email:"",password:""});setAdminMessage(data.user.username+" hesabı oluşturuldu.");await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminEditProfile(player){
+    const username=window.prompt("Yeni kullanıcı adı:",player.username);if(username===null)return;
+    const email=window.prompt("Yeni e-posta:",player.email||"");if(email===null)return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/users/"+encodeURIComponent(player.id)+"/profile",{method:"PATCH",headers:{Authorization:"Bearer "+adminToken,"Content-Type":"application/json"},body:JSON.stringify({username,email})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Profil güncellenemedi.");
+      setAdminUsers(users=>users.map(item=>item.id===player.id?data.user:item));setAdminMessage("Oyuncu bilgileri güncellendi.");
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function adminBulkBan(banned){
+    if(!adminToken||!selectedAdminUsers.length||!window.confirm(selectedAdminUsers.length+" seçili hesap "+(banned?"yasaklansın":"serbest bırakılsın")+" mı?"))return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/users/bulk-ban",{method:"POST",headers:{Authorization:"Bearer "+adminToken,"Content-Type":"application/json"},body:JSON.stringify({ids:selectedAdminUsers,banned,reason:adminBanReason})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Toplu işlem başarısız.");
+      setSelectedAdminUsers([]);setAdminMessage(data.count+" hesap güncellendi.");await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
+  async function registerTournament(tournament){
+    if(!token){setAuthMode("login");setPage("auth");setNotice("Turnuvaya katılmak için önce giriş yapmalısın.");return;}
+    try{
+      const response=await fetch(API+"/api/tournaments/"+encodeURIComponent(tournament.id)+"/register",{method:"POST",headers:{Authorization:"Bearer "+token}});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Turnuva kaydı başarısız.");
+      setNotice("Turnuvaya kaydın alındı.");const result=await fetch(API+"/api/tournaments");const updated=await result.json();setPublicTournaments(updated.tournaments||[]);
+    }catch(error){setError(error.message);}
   }
   async function adminBroadcast(){
     if(!adminToken||!adminBroadcastMessage.trim())return;
@@ -1421,6 +1469,14 @@ function App() {
       <div className="brand"><div className="brand-icon">♟</div><div><b>ftbChess</b><small>PLAY • THINK • WIN</small></div></div>
       <nav>
         <button className={page==="home"?"active":""} onClick={()=>setPage("home")}>⌂ <span>Ana sayfa</span></button>
+        {siteInfo.practiceEnabled!==false&&<button className={page==="practice"?"active":""} onClick={()=>setPage("practice")}>✦ <span>Pratik alanı</span></button>}
+        {siteInfo.aiEnabled!==false&&<button onClick={()=>setPage("game")}>♟ <span>Bilgisayara karşı</span></button>}
+        {siteInfo.onlineGamesEnabled!==false&&<button onClick={()=>setPage("online")}>◎ <span>Online 1v1</span></button>}
+        <button onClick={startLocal}>▦ <span>Çevrimdışı 1v1</span></button>
+        {siteInfo.leaderboardEnabled!==false&&<button onClick={showLeaderboard}>♜ <span>Sıralama</span></button>}
+        {siteInfo.friendsEnabled!==false&&<button onClick={loadFriends}>♧ <span>Arkadaşlar</span></button>}
+        <button className={page==="tournaments"?"active":""} onClick={()=>setPage("tournaments")}>🏆 <span>Turnuvalar</span></button>
+        <button onClick={showHistory}>◷ <span>Maç geçmişi</span></button>
         <button className={page==="practice"?"active":""} onClick={()=>setPage("practice")}>✦ <span>Pratik alanı</span></button>
         <button onClick={()=>setPage("game")}>♟ <span>Bilgisayara karşı</span></button>
         <button onClick={()=>setPage("online")}>◎ <span>Online 1v1</span></button>
@@ -1435,7 +1491,7 @@ function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
+      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="tournaments"?"Turnuvalar":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
       {error&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
       {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
       {siteInfo.maintenanceMode&&page!=="admin"&&page!=="admin-login"&&<div className="site-announcement maintenance-announcement">ftbChess şu anda bakım modunda. Lütfen daha sonra tekrar dene.</div>}
@@ -1477,11 +1533,14 @@ function App() {
           </section>
         </div>}
         {adminTab==="players"&&<div className="admin-section">
+          <form className="admin-box admin-create-user" onSubmit={adminCreateUser}><h3>Yönetici olarak yeni oyuncu hesabı aç</h3><div className="admin-form-grid"><label>Kullanıcı adı<input minLength="3" maxLength="18" required value={newAdminUser.username} onChange={e=>setNewAdminUser(v=>({...v,username:e.target.value}))}/></label><label>E-posta<input type="email" required value={newAdminUser.email} onChange={e=>setNewAdminUser(v=>({...v,email:e.target.value}))}/></label><label>Geçici şifre<input type="password" minLength="8" required value={newAdminUser.password} onChange={e=>setNewAdminUser(v=>({...v,password:e.target.value}))}/></label></div><button className="primary" disabled={adminLoading}>Hesap oluştur</button></form>
           <div className="admin-toolbar"><label>Oyuncu ara<input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder="Kullanıcı adı veya e-posta…"/></label><label>Ban sebebi<input value={adminBanReason} onChange={e=>setAdminBanReason(e.target.value)} maxLength={300}/></label><div className="admin-count">{adminUsers.length} oyuncu</div></div>
+          <div className="admin-bulk-actions"><label><input type="checkbox" checked={adminUsers.length>0&&adminUsers.filter(player=>player.username.toLowerCase().includes(adminSearch.trim().toLowerCase())).every(player=>selectedAdminUsers.includes(player.id))} onChange={e=>setSelectedAdminUsers(e.target.checked?adminUsers.filter(player=>player.username.toLowerCase().includes(adminSearch.trim().toLowerCase())).map(player=>player.id):[])} /> Filtrelenenleri seç</label><span>{selectedAdminUsers.length} seçili</span><button className="danger-button" disabled={adminLoading||!selectedAdminUsers.length} onClick={()=>adminBulkBan(true)}>Seçilileri banla</button><button className="secondary" disabled={adminLoading||!selectedAdminUsers.length} onClick={()=>adminBulkBan(false)}>Seçililerin banını kaldır</button></div>
           <div className="admin-player-list">{adminUsers.filter(player=>(player.username+" "+(player.email||"")).toLowerCase().includes(adminSearch.trim().toLowerCase())).map(player=><div className="admin-player-row" key={player.id}>
+            <label className="admin-player-select"><input type="checkbox" checked={selectedAdminUsers.includes(player.id)} onChange={e=>setSelectedAdminUsers(ids=>e.target.checked?[...ids,player.id]:ids.filter(id=>id!==player.id))}/></label>
             <div className="admin-player-info"><b>{player.username}</b><small>{player.email||"E-posta bilgisi yok"} · {player.wins}G {player.losses}M {player.draws}B</small><span className={player.banned?"admin-status banned":"admin-status"}>{player.banned?"Yasaklı":"Aktif"}</span></div>
             <div className="admin-player-rating"><label>ELO<input type="number" min="0" max="100000" value={adminRatings[player.id]??player.rating} onChange={e=>setAdminRatings(values=>({...values,[player.id]:e.target.value}))}/></label><button className="secondary" disabled={adminLoading} onClick={()=>adminSaveRating(player)}>ELO kaydet</button></div>
-            <div className="admin-player-actions"><button className={player.banned?"secondary":"danger-button"} disabled={adminLoading} onClick={()=>adminPlayerAction(player,player.banned?"unban":"ban")}>{player.banned?"Yasağı kaldır":"Banla"}</button><button className="secondary" disabled={adminLoading} onClick={()=>adminResetStats(player)}>İstatistikleri sıfırla</button><button className="danger-button" disabled={adminLoading} onClick={()=>adminDeleteUser(player)}>Hesabı sil</button></div>
+            <div className="admin-player-actions"><button className="secondary" disabled={adminLoading} onClick={()=>adminEditProfile(player)}>Profili düzenle</button><button className={player.banned?"secondary":"danger-button"} disabled={adminLoading} onClick={()=>adminPlayerAction(player,player.banned?"unban":"ban")}>{player.banned?"Yasağı kaldır":"Banla"}</button><button className="secondary" disabled={adminLoading} onClick={()=>adminResetStats(player)}>İstatistikleri sıfırla</button><button className="danger-button" disabled={adminLoading} onClick={()=>adminDeleteUser(player)}>Hesabı sil</button></div>
           </div>)}
           {!adminUsers.length&&<p className="muted">{adminLoading?"Yükleniyor…":"Oyuncu listesi boş."}</p>}
           {adminUsers.length>0&&!adminUsers.some(player=>(player.username+" "+(player.email||"")).toLowerCase().includes(adminSearch.trim().toLowerCase()))&&<p className="muted">Aramana uygun oyuncu bulunamadı.</p>}
@@ -1569,11 +1628,11 @@ function App() {
         </section>}
         <div className="section-heading"><div><span className="eyebrow">OYUN MODLARI</span><h2>Nasıl oynamak istersin?</h2></div></div>
         <div className="mode-grid">
-          <button className="mode-card featured" onClick={()=>setPage("online")}><span className="mode-icon">◎</span><b>Online 1v1</b><small>Bir oda oluştur veya kodla katıl.</small><span className="card-arrow">↗</span></button>
-          <button className="mode-card" onClick={()=>setPage("game")}><span className="mode-icon">♟</span><b>Bilgisayara karşı</b><small>Kolay, orta ve zor seviyelerde pratik yap.</small><span className="card-arrow">↗</span></button>
+          {siteInfo.onlineGamesEnabled!==false&&<button className="mode-card featured" onClick={()=>setPage("online")}><span className="mode-icon">◎</span><b>Online 1v1</b><small>Bir oda oluştur veya kodla katıl.</small><span className="card-arrow">↗</span></button>}
+          {siteInfo.aiEnabled!==false&&<button className="mode-card" onClick={()=>setPage("game")}><span className="mode-icon">♟</span><b>Bilgisayara karşı</b><small>Kolay, orta ve zor seviyelerde pratik yap.</small><span className="card-arrow">↗</span></button>}
           <button className="mode-card" onClick={startLocal}><span className="mode-icon">▦</span><b>Yerel 1v1</b><small>Aynı cihazda arkadaşınla oyna.</small><span className="card-arrow">↗</span></button>
-          <button className="mode-card" onClick={showLeaderboard}><span className="mode-icon">♜</span><b>Sıralama</b><small>En iyi oyuncuları keşfet.</small><span className="card-arrow">↗</span></button>
-          <button className="mode-card featured" onClick={()=>setPage("practice")}><span className="mode-icon">✦</span><b>Pratik alanı</b><small>Seviyeni seç, Stockfish koçuyla satranç pratiği yap.</small><span className="card-arrow">↗</span></button>
+          {siteInfo.leaderboardEnabled!==false&&<button className="mode-card" onClick={showLeaderboard}><span className="mode-icon">♜</span><b>Sıralama</b><small>En iyi oyuncuları keşfet.</small><span className="card-arrow">↗</span></button>}
+          {siteInfo.practiceEnabled!==false&&<button className="mode-card featured" onClick={()=>setPage("practice")}><span className="mode-icon">✦</span><b>Pratik alanı</b><small>Seviyeni seç, Stockfish koçuyla satranç pratiği yap.</small><span className="card-arrow">↗</span></button>}
         </div>
         <div className="bottom-note"><span>✦</span> Hesabın web ve Windows uygulamasında aynı kalır. <b>Tek hesap, her yerde.</b></div>
          <section className="seo-overview">
@@ -1583,6 +1642,7 @@ function App() {
            <p>ftbChess üzerinde oda oluşturup arkadaşını davet edebilir, hamle geçmişini takip edebilir, taş alma puanlarını görebilir ve Stockfish ile konum değerlendirmesi yapabilirsin. Amacımız satranç oynamayı kolay, erişilebilir ve ücretsiz hale getirmek.</p>
          </section>
       </div>}
+      {page==="tournaments"&&<div className="page admin-public-tournaments"><section className="practice-intro"><span className="pill">♟ TURNUVALAR</span><h2>Turnuvaya katıl.</h2><p>ftbChess üzerinde açılmış turnuvaları keşfet ve yerini ayırt.</p></section><div className="admin-public-tournament-grid">{publicTournaments.filter(t=>t.status!=="finished").map(t=><article className="admin-public-tournament" key={t.id}><span className="eyebrow">{t.format==="swiss"?"İSVİÇRE SİSTEMİ":t.format==="knockout"?"ELEME":"HERKES BİRBİRİYLE"}</span><h3>{t.name}</h3><p>{t.players}/{t.maxPlayers} oyuncu kayıtlı</p><span className={"admin-status "+(t.status==="open"?"":"banned")}>{t.status==="open"?"Kayıt açık":t.status==="live"?"Devam ediyor":"Kayıt kapalı"}</span><button className="primary full" disabled={t.status!=="open"||t.players>=t.maxPlayers} onClick={()=>registerTournament(t)}>{t.status!=="open"?"Kayıt kapalı":t.players>=t.maxPlayers?"Kontenjan dolu":"Turnuvaya katıl"}</button></article>)}{!publicTournaments.length&&<p className="muted">Henüz turnuva yok. Yeni turnuvalar burada görünecek.</p>}</div></div>}
       {page==="practice"&&<div className="page practice-page">
         <section className="practice-intro"><span className="pill">✦ GELİŞİM ALANI</span><h2>Her taşta ustalaş.</h2><p>Piyon, at, fil, kale, vezir ve şah alıştırmalarını çöz. Hareketleri öğren, taş kazanma ve taktik fikirlerini tahtada dene.</p></section>
         <div className="practice-library-head"><div><span className="eyebrow">ALIŞTIRMA KÜTÜPHANESİ</span><h2>{PRACTICE_EXERCISES.length} çalışma seni bekliyor</h2></div><button className="secondary" onClick={startPractice}>Bilgisayara karşı oyna ↗</button></div>
