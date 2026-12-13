@@ -776,11 +776,12 @@ app.get("/api/matches",auth,(req,res)=>{
   res.json({matches});
 });
 app.get("/api/users/search",auth,(req,res)=>{
-  const query=String(req.query.q||"").trim().toLowerCase();
+  const normalizeUsername=value=>String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[İı]/g,"i").toLowerCase();
+  const query=normalizeUsername(req.query.q||"").trim();
   if(query.length<2)return res.json({users:[]});
   const db=readDB(),me=findUser(db,req.user.id),friends=new Set(me?.friends||[]),incoming=new Set(me?.friendRequests||[]);
-  const users=(db.users||[]).filter(user=>user.id!==req.user.id&&!user.banned&&String(user.username||"").toLowerCase().includes(query))
-    .sort((a,b)=>Number(b.username.toLowerCase().startsWith(query))-Number(a.username.toLowerCase().startsWith(query))||a.username.localeCompare(b.username))
+  const users=(db.users||[]).filter(user=>user.id!==req.user.id&&!user.banned&&normalizeUsername(user.username).includes(query))
+    .sort((a,b)=>Number(normalizeUsername(b.username).startsWith(query))-Number(normalizeUsername(a.username).startsWith(query))||a.username.localeCompare(b.username))
     .slice(0,8).map(user=>({...publicPlayer(user),friend:friends.has(user.id),requestPending:incoming.has(user.id)}));
   res.json({users});
 });
