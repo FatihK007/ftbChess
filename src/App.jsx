@@ -47,6 +47,8 @@ function App() {
   const [adminPassword,setAdminPassword] = useState("");
   const [adminUsers,setAdminUsers] = useState([]);
   const [adminSearch,setAdminSearch] = useState("");
+  const [adminUserStatusFilter,setAdminUserStatusFilter] = useState("all");
+  const [adminUserSort,setAdminUserSort] = useState("rating-desc");
   const [adminBanReason,setAdminBanReason] = useState("Topluluk kuralları ihlali.");
   const [adminRatings,setAdminRatings] = useState({});
   const [adminLoading,setAdminLoading] = useState(false);
@@ -1548,13 +1550,7 @@ function App() {
         {siteInfo.friendsEnabled!==false&&<button onClick={loadFriends}>♧ <span>Arkadaşlar</span></button>}
         <button className={page==="tournaments"?"active":""} onClick={()=>setPage("tournaments")}>🏆 <span>Turnuvalar</span></button>
         <button onClick={showHistory}>◷ <span>Maç geçmişi</span></button>
-        <button className={page==="practice"?"active":""} onClick={()=>setPage("practice")}>✦ <span>Pratik alanı</span></button>
-        <button onClick={()=>setPage("game")}>♟ <span>Bilgisayara karşı</span></button>
-        <button onClick={()=>setPage("online")}>◎ <span>Online 1v1</span></button>
-        <button onClick={startLocal}>▦ <span>Çevrimdışı 1v1</span></button>
-        <button onClick={showLeaderboard}>♜ <span>Sıralama</span></button>
-        <button onClick={loadFriends}>♧ <span>Arkadaşlar</span></button>
-        <button onClick={showHistory}>◷ <span>Maç geçmişi</span></button>
+        </nav>
       </nav>
       <div className="sidebar-bottom">
         <button onClick={()=>setTheme(theme==="dark"?"light":"dark")}>◐ <span>{theme==="dark"?"Açık tema":"Koyu tema"}</span></button>
@@ -1582,6 +1578,14 @@ function App() {
             <div className="admin-stat-card"><small>Devam eden maç</small><strong>{adminOverview?.stats?.liveMatches??0}</strong><span>{adminOverview?.stats?.waitingRooms??0} bekleyen oda</span></div>
             <div className="admin-stat-card"><small>Toplam maç</small><strong>{adminOverview?.stats?.totalMatches??0}</strong><span>Kaydedilmiş maçlar</span></div>
             <div className="admin-stat-card"><small>Yasaklı hesap</small><strong>{adminOverview?.stats?.bannedUsers??0}</strong><span>{adminOverview?.stats?.activeUsers??0} aktif oyuncu</span></div>
+            <div className="admin-stat-card"><small>Toplam galibiyet</small><strong>{adminOverview?.stats?.totalWins??0}</strong><span>Oyuncu istatistiklerinden</span></div>
+            <div className="admin-stat-card"><small>Toplam mağlubiyet</small><strong>{adminOverview?.stats?.totalLosses??0}</strong><span>Oyuncu istatistiklerinden</span></div>
+            <div className="admin-stat-card"><small>Toplam beraberlik</small><strong>{adminOverview?.stats?.totalDraws??0}</strong><span>Oyuncu istatistiklerinden</span></div>
+            <div className="admin-stat-card"><small>Ortalama ELO</small><strong>{adminOverview?.stats?.averageRating??0}</strong><span>Oyuncu ortalaması</span></div>
+            <div className="admin-stat-card"><small>En yüksek ELO</small><strong>{adminOverview?.stats?.highestRating??0}</strong><span>En iyi puan</span></div>
+            <div className="admin-stat-card"><small>En düşük ELO</small><strong>{adminOverview?.stats?.lowestRating??0}</strong><span>En düşük puan</span></div>
+            <div className="admin-stat-card"><small>Son 30 günde kayıt</small><strong>{adminOverview?.stats?.newUsers30d??0}</strong><span>Yeni hesaplar</span></div>
+            <div className="admin-stat-card"><small>Turnuvalar</small><strong>{adminOverview?.stats?.tournamentCount??0}</strong><span>Oluşturulmuş turnuva</span></div>
           </div>
           <div className="admin-two-column">
             <section className="admin-box"><div className="admin-box-heading"><div><h3>Şu an çevrimiçi oyuncular</h3><small>15 saniyede bir yenilenir</small></div><b>{adminOverview?.onlinePlayers?.length||0}</b></div>
@@ -1605,11 +1609,11 @@ function App() {
         </div>}
         {adminTab==="players"&&<div className="admin-section">
           <form className="admin-box admin-create-user" onSubmit={adminCreateUser}><h3>Yönetici olarak yeni oyuncu hesabı aç</h3><div className="admin-form-grid"><label>Kullanıcı adı<input minLength="3" maxLength="18" required value={newAdminUser.username} onChange={e=>setNewAdminUser(v=>({...v,username:e.target.value}))}/></label><label>E-posta<input type="email" required value={newAdminUser.email} onChange={e=>setNewAdminUser(v=>({...v,email:e.target.value}))}/></label><label>Geçici şifre<input type="password" minLength="8" required value={newAdminUser.password} onChange={e=>setNewAdminUser(v=>({...v,password:e.target.value}))}/></label></div><button className="primary" disabled={adminLoading}>Hesap oluştur</button></form>
-          <div className="admin-toolbar"><label>Oyuncu ara<input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder="Kullanıcı adı veya e-posta…"/></label><label>Ban sebebi<input value={adminBanReason} onChange={e=>setAdminBanReason(e.target.value)} maxLength={300}/></label><div className="admin-count">{adminUsers.length} oyuncu</div></div>
+          <div className="admin-toolbar"><label>Oyuncu ara<input value={adminSearch} onChange={e=>setAdminSearch(e.target.value)} placeholder="Kullanıcı adı veya e-posta…"/></label><label>Durum<select value={adminUserStatusFilter} onChange={e=>setAdminUserStatusFilter(e.target.value)}><option value="all">Tüm hesaplar</option><option value="active">Aktif</option><option value="banned">Yasaklı</option></select></label><label>Sıralama<select value={adminUserSort} onChange={e=>setAdminUserSort(e.target.value)}><option value="rating-desc">En yüksek ELO</option><option value="rating-asc">En düşük ELO</option><option value="newest">En yeni hesap</option><option value="oldest">En eski hesap</option><option value="wins">En çok galibiyet</option></select></label><label>Ban sebebi<input value={adminBanReason} onChange={e=>setAdminBanReason(e.target.value)} maxLength={300}/></label><div className="admin-count">{adminUsers.length} oyuncu</div></div>
           <div className="admin-bulk-actions"><label><input type="checkbox" checked={adminUsers.length>0&&adminUsers.filter(player=>player.username.toLowerCase().includes(adminSearch.trim().toLowerCase())).every(player=>selectedAdminUsers.includes(player.id))} onChange={e=>setSelectedAdminUsers(e.target.checked?adminUsers.filter(player=>player.username.toLowerCase().includes(adminSearch.trim().toLowerCase())).map(player=>player.id):[])} /> Filtrelenenleri seç</label><span>{selectedAdminUsers.length} seçili</span><button className="danger-button" disabled={adminLoading||!selectedAdminUsers.length} onClick={()=>adminBulkBan(true)}>Seçilileri banla</button><button className="secondary" disabled={adminLoading||!selectedAdminUsers.length} onClick={()=>adminBulkBan(false)}>Seçililerin banını kaldır</button></div>
-          <div className="admin-player-list">{adminUsers.filter(player=>(player.username+" "+(player.email||"")).toLowerCase().includes(adminSearch.trim().toLowerCase())).map(player=><div className="admin-player-row" key={player.id}>
+          <div className="admin-player-list">{adminUsers.filter(player=>(player.username+" "+(player.email||"")).toLowerCase().includes(adminSearch.trim().toLowerCase())&&(adminUserStatusFilter==="all"||(adminUserStatusFilter==="banned"?player.banned:!player.banned))).sort((a,b)=>adminUserSort==="rating-asc"?a.rating-b.rating:adminUserSort==="newest"?(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0):adminUserSort==="oldest"?(Date.parse(a.createdAt)||0)-(Date.parse(b.createdAt)||0):adminUserSort==="wins"?(b.wins||0)-(a.wins||0):b.rating-a.rating).map(player=><div className="admin-player-row" key={player.id}>
             <label className="admin-player-select"><input type="checkbox" checked={selectedAdminUsers.includes(player.id)} onChange={e=>setSelectedAdminUsers(ids=>e.target.checked?[...ids,player.id]:ids.filter(id=>id!==player.id))}/></label>
-            <div className="admin-player-info"><b>{player.username}</b><small>{player.email||"E-posta bilgisi yok"} · {player.wins}G {player.losses}M {player.draws}B</small><span className={player.banned?"admin-status banned":"admin-status"}>{player.banned?"Yasaklı":"Aktif"}</span></div>
+            <div className="admin-player-info"><b>{player.username}</b><small>{player.email||"E-posta bilgisi yok"} · {player.wins}G {player.losses}M {player.draws}B</small><small>Kayıt: {player.createdAt?new Date(player.createdAt).toLocaleDateString("tr-TR"):"-"}</small><span className={player.banned?"admin-status banned":"admin-status"}>{player.banned?"Yasaklı":"Aktif"}</span></div>
             <div className="admin-player-rating"><label>ELO<input type="number" min="0" max="100000" value={adminRatings[player.id]??player.rating} onChange={e=>setAdminRatings(values=>({...values,[player.id]:e.target.value}))}/></label><button className="secondary" disabled={adminLoading} onClick={()=>adminSaveRating(player)}>ELO kaydet</button></div>
             <div className="admin-player-actions"><button className="secondary" disabled={adminLoading} onClick={()=>adminEditProfile(player)}>Profili düzenle</button><button className="secondary" disabled={adminLoading} onClick={()=>adminEditStats(player)}>İstatistikleri düzenle</button><button className="secondary" disabled={adminLoading} onClick={()=>adminPlayerTool(player,"message")}>Özel mesaj</button><button className="secondary" disabled={adminLoading} onClick={()=>adminPlayerTool(player,"kick")}>Oturumu kapat</button><button className="secondary" disabled={adminLoading} onClick={()=>adminPlayerTool(player,"reset-password")}>Şifre yenile</button><button className={player.banned?"secondary":"danger-button"} disabled={adminLoading} onClick={()=>adminPlayerAction(player,player.banned?"unban":"ban")}>{player.banned?"Yasağı kaldır":"Banla"}</button><button className="secondary" disabled={adminLoading} onClick={()=>adminResetStats(player)}>İstatistikleri sıfırla</button><button className="danger-button" disabled={adminLoading} onClick={()=>adminDeleteUser(player)}>Hesabı sil</button></div>
           </div>)}
@@ -1689,7 +1693,7 @@ function App() {
         </div>}
       </div>}
       {page==="home"&&<div className="page">
-        <section className="hero"><div><span className="pill">♟ YENİ NESİL SATRANÇ</span><h2>Her hamle<br/><em>bir strateji.</em></h2><p>Arkadaşlarınla yarış, yapay zekâya karşı geliş ve sıralamada yüksel.</p><div className="hero-actions"><button className="primary" onClick={()=>setPage("online")}>Online oyna <b>→</b></button><button className="secondary" onClick={()=>{setPage("game");setBoard(new Chess().fen());setMoves([]);}}>Bilgisayara karşı</button></div></div><div className="hero-art"><div className="hero-orbit">♞</div><div className="hero-caption">THINK TWO MOVES AHEAD</div></div></section>
+        <section className="hero"><div><span className="pill">♟ YENİ NESİL SATRANÇ</span><h2>Her hamle<br/><em>bir strateji.</em></h2><p>Arkadaşlarınla yarış, yapay zekâya karşı geliş ve sıralamada yüksel.</p><div className="hero-actions">{siteInfo.onlineGamesEnabled!==false&&<button className="primary" onClick={()=>setPage("online")}>Online oyna <b>→</b></button>}{siteInfo.aiEnabled!==false&&<button className="secondary" onClick={()=>{setPage("game");setBoard(new Chess().fen());setMoves([]);}}>Bilgisayara karşı</button>}</div></div><div className="hero-art"><div className="hero-orbit">♞</div><div className="hero-caption">THINK TWO MOVES AHEAD</div></div></section>
         {(incomingGameInvites.length>0||acceptedGameInvites.length>0)&&<section className="home-invites">
           <div className="home-invites-heading"><div><span className="eyebrow">ARKADAŞ DAVETLERİ</span><h2>Maç davetlerin</h2></div><span className="invite-count">{incomingGameInvites.length+acceptedGameInvites.length}</span></div>
           {incomingGameInvites.map(invite=><div className="home-invite-row" key={invite.id}>
