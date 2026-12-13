@@ -616,3 +616,24 @@
 .daily-reward-day{display:flex;flex-direction:column;gap:6px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--panel);font-size:12px}
 .daily-reward-day span{font-weight:700}.daily-reward-day.claimed{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
 @media(max-width:650px){.daily-reward-card{align-items:stretch;flex-direction:column}.daily-reward-track{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* Colorful, friendly player profiles */
+.profile-page{display:grid;gap:18px;max-width:1050px;margin:0 auto}
+.profile-hero{display:flex;align-items:center;gap:24px;padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(125deg,#ffdaea 0%,#f1e4ff 48%,#d9f1ff 100%);color:#33243d}
+.profile-big-avatar{width:112px;height:112px;flex:0 0 112px;display:grid;place-items:center;border-radius:50%;font-size:58px;background:linear-gradient(145deg,#fff,#ffe2f0);box-shadow:0 12px 30px #a76e9a35;border:4px solid #fff}
+.profile-big-avatar img,.profile-photo-preview img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.profile-hero-copy h2{font:800 30px Manrope;margin:5px 0;color:#33243d}.profile-hero-copy p{color:#67566f;margin:5px 0 14px}.profile-hero-actions{display:flex;gap:9px;flex-wrap:wrap}.profile-hero .eyebrow{color:#8b6489}
+.profile-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.profile-stat-card{display:grid;gap:7px;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}.profile-stat-card span{font-size:23px}.profile-stat-card small{font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:800}.profile-stat-card b{font-size:24px}.profile-stat-card.pink{background:linear-gradient(145deg,#542d4b,#2a1d35);color:#ffd6ee}.profile-stat-card.gold{background:linear-gradient(145deg,#5b451e,#302619);color:#ffe3a1}.profile-stat-card.blue{background:linear-gradient(145deg,#234b67,#1b2b46);color:#c8eaff}.profile-stat-card.green{background:linear-gradient(145deg,#205b4a,#172f35);color:#c6ffe5}
+.profile-details{display:flex;justify-content:space-between;align-items:center;gap:22px}.profile-details h3{margin:7px 0}.profile-equipped-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.profile-equipped-list span{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:11px;color:var(--muted)}.profile-equipped-list b{color:var(--text)}
+.profile-photo-box{display:grid;justify-items:center;gap:9px;min-width:150px}.profile-photo-preview{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;overflow:hidden;font-size:48px;background:linear-gradient(135deg,#ffd5e9,#cceaff);border:3px solid #fff;box-shadow:0 5px 20px #0002}.profile-photo-box small{max-width:180px;text-align:center;color:var(--muted);font-size:10px}.profile-bottom-actions{display:flex;gap:10px;flex-wrap:wrap}
+.match-player-row .match-avatar{width:46px;height:46px;flex:0 0 46px;font-size:25px;overflow:hidden}.match-player-row .match-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.avatar.avatar-gold-knight,.profile-big-avatar.avatar-gold-knight,.profile-photo-preview.avatar-gold-knight{background:linear-gradient(145deg,#fff1b5,#d89c26);color:#714500}
+.avatar.avatar-royal-king,.profile-big-avatar.avatar-royal-king,.profile-photo-preview.avatar-royal-king{background:linear-gradient(145deg,#f4d8ff,#9a67d8);color:#57228b}
+.avatar.avatar-neon-queen,.profile-big-avatar.avatar-neon-queen,.profile-photo-preview.avatar-neon-queen{background:linear-gradient(145deg,#ffd5ef,#ff77bd);color:#a3236a}
+.avatar.avatar-silver-rook,.profile-big-avatar.avatar-silver-rook,.profile-photo-preview.avatar-silver-rook{background:linear-gradient(145deg,#f4f8ff,#9aaec6);color:#42556d}
+.avatar.avatar-ice-bishop,.profile-big-avatar.avatar-ice-bishop,.profile-photo-preview.avatar-ice-bishop{background:linear-gradient(145deg,#d9faff,#65cbe9);color:#145d79}
+.avatar.avatar-crimson-pawn,.profile-big-avatar.avatar-crimson-pawn,.profile-photo-preview.avatar-crimson-pawn{background:linear-gradient(145deg,#ffd4d8,#f26c82);color:#9c1833}
+.avatar.avatar-emerald-queen,.profile-big-avatar.avatar-emerald-queen,.profile-photo-preview.avatar-emerald-queen{background:linear-gradient(145deg,#d5ffe9,#51c994);color:#116747}
+.avatar.avatar-shadow-knight,.profile-big-avatar.avatar-shadow-knight,.profile-photo-preview.avatar-shadow-knight{background:linear-gradient(145deg,#d8d5e8,#55516e);color:#26233d}
+@media(max-width:700px){.profile-hero{align-items:center;flex-direction:column;text-align:center;padding:22px}.profile-hero-actions{justify-content:center}.profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-details{align-items:stretch;flex-direction:column}.profile-photo-box{align-self:center}}
