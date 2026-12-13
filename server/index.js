@@ -252,7 +252,7 @@ const ratingOf = user => Number.isFinite(Number(user?.rating)) ? Number(user.rat
 function safeUser(u) {
   return { id:u.id, username:u.username, rating:ratingOf(u),
     wins:u.wins||0, losses:u.losses||0, draws:u.draws||0,
-    friends:u.friends||[], friendRequests:u.friendRequests||[], createdAt:u.createdAt };
+    friends:u.friends||[], friendRequests:u.friendRequests||[], createdAt:u.createdAt, lastLoginAt:u.lastLoginAt||null };
 }
 function findUser(db,id) { return db.users.find(u=>u.id===id); }
 function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingOf(u) }; }
@@ -356,7 +356,8 @@ app.post("/api/register", async(req,res)=>{
         throw error;
       }
       const startingRating=Number(readDB().settings?.startingRating);
-      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:Number.isInteger(startingRating)&&startingRating>=100&&startingRating<=2000?startingRating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
+      const createdAt=new Date().toISOString();
+      const created={id:crypto.randomUUID(),username,email,password:passwordHash,rating:Number.isInteger(startingRating)&&startingRating>=100&&startingRating<=2000?startingRating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt,lastLoginAt:createdAt};
       db.users.push(created);
       writeDB(db);
       return created;
@@ -373,6 +374,8 @@ app.post("/api/login",async(req,res)=>{
   const user=db.users.find(u=>u.username.toLowerCase()===String(login||"").toLowerCase()||u.email.toLowerCase()===String(login||"").toLowerCase());
   if(!user||!await bcrypt.compare(password||"",user.password))return res.status(401).json({error:"Kullanıcı adı/e-posta veya şifre hatalı."});
   if(user.banned)return res.status(403).json({error:"Yasaklandın. "+(user.banReason||"Bu hesap yönetici tarafından yasaklandı."),banned:true,reason:user.banReason||""});
+  user.lastLoginAt=new Date().toISOString();
+  writeDB(db);
   const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
   res.json({token,user:safeUser(user)});
 });
@@ -406,7 +409,7 @@ app.post("/api/admin/users",adminAuth,async(req,res)=>{
   const db=readDB();
   if(db.users.some(user=>user.username.toLowerCase()===username.toLowerCase()||user.email.toLowerCase()===email))return res.status(409).json({error:"Kullanıcı adı veya e-posta kullanımda."});
   const passwordHash=await bcrypt.hash(password,12),rating=Number(db.settings?.startingRating)||200;
-  const user={id:crypto.randomUUID(),username,email,password:passwordHash,rating,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
+  const user={id:crypto.randomUUID(),username,email,password:passwordHash,rating,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString(),lastLoginAt:null};
   db.users.push(user);writeDB(db);recordAdminAction("user_created",{id:user.id,username});
   res.json({ok:true,user:{...safeUser(user),email,banned:false,banReason:""}});
 });
@@ -436,7 +439,7 @@ app.post("/api/admin/users/bulk-ban",adminAuth,(req,res)=>{
   res.json({ok:true,count:changed});
 });
 app.get("/api/admin/users",adminAuth,(req,res)=>{
-  const users=readDB().users.map(user=>({...safeUser(user),email:user.email||"",banned:!!user.banned,banReason:user.banReason||"",bannedAt:user.bannedAt||null}));
+  const users=readDB().users.map(user=>({...safeUser(user),email:user.email||"",lastLoginAt:user.lastLoginAt||null,banned:!!user.banned,banReason:user.banReason||"",bannedAt:user.bannedAt||null}));
   res.json({users});
 });
 function adminOnlinePlayers(){
