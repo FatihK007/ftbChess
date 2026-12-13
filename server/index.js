@@ -21,7 +21,7 @@ const defaultSettings = () => ({
   profileEnabled:true, showOnlinePlayers:true, maxPublicRooms:100, welcomeMessage:""
 });
 const defaultAnalytics = () => ({ pageViews:0, uniqueVisitors:0, visitorIds:[], daily:{} });
-const defaultEconomy = () => ({ winReward:10, drawReward:2, firstPrize:50000, secondPrize:25000, thirdPrize:12000 });
+const defaultEconomy = () => ({ winReward:80, drawReward:40, lossReward:10, firstPrize:1200, secondPrize:800, thirdPrize:500, fourthPrize:300, fifthPrize:200, streak3Reward:100, streak5Reward:225, streak10Reward:450, dailyRewards:[40,60,80,100,140,180,250] });
 const defaultMarket = () => [
   {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Altın işlemeli at profil görseli.",price:900,icon:"♞",preview:"gold",active:true},
   {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Kraliyet tarzı şah profil görseli.",price:1350,icon:"♚",preview:"royal",active:true},
@@ -66,6 +66,8 @@ function ensureEconomyData(db){
     if(!existing){db.marketProducts.push(product);changed=true;}
     else if(existing.price!==product.price){existing.price=product.price;changed=true;}
   }
+  if(!db.rewardBalanceMigrationV1){db.economy={...db.economy,...defaultEconomy()};db.rewardBalanceMigrationV1=true;changed=true;}
+  if(!Array.isArray(db.economy.dailyRewards)||db.economy.dailyRewards.length!==7){db.economy.dailyRewards=defaultEconomy().dailyRewards;changed=true;}
   if(!Array.isArray(db.coinTransactions)){db.coinTransactions=[];changed=true;}
   for(const user of db.users||[]){
     if(!Number.isFinite(Number(user.coins))){user.coins=0;changed=true;}
@@ -363,8 +365,19 @@ function updateResult(room, chess, forcedWinner=null) {
   db.matches.unshift({id:matchId,roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString()});
   ensureEconomyData(db);
   const winner=result==="white"?white:result==="black"?black:null;
-  if(winner)addCoins(db,winner,Number(db.economy.winReward??10),"match_win",{matchId,opponent:(winner.id===white.id?black.username:white.username),roomCode:room.code});
-  else {addCoins(db,white,Number(db.economy.drawReward??2),"match_draw",{matchId,roomCode:room.code});addCoins(db,black,db.economy.drawReward||2,"match_draw",{matchId,roomCode:room.code});}
+  if(winner){
+    const loser=winner.id===white.id?black:white;
+    addCoins(db,winner,Number(db.economy.winReward??80),"match_win",{matchId,opponent:loser.username,roomCode:room.code});
+    addCoins(db,loser,Number(db.economy.lossReward??10),"match_loss",{matchId,opponent:winner.username,roomCode:room.code});
+    winner.winStreak=(Number(winner.winStreak)||0)+1;loser.winStreak=0;
+    const streakRewards={3:Number(db.economy.streak3Reward)||0,5:Number(db.economy.streak5Reward)||0,10:Number(db.economy.streak10Reward)||0};
+    const streakBonus=streakRewards[winner.winStreak]||0;
+    if(streakBonus)addCoins(db,winner,streakBonus,"win_streak_bonus",{matchId,streak:winner.winStreak,roomCode:room.code});
+  } else {
+    addCoins(db,white,Number(db.economy.drawReward??40),"match_draw",{matchId,roomCode:room.code});
+    addCoins(db,black,Number(db.economy.drawReward??40),"match_draw",{matchId,roomCode:room.code});
+    white.winStreak=0;black.winStreak=0;
+  }
   db.matches=db.matches.slice(0,5000); writeDB(db);
   room.result=result;
 }
@@ -556,6 +569,26 @@ app.get("/api/admin/overview",adminAuth,(req,res)=>{
     daily:Object.entries(analytics.daily||{}).sort(([a],[b])=>a.localeCompare(b)).slice(-14).map(([date,value])=>({date,views:Number(value.views)||0,uniqueVisitors:Number(value.uniqueVisitors)||0}))
   });
 });
+app.get("/api/daily-reward",auth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id);
+  const state=user.dailyReward||{lastClaimAt:null,streak:0};
+  const elapsed=state.lastClaimAt?Date.now()-Date.parse(state.lastClaimAt):Infinity;
+  const canClaim=elapsed>=86400000;
+  const nextDay=elapsed>172800000?1:((Number(state.streak)||0)%7)+1;
+  res.json({canClaim,streak:Number(state.streak)||0,nextDay,reward:db.economy.dailyRewards[nextDay-1],rewards:db.economy.dailyRewards,nextClaimAt:state.lastClaimAt?new Date(Date.parse(state.lastClaimAt)+86400000).toISOString():null});
+});
+app.post("/api/daily-reward/claim",auth,(req,res)=>{
+  const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id);
+  const state=user.dailyReward||{lastClaimAt:null,streak:0};
+  const now=Date.now(),elapsed=state.lastClaimAt?now-Date.parse(state.lastClaimAt):Infinity;
+  if(elapsed<86400000)return res.status(429).json({error:"Günlük ödülünü zaten aldın. Süre dolunca tekrar gelebilirsin.",nextClaimAt:new Date(Date.parse(state.lastClaimAt)+86400000).toISOString()});
+  const streak=elapsed>172800000?1:((Number(state.streak)||0)%7)+1;
+  const reward=Number(db.economy.dailyRewards[streak-1])||0;
+  const claimedAt=new Date(now).toISOString();
+  user.dailyReward={lastClaimAt:claimedAt,streak};
+  addCoins(db,user,reward,"daily_reward",{day:streak,referenceId:"daily:"+user.id+":"+claimedAt.slice(0,10)});
+  writeDB(db);res.json({ok:true,reward,streak,coins:user.coins,nextClaimAt:new Date(now+86400000).toISOString()});
+});
 app.get("/api/market",auth,(req,res)=>{
   const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id);
   const now=Date.now();if(user.membership?.expiresAt&&Date.parse(user.membership.expiresAt)<=now)user.membership=null;
@@ -600,9 +633,10 @@ app.get("/api/admin/economy",adminAuth,(req,res)=>{
 });
 app.patch("/api/admin/economy",adminAuth,(req,res)=>{
   const db=readDB();ensureEconomyData(db);
-  for(const key of ["winReward","drawReward","firstPrize","secondPrize","thirdPrize"]){
+  for(const key of ["winReward","drawReward","lossReward","firstPrize","secondPrize","thirdPrize","fourthPrize","fifthPrize","streak3Reward","streak5Reward","streak10Reward"]){
     if(req.body?.[key]!==undefined){const value=Number(req.body[key]);if(!Number.isSafeInteger(value)||value<0||value>10000000)return res.status(400).json({error:"Ödül değerleri 0 ile 10.000.000 arasında tam sayı olmalı."});db.economy[key]=value;}
   }
+  if(req.body?.dailyRewards!==undefined){const rewards=req.body.dailyRewards;if(!Array.isArray(rewards)||rewards.length!==7||rewards.some(value=>!Number.isSafeInteger(Number(value))||Number(value)<0||Number(value)>10000000))return res.status(400).json({error:"Günlük ödüller 7 adet, 0 ile 10.000.000 arasında tam sayı olmalı."});db.economy.dailyRewards=rewards.map(Number);}
   writeDB(db);recordAdminAction("economy_settings_updated",db.economy);res.json({ok:true,settings:db.economy});
 });
 app.post("/api/admin/economy/grant",adminAuth,(req,res)=>{
@@ -643,9 +677,9 @@ app.post("/api/admin/tournaments/:id/award",adminAuth,(req,res)=>{
     else if(pairing.result==="draw"){if(white)white.points+=0.5;if(black)black.points+=0.5;completedPairings++;}
   }
   if(completedPairings===0)return res.status(400).json({error:"Önce turnuva maçlarının sonuçlarını kaydetmelisin."});
-  const placements=[...standings.values()].sort((a,b)=>b.points-a.points||(Number(b.rating)||0)-(Number(a.rating)||0)).slice(0,3);
-  if(placements.length!==3)return res.status(400).json({error:"Ödül dağıtımı için en az üç turnuva oyuncusu gerekli."});
-  const prizeKeys=["firstPrize","secondPrize","thirdPrize"];
+  const placements=[...standings.values()].sort((a,b)=>b.points-a.points||(Number(b.rating)||0)-(Number(a.rating)||0)).slice(0,5);
+  if(placements.length<3)return res.status(400).json({error:"Ödül dağıtımı için en az üç turnuva oyuncusu gerekli."});
+  const prizeKeys=["firstPrize","secondPrize","thirdPrize","fourthPrize","fifthPrize"];
   placements.forEach((placement,index)=>{const player=findUser(db,placement.id);addCoins(db,player,db.economy[prizeKeys[index]],"tournament_prize",{tournamentId:tournament.id,place:index+1,referenceId:"tournament:"+tournament.id+":"+player.id});});
   tournament.prizesDistributed=true;tournament.prizesDistributedAt=new Date().toISOString();tournament.status="finished";
   tournament.finalStandings=placements.map((player,index)=>({id:player.id,username:player.username,points:player.points,place:index+1}));
@@ -795,7 +829,7 @@ app.delete("/api/admin/tournaments/:id",adminAuth,(req,res)=>{
 });
 app.get("/api/tournaments",(_,res)=>{
   const db=readDB(),economy=defaultEconomy();Object.assign(economy,db.economy||{});
-  const tournaments=(db.tournaments||[]).map(({id,name,format,maxPlayers,status,players,createdAt,startAt,prizesDistributed})=>({id,name,format,maxPlayers,status,players:(players||[]).length,createdAt,startAt,prizesDistributed,prizes:{firstPrize:economy.firstPrize,secondPrize:economy.secondPrize,thirdPrize:economy.thirdPrize}}));
+  const tournaments=(db.tournaments||[]).map(({id,name,format,maxPlayers,status,players,createdAt,startAt,prizesDistributed})=>({id,name,format,maxPlayers,status,players:(players||[]).length,createdAt,startAt,prizesDistributed,prizes:{firstPrize:economy.firstPrize,secondPrize:economy.secondPrize,thirdPrize:economy.thirdPrize,fourthPrize:economy.fourthPrize,fifthPrize:economy.fifthPrize}}));
   res.json({tournaments});
 });
 app.post("/api/tournaments/:id/register",auth,(req,res)=>{
@@ -1266,7 +1300,7 @@ io.on("connection",socket=>{
       if(winner==="white"){white.wins=(white.wins||0)+1;black.losses=(black.losses||0)+1;}else{black.wins=(black.wins||0)+1;white.losses=(white.losses||0)+1;}
       const matchId=crypto.randomUUID();
       db.matches.unshift({id:matchId,roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result:winner,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString(),resignation:true});
-      ensureEconomyData(db);addCoins(db,winner==="white"?white:black,db.economy.winReward||10,"match_win",{matchId,roomCode:room.code,resignation:true});
+      ensureEconomyData(db);const winnerUser=winner==="white"?white:black,loserUser=winner==="white"?black:white;addCoins(db,winnerUser,Number(db.economy.winReward??80),"match_win",{matchId,roomCode:room.code,resignation:true});addCoins(db,loserUser,Number(db.economy.lossReward??10),"match_loss",{matchId,roomCode:room.code,resignation:true});winnerUser.winStreak=(Number(winnerUser.winStreak)||0)+1;loserUser.winStreak=0;const streakRewards={3:Number(db.economy.streak3Reward)||0,5:Number(db.economy.streak5Reward)||0,10:Number(db.economy.streak10Reward)||0};const streakBonus=streakRewards[winnerUser.winStreak]||0;if(streakBonus)addCoins(db,winnerUser,streakBonus,"win_streak_bonus",{matchId,streak:winnerUser.winStreak,roomCode:room.code,resignation:true});
       writeDB(db);room.result=winner;room.resultSaved=true;
     }
     io.to(room.code).emit("room:update",{...roomView(room),result:room.result||null});
