@@ -775,6 +775,15 @@ app.get("/api/matches",auth,(req,res)=>{
   const db=readDB(), matches=db.matches.filter(m=>m.white.id===req.user.id||m.black.id===req.user.id).slice(0,100);
   res.json({matches});
 });
+app.get("/api/users/search",auth,(req,res)=>{
+  const query=String(req.query.q||"").trim().toLowerCase();
+  if(query.length<2)return res.json({users:[]});
+  const db=readDB(),me=findUser(db,req.user.id),friends=new Set(me?.friends||[]),incoming=new Set(me?.friendRequests||[]);
+  const users=(db.users||[]).filter(user=>user.id!==req.user.id&&!user.banned&&String(user.username||"").toLowerCase().includes(query))
+    .sort((a,b)=>Number(b.username.toLowerCase().startsWith(query))-Number(a.username.toLowerCase().startsWith(query))||a.username.localeCompare(b.username))
+    .slice(0,8).map(user=>({...publicPlayer(user),friend:friends.has(user.id),requestPending:incoming.has(user.id)}));
+  res.json({users});
+});
 app.get("/api/friends",auth,(req,res)=>{
   if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
   const db=readDB(), me=findUser(db,req.user.id);
@@ -784,14 +793,16 @@ app.get("/api/friends",auth,(req,res)=>{
 });
 app.post("/api/friends/request",auth,(req,res)=>{
   if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
-  const {username}=req.body||{},db=readDB(),me=findUser(db,req.user.id);
-  const target=db.users.find(u=>u.username.toLowerCase()===String(username||"").toLowerCase());
+  const {username,userId}=req.body||{},db=readDB(),me=findUser(db,req.user.id);
+  const target=userId?findUser(db,String(userId)):db.users.find(u=>u.username.toLowerCase()===String(username||"").trim().toLowerCase());
   if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
-  if(target.id===me.id)return res.status(400).json({error:"Kendine arkadaşlık isteği gönderemezsin."});
+  if(!me||target.id===me.id)return res.status(400).json({error:"Kendine arkadaşlık isteği gönderemezsin."});
+  if(target.banned)return res.status(404).json({error:"Oyuncu bulunamadı."});
   if((me.friends||[]).includes(target.id))return res.status(409).json({error:"Bu oyuncu zaten arkadaşın."});
   target.friendRequests=target.friendRequests||[];
-  if(!target.friendRequests.includes(me.id))target.friendRequests.push(me.id);
-  writeDB(db);res.json({ok:true,message:"Arkadaşlık isteği gönderildi."});
+  if(target.friendRequests.includes(me.id))return res.status(409).json({error:"Bu oyuncuya zaten arkadaşlık isteği gönderdin."});
+  target.friendRequests.push(me.id);
+  writeDB(db);res.json({ok:true,message:target.username+" kullanıcısına arkadaşlık isteği gönderildi."});
 });
 app.post("/api/friends/accept",auth,(req,res)=>{
   if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
