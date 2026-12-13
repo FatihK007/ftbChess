@@ -342,8 +342,8 @@ function updateResult(room, chess, forcedWinner=null) {
   db.matches.unshift({id:matchId,roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString()});
   ensureEconomyData(db);
   const winner=result==="white"?white:result==="black"?black:null;
-  if(winner)addCoins(db,winner,db.economy.winReward||10,"match_win",{matchId,opponent:(winner.id===white.id?black.username:white.username),roomCode:room.code});
-  else {addCoins(db,white,db.economy.drawReward||2,"match_draw",{matchId,roomCode:room.code});addCoins(db,black,db.economy.drawReward||2,"match_draw",{matchId,roomCode:room.code});}
+  if(winner)addCoins(db,winner,Number(db.economy.winReward??10),"match_win",{matchId,opponent:(winner.id===white.id?black.username:white.username),roomCode:room.code});
+  else {addCoins(db,white,Number(db.economy.drawReward??2),"match_draw",{matchId,roomCode:room.code});addCoins(db,black,db.economy.drawReward||2,"match_draw",{matchId,roomCode:room.code});}
   db.matches=db.matches.slice(0,5000); writeDB(db);
   room.result=result;
 }
@@ -563,6 +563,7 @@ app.post("/api/profile/avatar",auth,(req,res)=>{
   if(!membership||!["pro","premium"].includes(membership.tier)||Date.parse(membership.expiresAt)<=Date.now())return res.status(403).json({error:"Fotoğraf yüklemek için aktif ftb Pro veya ftb Premium üyeliği gerekli."});
   const data=String(req.body?.data||"");
   if(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(data)||data.length>1400000)return res.status(400).json({error:"PNG, JPG, WEBP veya GIF biçiminde en fazla 1 MB fotoğraf yükleyebilirsin."});
+  if(data.startsWith("data:image/gif")&&membership.tier!=="premium")return res.status(403).json({error:"GIF profil fotoğrafı ftb Premium ayrıcalığıdır."});
   user.avatar=data;writeDB(db);res.json({ok:true,avatar:user.avatar});
 });
 app.post("/api/profile/equip",auth,(req,res)=>{
