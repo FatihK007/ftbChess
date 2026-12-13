@@ -4,7 +4,8 @@ import { io } from "socket.io-client";
 
 const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ftbchess.onrender.com" : "http://localhost:3001")).replace(/\/+$/, "");
 const TOKEN_KEY = "ftbchess_token";
-const avatarProductIcons = {"avatar-gold-knight":"♞","avatar-royal-king":"♚","avatar-neon-queen":"♛"};\nconst pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
+const avatarProductIcons = {"avatar-gold-knight":"♞","avatar-royal-king":"♚","avatar-neon-queen":"♛"};
+const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
 const squareNames = "abcdefgh";
 const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
 const PRACTICE_EXERCISES = [
@@ -1664,7 +1665,8 @@ function App() {
         <button onClick={startLocal}>▦ <span>Çevrimdışı 1v1</span></button>
         {siteInfo.leaderboardEnabled!==false&&<button onClick={showLeaderboard}>♜ <span>Sıralama</span></button>}
         {siteInfo.friendsEnabled!==false&&<button onClick={loadFriends}>♧ <span>Arkadaşlar</span></button>}
-        <button className={page==="tournaments"?"active":""} onClick={()=>setPage("tournaments")}>🏆 <span>Turnuvalar</span></button>\n        <button className={page==="market"?"active":""} onClick={loadMarket}>🛍 <span>Market</span></button>
+        <button className={page==="tournaments"?"active":""} onClick={()=>setPage("tournaments")}>🏆 <span>Turnuvalar</span></button>
+        <button className={page==="market"?"active":""} onClick={loadMarket}>🛍 <span>Market</span></button>
         <button onClick={showHistory}>◷ <span>Maç geçmişi</span></button>
       </nav>
       <div className="sidebar-bottom">
