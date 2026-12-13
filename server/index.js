@@ -414,6 +414,19 @@ app.get("/api/admin/matches",adminAuth,(req,res)=>{
   const limit=Math.min(200,Math.max(1,Number(req.query.limit)||100));
   res.json({matches:(readDB().matches||[]).slice(0,limit)});
 });
+app.delete("/api/admin/matches/:id",adminAuth,(req,res)=>{
+  const db=readDB(),before=(db.matches||[]).length;
+  db.matches=(db.matches||[]).filter(match=>match.id!==req.params.id);
+  if(db.matches.length===before)return res.status(404).json({error:"Maç kaydı bulunamadı."});
+  writeDB(db);res.json({ok:true});
+});
+app.delete("/api/admin/rooms/:code",adminAuth,(req,res)=>{
+  const code=String(req.params.code||"").toUpperCase(),room=activeRooms.get(code);
+  if(!room)return res.status(404).json({error:"Oda bulunamadı veya zaten kapatılmış."});
+  io.to(code).emit("room:error","Oda yönetici tarafından kapatıldı.");
+  activeRooms.delete(code);
+  res.json({ok:true,code});
+});
 app.delete("/api/admin/users/:id",adminAuth,(req,res)=>{
   const db=readDB(),target=findUser(db,req.params.id);
   if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
