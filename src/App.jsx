@@ -61,6 +61,9 @@ function App() {
   const [adminSettings,setAdminSettings] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",startingRating:200,onlineGamesEnabled:true,publicRoomsEnabled:true,friendsEnabled:true,invitesEnabled:true,chatEnabled:true,leaderboardEnabled:true,practiceEnabled:true,aiEnabled:true,profileEnabled:true,showOnlinePlayers:true,maxPublicRooms:100,welcomeMessage:""});
   const [adminTournaments,setAdminTournaments] = useState([]);
   const [adminLogs,setAdminLogs] = useState([]);
+  const [adminActivity,setAdminActivity] = useState([]);
+  const [adminActivityUsers,setAdminActivityUsers] = useState([]);
+  const [adminActivityOnlineCount,setAdminActivityOnlineCount] = useState(0);
   const [adminSecurity,setAdminSecurity] = useState({blockedAddresses:0,failedAttempts:0,lockedUntil:null,adminSessionHours:8});
   const [newTournament,setNewTournament] = useState({name:"",format:"swiss",maxPlayers:32,startAt:""});
   const [adminBroadcastMessage,setAdminBroadcastMessage] = useState("");
@@ -636,7 +639,7 @@ function App() {
       if(socketRef.current===s) socketRef.current=null;
     };
   },[token]);
-  function logout(){currentRoomCode.current=null;localStorage.removeItem(TOKEN_KEY);setToken("");setUser(null);setPage("home");roomRef.current=null;setRoom(null);setChatMessages([]);}
+  function logout(){if(token)fetch(API+"/api/logout",{method:"POST",headers:{Authorization:"Bearer "+token}}).catch(()=>{});currentRoomCode.current=null;localStorage.removeItem(TOKEN_KEY);setToken("");setUser(null);setPage("home");roomRef.current=null;setRoom(null);setChatMessages([]);}
   async function adminLogin(e){
     e.preventDefault();
     setAdminLoading(true);
@@ -652,6 +655,16 @@ function App() {
     }catch(error){setAdminMessage(error.message);}
     finally{setAdminLoading(false);}
   }
+  async function loadAdminActivity(){
+    if(!adminToken)return;
+    try{const response=await fetch(API+"/api/admin/activity?limit=200",{headers:{Authorization:"Bearer "+adminToken}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Hesap hareketleri yüklenemedi.");setAdminActivity(data.activity||[]);setAdminActivityUsers(data.users||[]);setAdminActivityOnlineCount(data.onlineCount||0);}catch(error){setAdminMessage(error.message);}
+  }
+  useEffect(()=>{
+    if(page!=="admin"||!adminToken)return;
+    loadAdminActivity();
+    const timer=window.setInterval(loadAdminActivity,15000);
+    return ()=>window.clearInterval(timer);
+  },[page,adminToken]);
   async function loadAdminUsers(){
     if(!adminToken)return;
     setAdminLoading(true);
@@ -1572,7 +1585,7 @@ function App() {
       {page==="admin"&&<div className="page admin-page">
         <section className="admin-hero"><div><span className="eyebrow">YÖNETİM MERKEZİ</span><h2>ftbChess kontrol merkezi</h2><p>Oyuncuları, maçları, ziyaretçileri ve sitenin çalışma ayarlarını buradan yönet.</p></div><button className="secondary" onClick={loadAdminUsers} disabled={adminLoading}>↻ Tüm verileri yenile</button></section>
         <nav className="admin-tabs">
-          {[["overview","Genel bakış"],["players","Oyuncular"],["matches","Maçlar"],["tournaments","Turnuvalar"],["tools","Toplu işlemler"],["settings","Site ayarları"],["backup","Yedekleme"],["security","Güvenlik"],["logs","İşlem kayıtları"]].map(([key,label])=><button key={key} className={adminTab===key?"active":""} onClick={()=>setAdminTab(key)}>{label}</button>)}
+          {[["overview","Genel bakış"],["activity","Canlı hareketler"],["players","Oyuncular"],["matches","Maçlar"],["tournaments","Turnuvalar"],["tools","Toplu işlemler"],["settings","Site ayarları"],["backup","Yedekleme"],["security","Güvenlik"],["logs","İşlem kayıtları"]].map(([key,label])=><button key={key} className={adminTab===key?"active":""} onClick={()=>setAdminTab(key)}>{label}</button>)}
         </nav>
         {adminMessage&&<p className="admin-message">{adminMessage}</p>}
         {adminTab==="overview"&&<div className="admin-section">
@@ -1670,6 +1683,7 @@ function App() {
           <section className="admin-box"><h3>Yönetici giriş güvenliği</h3><div className="admin-stat-grid"><div className="admin-stat-card"><small>Geçici olarak kilitlenen IP</small><strong>{adminSecurity.blockedAddresses||0}</strong></div><div className="admin-stat-card"><small>Başarısız deneme sayısı</small><strong>{adminSecurity.failedAttempts||0}</strong></div><div className="admin-stat-card"><small>Yönetici oturumu</small><strong>{adminSecurity.adminSessionHours||8} saat</strong></div></div><p className="muted">IP adreslerini göstermiyorum; panel yalnızca güvenlik sayaçlarını gösterir.</p><button className="secondary" disabled={adminLoading} onClick={adminClearSecurityLocks}>Geçici giriş kilitlerini temizle</button></section>
           <section className="admin-box"><h3>Sunucu durumu</h3><div className="admin-two-column"><div className="admin-list-row"><b>Çalışma süresi</b><span>{Math.floor((adminOverview?.system?.uptimeSeconds||0)/3600)} saat</span></div><div className="admin-list-row"><b>RAM kullanımı</b><span>{adminOverview?.system?.memoryMb||0} MB</span></div><div className="admin-list-row"><b>Node sürümü</b><span>{adminOverview?.system?.nodeVersion||"-"}</span></div><div className="admin-list-row"><b>Bağlı soket</b><span>{adminOverview?.system?.sockets||0}</span></div></div></section>
         </div>}
+        {adminTab==="activity"&&<section className="admin-box admin-activity-panel"><div className="admin-box-heading"><div><h3>Canlı oyuncu ve hesap hareketleri</h3><small>Giriş, çıkış ve yeni hesap kayıtları · 15 saniyede bir yenilenir</small></div><div className="activity-live-count"><i/>{adminActivityOnlineCount} çevrimiçi</div></div><div className="admin-activity-summary"><div><small>Şu an çevrimiçi</small><strong>{adminActivityOnlineCount}</strong></div><div><small>Toplam hesap</small><strong>{adminActivityUsers.length}</strong></div><div><small>Son hareket</small><strong>{adminActivity.length}</strong></div></div><h4>Şu an çevrimiçi oyuncular</h4><div className="admin-activity-users">{adminActivityUsers.filter(item=>item.online).map(item=><div className="admin-activity-user" key={item.id}><span className="activity-dot"/><b>{item.username}</b><small>{item.rating} ELO</small><time>Son giriş: {item.lastLoginAt?new Date(item.lastLoginAt).toLocaleString("tr-TR"):"-"}</time></div>)}{!adminActivityOnlineCount&&<p className="muted">Şu anda çevrimiçi oyuncu yok.</p>}</div><h4>Hesap hareketleri</h4><div className="admin-activity-feed">{adminActivity.map(item=><div className="admin-activity-event" key={item.id}><span className={"activity-type "+item.type}>{item.type==="login"?"↪":item.type==="logout"?"↩":"＋"}</span><div><b>{item.username}</b><small>{item.type==="login"?"Hesabına giriş yaptı":item.type==="logout"?"Hesabından çıkış yaptı":"Yeni hesap oluşturuldu"}{item.details?.source==="admin"?" · Yönetici tarafından":item.details?.source==="registration"?" · Kayıt formundan":""}</small></div><time>{item.at?new Date(item.at).toLocaleString("tr-TR"):"-"}</time></div>)}{!adminActivity.length&&<p className="muted">Henüz hesap hareketi kaydı yok. Yeni girişler ve kayıtlar burada görünecek.</p>}</div><button className="secondary" onClick={loadAdminActivity}>↻ Şimdi yenile</button></section>}
         {adminTab==="logs"&&<section className="admin-box"><div className="admin-box-heading"><div><h3>Yönetici işlem kayıtları</h3><small>Son 150 yönetim işlemi</small></div><b>{adminLogs.length}</b></div>
           {(adminLogs||[]).map(log=><div className="admin-log-row" key={log.id}><div><b>{log.action}</b><small>{JSON.stringify(log.details||{})}</small></div><time>{log.at?new Date(log.at).toLocaleString("tr-TR"):"-"}</time></div>)}
           {!adminLogs.length&&<p className="muted">Henüz yönetici işlem kaydı yok.</p>}
