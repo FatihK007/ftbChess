@@ -23,32 +23,32 @@ const defaultSettings = () => ({
 const defaultAnalytics = () => ({ pageViews:0, uniqueVisitors:0, visitorIds:[], daily:{} });
 const defaultEconomy = () => ({ winReward:10, drawReward:2, firstPrize:50000, secondPrize:25000, thirdPrize:12000 });
 const defaultMarket = () => [
-  {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Altın işlemeli at profil görseli.",price:1200,icon:"♞",preview:"gold",active:true},
-  {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Kraliyet tarzı şah profil görseli.",price:1800,icon:"♚",preview:"royal",active:true},
-  {id:"avatar-neon-queen",name:"Neon Vezir",category:"avatar",description:"Neon ışıklı vezir profil görseli.",price:2200,icon:"♛",preview:"neon",active:true},
-  {id:"avatar-silver-rook",name:"Gümüş Kale",category:"avatar",description:"Gümüş zırhlı kale profil simgesi.",price:1400,icon:"♜",preview:"silver",active:true},
-  {id:"avatar-ice-bishop",name:"Buz Fili",category:"avatar",description:"Buz kristali görünümlü fil.",price:1700,icon:"♝",preview:"ice",active:true},
-  {id:"avatar-crimson-pawn",name:"Kızıl Piyon",category:"avatar",description:"Kızıl tonlarda piyon profil simgesi.",price:900,icon:"♟",preview:"crimson",active:true},
-  {id:"avatar-emerald-queen",name:"Zümrüt Vezir",category:"avatar",description:"Zümrüt yeşili özel vezir simgesi.",price:2600,icon:"♛",preview:"emerald",active:true},
-  {id:"avatar-shadow-knight",name:"Gölge At",category:"avatar",description:"Karanlık temalı at profil simgesi.",price:2300,icon:"♞",preview:"shadow",active:true},
-  {id:"frame-gold",name:"Altın Profil Çerçevesi",category:"frame",description:"Profiline altın çerçeve ekler.",price:2500,icon:"🏅",active:true},
-  {id:"frame-diamond",name:"Elmas Profil Çerçevesi",category:"frame",description:"Parlak elmas profil çerçevesi.",price:5000,icon:"💎",active:true},
-  {id:"frame-flame",name:"Alev Çerçeve",category:"frame",description:"Kızıl alev efektli profil çerçevesi.",price:4200,icon:"🔥",active:true},
-  {id:"frame-ice",name:"Buz Çerçeve",category:"frame",description:"Buz mavisi parıltılı profil çerçevesi.",price:4200,icon:"❄️",active:true},
-  {id:"theme-wood",name:"Klasik Ahşap Tahta",category:"board",description:"Sıcak ahşap tonlarında satranç tahtası.",price:1500,icon:"🪵",active:true},
-  {id:"theme-neon",name:"Neon Gece Tahtası",category:"board",description:"Neon mavi ve mor satranç tahtası.",price:3500,icon:"🌌",active:true},
-  {id:"theme-marble",name:"Mermer Tahta",category:"board",description:"Mermer dokulu özel satranç tahtası.",price:4500,icon:"🏛️",active:true},
-  {id:"theme-sunset",name:"Gün Batımı Tahtası",category:"board",description:"Turuncu ve bordo gün batımı renkleri.",price:3800,icon:"🌇",active:true},
-  {id:"theme-emerald",name:"Zümrüt Tahta",category:"board",description:"Yeşil tonlarda özel satranç tahtası.",price:4200,icon:"💚",active:true},
-  {id:"theme-arctic",name:"Kutup Tahtası",category:"board",description:"Buz ve kar tonlarında satranç tahtası.",price:4200,icon:"🧊",active:true},
-  {id:"pieces-crystal",name:"Kristal Taş Seti",category:"pieces",description:"Kristal görünümlü satranç taşları.",price:3000,icon:"🔮",active:true},
-  {id:"pieces-royal",name:"Kraliyet Taş Seti",category:"pieces",description:"Klasik kraliyet satranç taşları.",price:4000,icon:"👑",active:true},
-  {id:"pieces-obsidian",name:"Obsidyen Taş Seti",category:"pieces",description:"Siyah obsidyen görünümlü taşlar.",price:4800,icon:"🖤",active:true},
-  {id:"pieces-silver",name:"Gümüş Taş Seti",category:"pieces",description:"Parlak gümüş görünümlü taşlar.",price:4800,icon:"⚪",active:true},
-  {id:"effect-checkmate",name:"Şah Mat Efekti",category:"effect",description:"Şah mat anında özel görsel efekt.",price:2800,icon:"✨",active:true},
-  {id:"effect-victory",name:"Zafer Animasyonu",category:"effect",description:"Galibiyet ekranında özel animasyon.",price:3200,icon:"🎉",active:true},
-  {id:"effect-check-warning",name:"Şah Uyarı Efekti",category:"effect",description:"Şah çekildiğinde özel uyarı görünümü.",price:2600,icon:"⚡",active:true},
-  {id:"effect-streak",name:"Seri Galibiyet Efekti",category:"effect",description:"Galibiyet ekranında seri zafer parıltısı.",price:3900,icon:"🏆",active:true},
+  {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Altın işlemeli at profil görseli.",price:600,icon:"♞",preview:"gold",active:true},
+  {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Kraliyet tarzı şah profil görseli.",price:900,icon:"♚",preview:"royal",active:true},
+  {id:"avatar-neon-queen",name:"Neon Vezir",category:"avatar",description:"Neon ışıklı vezir profil görseli.",price:1100,icon:"♛",preview:"neon",active:true},
+  {id:"avatar-silver-rook",name:"Gümüş Kale",category:"avatar",description:"Gümüş zırhlı kale profil simgesi.",price:700,icon:"♜",preview:"silver",active:true},
+  {id:"avatar-ice-bishop",name:"Buz Fili",category:"avatar",description:"Buz kristali görünümlü fil.",price:850,icon:"♝",preview:"ice",active:true},
+  {id:"avatar-crimson-pawn",name:"Kızıl Piyon",category:"avatar",description:"Kızıl tonlarda piyon profil simgesi.",price:450,icon:"♟",preview:"crimson",active:true},
+  {id:"avatar-emerald-queen",name:"Zümrüt Vezir",category:"avatar",description:"Zümrüt yeşili özel vezir simgesi.",price:1300,icon:"♛",preview:"emerald",active:true},
+  {id:"avatar-shadow-knight",name:"Gölge At",category:"avatar",description:"Karanlık temalı at profil simgesi.",price:1150,icon:"♞",preview:"shadow",active:true},
+  {id:"frame-gold",name:"Altın Profil Çerçevesi",category:"frame",description:"Profiline altın çerçeve ekler.",price:1250,icon:"🏅",active:true},
+  {id:"frame-diamond",name:"Elmas Profil Çerçevesi",category:"frame",description:"Parlak elmas profil çerçevesi.",price:2500,icon:"💎",active:true},
+  {id:"frame-flame",name:"Alev Çerçeve",category:"frame",description:"Kızıl alev efektli profil çerçevesi.",price:2100,icon:"🔥",active:true},
+  {id:"frame-ice",name:"Buz Çerçeve",category:"frame",description:"Buz mavisi parıltılı profil çerçevesi.",price:2100,icon:"❄️",active:true},
+  {id:"theme-wood",name:"Klasik Ahşap Tahta",category:"board",description:"Sıcak ahşap tonlarında satranç tahtası.",price:750,icon:"🪵",active:true},
+  {id:"theme-neon",name:"Neon Gece Tahtası",category:"board",description:"Neon mavi ve mor satranç tahtası.",price:1750,icon:"🌌",active:true},
+  {id:"theme-marble",name:"Mermer Tahta",category:"board",description:"Mermer dokulu özel satranç tahtası.",price:2250,icon:"🏛️",active:true},
+  {id:"theme-sunset",name:"Gün Batımı Tahtası",category:"board",description:"Turuncu ve bordo gün batımı renkleri.",price:1900,icon:"🌇",active:true},
+  {id:"theme-emerald",name:"Zümrüt Tahta",category:"board",description:"Yeşil tonlarda özel satranç tahtası.",price:2100,icon:"💚",active:true},
+  {id:"theme-arctic",name:"Kutup Tahtası",category:"board",description:"Buz ve kar tonlarında satranç tahtası.",price:2100,icon:"🧊",active:true},
+  {id:"pieces-crystal",name:"Kristal Taş Seti",category:"pieces",description:"Kristal görünümlü satranç taşları.",price:1500,icon:"🔮",active:true},
+  {id:"pieces-royal",name:"Kraliyet Taş Seti",category:"pieces",description:"Klasik kraliyet satranç taşları.",price:2000,icon:"👑",active:true},
+  {id:"pieces-obsidian",name:"Obsidyen Taş Seti",category:"pieces",description:"Siyah obsidyen görünümlü taşlar.",price:2400,icon:"🖤",active:true},
+  {id:"pieces-silver",name:"Gümüş Taş Seti",category:"pieces",description:"Parlak gümüş görünümlü taşlar.",price:2400,icon:"⚪",active:true},
+  {id:"effect-checkmate",name:"Şah Mat Efekti",category:"effect",description:"Şah mat anında özel görsel efekt.",price:1400,icon:"✨",active:true},
+  {id:"effect-victory",name:"Zafer Animasyonu",category:"effect",description:"Galibiyet ekranında özel animasyon.",price:1600,icon:"🎉",active:true},
+  {id:"effect-check-warning",name:"Şah Uyarı Efekti",category:"effect",description:"Şah çekildiğinde özel uyarı görünümü.",price:1300,icon:"⚡",active:true},
+  {id:"effect-streak",name:"Seri Galibiyet Efekti",category:"effect",description:"Galibiyet ekranında seri zafer parıltısı.",price:1950,icon:"🏆",active:true},
   {id:"membership-pro-1d",name:"ftb Pro · 1 Gün",category:"membership",tier:"pro",durationDays:1,description:"ftb Pro ayrıcalıkları, 24 saat boyunca.",price:7000,icon:"♟",active:true},
   {id:"membership-pro-7d",name:"ftb Pro · 7 Gün",category:"membership",tier:"pro",durationDays:7,description:"ftb Pro ayrıcalıkları, 7 gün boyunca.",price:27000,icon:"♟",active:true},
   {id:"membership-pro-30d",name:"ftb Pro · 30 Gün",category:"membership",tier:"pro",durationDays:30,description:"ftb Pro ayrıcalıkları, 30 gün boyunca.",price:90000,icon:"♟",active:true},
@@ -64,7 +64,7 @@ function ensureEconomyData(db){
   else for(const product of defaultMarket()){
     const existing=db.marketProducts.find(item=>item.id===product.id);
     if(!existing){db.marketProducts.push(product);changed=true;}
-    else if(product.category==="membership"&&existing.price!==product.price){existing.price=product.price;changed=true;}
+    else if(existing.price!==product.price){existing.price=product.price;changed=true;}
   }
   if(!Array.isArray(db.coinTransactions)){db.coinTransactions=[];changed=true;}
   for(const user of db.users||[]){
