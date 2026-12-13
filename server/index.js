@@ -535,7 +535,6 @@ app.get("/api/admin/overview",adminAuth,(req,res)=>{
     daily:Object.entries(analytics.daily||{}).sort(([a],[b])=>a.localeCompare(b)).slice(-14).map(([date,value])=>({date,views:Number(value.views)||0,uniqueVisitors:Number(value.uniqueVisitors)||0}))
   });
 });
-app.get("/api/admin/security",adminAuth,(req,res)=>{
 app.get("/api/market",auth,(req,res)=>{
   const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id);
   const now=Date.now();if(user.membership?.expiresAt&&Date.parse(user.membership.expiresAt)<=now)user.membership=null;
@@ -618,6 +617,7 @@ app.post("/api/admin/tournaments/:id/award",adminAuth,(req,res)=>{
   for(let i=0;i<3;i++){
     const user=findUser(db,String(placements[i]?.userId||""));
     if(!user)return res.status(404).json({error:(i+1)+". sıradaki oyuncu bulunamadı."});
+    if(!(tournament.players||[]).some(player=>player.id===user.id))return res.status(400).json({error:"Ödül yalnızca turnuvaya kayıtlı oyunculara verilebilir."});
     if(placements.slice(0,i).some(p=>p.userId===user.id))return res.status(400).json({error:"Bir oyuncu birden fazla derece alamaz."});
   }
   placements.forEach((placement,index)=>{const player=findUser(db,placement.userId);addCoins(db,player,db.economy[prizeKeys[index]],"tournament_prize",{tournamentId:tournament.id,place:index+1,referenceId:"tournament:"+tournament.id+":"+player.id});});
@@ -625,6 +625,7 @@ app.post("/api/admin/tournaments/:id/award",adminAuth,(req,res)=>{
   writeDB(db);recordAdminAction("tournament_prizes_distributed",{id:tournament.id});res.json({ok:true,prizesDistributed:true});
 });
 
+app.get("/api/admin/security",adminAuth,(req,res)=>{
   const now=Date.now(),attempts=[...adminLoginAttempts.values()];
   res.json({blockedAddresses:attempts.filter(item=>item.blockedUntil>now).length,failedAttempts:attempts.reduce((sum,item)=>sum+item.count,0),lockedUntil:attempts.filter(item=>item.blockedUntil>now).map(item=>item.blockedUntil).sort((a,b)=>b-a)[0]||null,adminSessionHours:8});
 });
