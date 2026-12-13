@@ -37,13 +37,92 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
   </svg>;
 }
 function renderMarketProductArt(product){
-  const id=product?.id||"",category=product?.category||"effect";
-  if(category==="avatar")return renderAvatarGraphic(id);
-  if(category==="frame")return <div className={"market-art-frame-preview "+id}><div className="market-art-profile"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="#172033"/><path d="M50 17c-12 0-19 9-19 21 0 8 5 15 12 18l-8 20h30l-8-20c7-3 12-10 12-18 0-12-7-21-19-21Z" fill="#dbe6f4"/><path d="M23 82c4-14 14-21 27-21s23 7 27 21" fill="#a9bad0"/></svg></div>{renderAvatarFrame(id)}</div>;
-  if(category==="board")return <svg className="market-art-svg board-art" viewBox="0 0 240 150" role="img" aria-label={product.name+" önizlemesi"}><defs><linearGradient id={"board-wood-"+id} x1="0" y1="0" x2="1" y2="1"><stop stopColor={id==="theme-wood"?"#f4d5a0":id==="theme-neon"?"#b9edff":id==="theme-marble"?"#f4f5f7":id==="theme-sunset"?"#ffc18e":id==="theme-emerald"?"#d4f1c7":"#e7f7ff"}/><stop offset="1" stopColor={id==="theme-wood"?"#98643a":id==="theme-neon"?"#243b83":id==="theme-marble"?"#626d7b":id==="theme-sunset"?"#8c3c4b":id==="theme-emerald"?"#286747":"#4b85ad"}/></linearGradient></defs><rect x="27" y="9" width="186" height="132" rx="9" fill="#070b13" opacity=".35"/><rect x="20" y="5" width="186" height="132" rx="8" fill={"url(#board-wood-"+id+")"} stroke="#fff" strokeOpacity=".65" strokeWidth="2"/>{Array.from({length:64},(_,i)=>{const x=24+(i%8)*22.25,y=9+Math.floor(i/8)*15.5;return (Math.floor(i/8)+i%8)%2===1?<rect key={i} x={x} y={y} width="22.25" height="15.5" fill={id==="theme-wood"?"#82522f":id==="theme-neon"?"#263c83":id==="theme-marble"?"#747d8a":id==="theme-sunset"?"#91424d":id==="theme-emerald"?"#327451":"#6394b8"}/>:null;})}<g fill={id==="theme-neon"?"#d9f7ff":"#fff8e8"} stroke="#263247" strokeWidth="1.2" fontSize="21" textAnchor="middle"><text x="46" y="40">♜</text><text x="91" y="40">♞</text><text x="157" y="40">♛</text><text x="68" y="72">♟</text><text x="135" y="103">♙</text><text x="179" y="119">♔</text></g></svg>;
-  if(category==="pieces")return <svg className="market-art-svg pieces-art" viewBox="0 0 240 150" role="img" aria-label={product.name+" önizlemesi"}><defs><linearGradient id={"piece-metal-"+id} x1="0" y1="0" x2="1" y2="1"><stop stopColor={id==="pieces-obsidian"?"#8794a8":id==="pieces-silver"?"#fff":"#e9fbff"}/><stop offset=".45" stopColor={id==="pieces-obsidian"?"#30394c":id==="pieces-silver"?"#91a4bb":"#79c9ed"}/><stop offset="1" stopColor={id==="pieces-obsidian"?"#090e19":id==="pieces-silver"?"#3d5069":"#235a88"}/></linearGradient></defs>{[55,120,185].map((x,i)=><g key={x} fill={"url(#piece-metal-"+id+")"} stroke="#d9e8f8" strokeWidth="1.5" strokeLinejoin="round"><path d={i===0?"M38 119h34l-5-9H43z M43 108l4-38h16l4 38z M47 69c-12-10-4-27 8-27s20 17 8 27z":i===1?"M101 119h38l-5-9h-28z M108 108l6-42h12l6 42z M106 65l-7-17 15 10 6-18 6 18 15-10-7 17z":"M167 119h36l-5-9h-26z M173 108l5-40h14l5 40z M169 68l8-20 8 9 8-9 8 20z"}/></g>)}</svg>;
-  if(category==="membership")return <svg className="market-art-svg membership-art" viewBox="0 0 240 150" role="img" aria-label={product.name+" önizlemesi"}><defs><linearGradient id={"member-metal-"+id} x1="0" y1="0" x2="1" y2="1"><stop stopColor={product.tier==="premium"?"#f7e6ff":"#fff0b2"}/><stop offset=".5" stopColor={product.tier==="premium"?"#a86de0":"#d39a35"}/><stop offset="1" stopColor={product.tier==="premium"?"#45206d":"#70440e"}/></linearGradient></defs><circle cx="120" cy="74" r="59" fill="#080d18" opacity=".45"/><circle cx="120" cy="69" r="55" fill={"url(#member-metal-"+id+")"} stroke="#fff" strokeOpacity=".8" strokeWidth="3"/><circle cx="120" cy="69" r="45" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.5" strokeDasharray="3 4"/><path d="m83 91 8-43 21 17 8-30 9 30 21-17 8 43z" fill="#fff4d2" stroke="#70440e" strokeWidth="2" strokeLinejoin="round"/><path d="M91 94h58v8H91z" fill="#fff4d2"/></svg>;
-  return <svg className={"market-art-svg effect-art "+id} viewBox="0 0 240 150" role="img" aria-label={product.name+" önizlemesi"}><defs><radialGradient id={"effect-glow-"+id}><stop stopColor={id==="effect-check-warning"?"#fff1a6":id==="effect-streak"?"#ffe4a1":"#a8eaff"} stopOpacity=".95"/><stop offset="1" stopColor={id==="effect-check-warning"?"#f36b3d":id==="effect-streak"?"#d28c24":"#6856d9"} stopOpacity="0"/></radialGradient></defs><circle cx="120" cy="72" r="70" fill={"url(#effect-glow-"+id+")"}/>{Array.from({length:12},(_,i)=><path key={i} d="M120 17 126 62 120 72 114 62Z" fill={id==="effect-check-warning"?"#ff9c56":id==="effect-streak"?"#ffdb77":"#9cecff"} opacity={.45+(i%3)*.16} transform={"rotate("+i*30+" 120 72)"}/>)}<circle cx="120" cy="72" r="28" fill="#101b32" stroke="#fff" strokeOpacity=".8" strokeWidth="2"/><text x="120" y="84" fontSize="38" textAnchor="middle" fill="#fff">{id==="effect-check-warning"?"!":id==="effect-streak"?"★":"♛"}</text></svg>;
+  const id=product?.id||"unknown",category=product?.category||"effect";
+  const uid=id.replace(/[^a-zA-Z0-9_-]/g,"");
+  const boardPalettes={
+    "theme-wood":{light:"#ead0a0",dark:"#79502f",edge:"#c18b50",glow:"#f4c77d",label:"WALNUT / CLASSIC"},
+    "theme-neon":{light:"#a8d9ff",dark:"#17245c",edge:"#42e8ff",glow:"#3c9dff",label:"NEON / CYBER"},
+    "theme-marble":{light:"#e9edf1",dark:"#687687",edge:"#c5d0da",glow:"#e8f4ff",label:"MARBLE / STONE"},
+    "theme-sunset":{light:"#ffc18d",dark:"#793b50",edge:"#e77b61",glow:"#ff9d6b",label:"SUNSET / AMBER"},
+    "theme-emerald":{light:"#b8d9ad",dark:"#245c45",edge:"#5eae7e",glow:"#7de0a9",label:"EMERALD / JADE"},
+    "theme-arctic":{light:"#e8fbff",dark:"#4c86a8",edge:"#9eeaff",glow:"#a5eaff",label:"ARCTIC / ICE"}
+  };
+  const metalPalettes={
+    "pieces-crystal":{a:"#f4ffff",b:"#7bd7ed",c:"#286b9c",glow:"#75e8ff",label:"CRYSTAL CUT"},
+    "pieces-royal":{a:"#fff0b2",b:"#c99538",c:"#70400f",glow:"#f4c45c",label:"ROYAL GOLD"},
+    "pieces-obsidian":{a:"#c5d0e0",b:"#515e73",c:"#111827",glow:"#91a8c9",label:"OBSIDIAN"},
+    "pieces-silver":{a:"#ffffff",b:"#a9bed2",c:"#465c78",glow:"#c7e8ff",label:"POLISHED SILVER"}
+  };
+  const effectPalettes={
+    "effect-checkmate":{a:"#ffe4a0",b:"#bd7a24",c:"#fff5d6",label:"CHECKMATE"},
+    "effect-victory":{a:"#9be9ff",b:"#6555d9",c:"#e6caff",label:"VICTORY"},
+    "effect-check-warning":{a:"#ffd18a",b:"#d64c3f",c:"#fff0c2",label:"CHECK ALERT"},
+    "effect-streak":{a:"#fff0a8",b:"#d28a25",c:"#fff8d8",label:"WIN STREAK"}
+  };
+  if(category==="avatar")return <div className={"market-avatar-stage "+uid}><div className="market-avatar-orbit"/>{renderAvatarGraphic(id)}<span className="market-art-edition">FTB CHESS · SIGNATURE</span></div>;
+  if(category==="frame")return <div className={"market-frame-stage "+id}><div className="market-frame-backlight"/><div className="market-art-profile">{renderAvatarGraphic("avatar-gold-knight")}</div>{renderAvatarFrame(id)}<span className="market-art-edition">SIGNATURE FRAME</span></div>;
+  if(category==="board"){
+    const p=boardPalettes[id]||boardPalettes["theme-wood"];
+    return <div className={"market-board-stage "+uid}><svg className="market-art-svg board-art" viewBox="0 0 300 190" role="img" aria-label={product.name+" detaylı tahta önizlemesi"}>
+      <defs>
+        <linearGradient id={"board-edge-"+uid} x1="0" y1="0" x2="1" y2="1"><stop stopColor={p.edge}/><stop offset=".5" stopColor={p.dark}/><stop offset="1" stopColor={p.edge}/></linearGradient>
+        <linearGradient id={"board-light-"+uid} x1="0" y1="0" x2="1" y2="1"><stop stopColor={p.light}/><stop offset="1" stopColor={p.dark}/></linearGradient>
+        <pattern id={"board-grain-"+uid} width="24" height="9" patternUnits="userSpaceOnUse"><path d="M0 3Q7 0 14 3T28 3M-8 8Q0 5 8 8T24 8" fill="none" stroke={p.edge} strokeOpacity=".22" strokeWidth="1"/></pattern>
+        <filter id={"board-shadow-"+uid} x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+      </defs>
+      <ellipse cx="151" cy="165" rx="112" ry="13" fill="#000" opacity=".55" filter={"url(#board-shadow-"+uid+")"}/>
+      <path d="m31 22 235 0 18 18v125H48L31 148Z" fill={"url(#board-edge-"+uid+")"} stroke={p.edge} strokeWidth="2"/>
+      <path d="m24 14 235 0 18 18v124H42L24 140Z" fill="#0b1220" stroke={p.edge} strokeWidth="2"/>
+      <g transform="translate(43 25)">
+        {Array.from({length:64},(_,i)=>{const row=Math.floor(i/8),col=i%8;return <rect key={i} x={col*24} y={row*14} width="24" height="14" fill={(row+col)%2===0?p.light:p.dark} opacity={(row+col)%2===0?.98:.96}/>;})}
+        <rect width="192" height="112" fill={"url(#board-grain-"+uid+")"} opacity={id==="theme-wood"?.8:.2}/>
+        <path d="M0 0H192V112H0Z" fill="none" stroke="#fff" strokeOpacity=".62" strokeWidth="1.4"/>
+        <g fill={id==="theme-neon"?"#e7fbff":"#fffaf0"} stroke={id==="theme-neon"?"#254d9d":"#3d2b20"} strokeWidth=".7" fontFamily="Georgia,serif" fontSize="24" textAnchor="middle" paintOrder="stroke">
+          <text x="36" y="26">♜</text><text x="84" y="26">♞</text><text x="132" y="26">♝</text><text x="180" y="26">♛</text>
+          <text x="60" y="82">♟</text><text x="156" y="82">♙</text>
+        </g>
+      </g>
+      <path d="M25 142h234l-17 15H42Z" fill="#000" opacity=".28"/>
+      <path d="M43 161h215" stroke={p.edge} strokeOpacity=".8" strokeWidth="2"/>
+      <text x="150" y="181" fill="#fff" opacity=".76" fontSize="8" letterSpacing="2" textAnchor="middle">{p.label}</text>
+    </svg></div>;
+  }
+  if(category==="pieces"){
+    const p=metalPalettes[id]||metalPalettes["pieces-silver"];
+    return <div className={"market-pieces-stage "+uid}><div className="market-pieces-halo"/><svg className="market-art-svg pieces-art" viewBox="0 0 300 190" role="img" aria-label={product.name+" altı taşlı set önizlemesi"}>
+      <defs><linearGradient id={"metal-"+uid} x1="0" y1="0" x2="1" y2="1"><stop stopColor={p.a}/><stop offset=".38" stopColor={p.b}/><stop offset=".72" stopColor={p.c}/><stop offset="1" stopColor={p.a}/></linearGradient><linearGradient id={"metal-side-"+uid} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".8"/><stop offset=".4" stopColor={p.b}/><stop offset="1" stopColor={p.c}/></linearGradient><filter id={"metal-shadow-"+uid} x="-50%" y="-50%" width="200%" height="220%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+      <ellipse cx="150" cy="160" rx="119" ry="13" fill="#000" opacity=".5" filter={"url(#metal-shadow-"+uid+")"}/>
+      <path d="M25 137Q150 112 275 137L264 158Q150 180 36 158Z" fill="#111b2b" stroke={p.b} strokeOpacity=".55"/>
+      {["♜","♞","♝","♛","♚","♟"].map((glyph,i)=>{const x=48+i*40.5;const scale=[.83,.88,.91,1,1.02,.76][i];return <g key={glyph} transform={"translate("+x+" "+([62,54,49,39,34,78][i])+") scale("+scale+")"} textAnchor="middle" fontFamily="Georgia,'Times New Roman',serif" fontSize="76" paintOrder="stroke" filter="url(#metal-shadow-"+uid+")"><text x="2" y="3" fill="#000" opacity=".5">{glyph}</text><text fill={"url(#metal-"+uid+")"} stroke={p.c} strokeWidth="1.1">{glyph}</text><text y="-1" fill="none" stroke="#fff" strokeOpacity=".62" strokeWidth=".65">{glyph}</text></g>;})}
+      <path d="M27 145H273" stroke={p.glow} strokeOpacity=".6" strokeWidth="1"/>
+      <text x="150" y="183" fill="#fff" opacity=".8" fontSize="8" letterSpacing="2.3" textAnchor="middle">{p.label}</text>
+    </svg></div>;
+  }
+  if(category==="membership"){
+    const premium=product.tier==="premium",gold=premium?"#e5b8ff":"#f5d37c",deep=premium?"#7040a5":"#8a5a17",duration=product.durationDays||1;
+    return <div className={"market-membership-stage "+(premium?"premium":"pro")+" days-"+duration}><div className="membership-rays"/><svg className="market-art-svg membership-art" viewBox="0 0 300 190" role="img" aria-label={product.name+" üyelik kartı önizlemesi"}>
+      <defs><linearGradient id={"membership-metal-"+uid} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".25" stopColor={gold}/><stop offset=".58" stopColor={deep}/><stop offset="1" stopColor={gold}/></linearGradient><linearGradient id={"membership-card-"+uid} x1="0" y1="0" x2="0" y2="1"><stop stopColor={premium?"#38244f":"#453016"}/><stop offset="1" stopColor="#111827"/></linearGradient></defs>
+      <rect x="39" y="20" width="222" height="142" rx="17" fill={"url(#membership-card-"+uid+")"} stroke={gold} strokeWidth="2.5"/>
+      <rect x="46" y="27" width="208" height="128" rx="12" fill="none" stroke={gold} strokeOpacity=".42" strokeDasharray="3 4"/>
+      <circle cx="150" cy="78" r="42" fill="#080d18" stroke={gold} strokeWidth="2"/><circle cx="150" cy="78" r="35" fill="none" stroke={gold} strokeOpacity=".55"/>
+      <text x="150" y="99" textAnchor="middle" fontFamily="Georgia,serif" fontSize="59" fill={"url(#membership-metal-"+uid+")"} stroke={deep} strokeWidth="1">♛</text>
+      <text x="150" y="135" textAnchor="middle" fill="#fff" fontSize="13" fontWeight="800" letterSpacing="3">{premium?"FTB PREMIUM":"FTB PRO"}</text>
+      <text x="150" y="148" textAnchor="middle" fill={gold} fontSize="8" letterSpacing="2">{duration===1?"24 HOUR ACCESS":duration+" DAY ACCESS"}</text>
+      <path d="M39 42H25V126H39M261 42h14v84h-14" fill="none" stroke={gold} strokeWidth="3"/>
+    </svg><span className="market-art-edition">{premium?"ELITE MEMBERSHIP":"PLAYER MEMBERSHIP"} · {duration}D</span></div>;
+  }
+  const p=effectPalettes[id]||effectPalettes["effect-victory"];
+  const symbol=id==="effect-checkmate"?"♚":id==="effect-victory"?"✦":id==="effect-check-warning"?"!":"★";
+  return <div className={"market-effect-stage "+uid}><div className="effect-orbit effect-orbit-one"/><div className="effect-orbit effect-orbit-two"/><svg className="market-art-svg effect-art" viewBox="0 0 300 190" role="img" aria-label={product.name+" efekt önizlemesi"}>
+    <defs><radialGradient id={"effect-core-"+uid}><stop stopColor={p.c}/><stop offset=".3" stopColor={p.a}/><stop offset="1" stopColor={p.b} stopOpacity="0"/></radialGradient><linearGradient id={"effect-metal-"+uid} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".5" stopColor={p.a}/><stop offset="1" stopColor={p.b}/></linearGradient></defs>
+    <circle cx="150" cy="87" r="78" fill={"url(#effect-core-"+uid+")"} opacity=".65"/>
+    {Array.from({length:20},(_,i)=><path key={i} d="M150 8 154 70 150 86 146 70Z" fill={p.a} opacity={.28+(i%4)*.12} transform={"rotate("+i*18+" 150 87)"}/>)}
+    <circle cx="150" cy="87" r="47" fill="none" stroke={p.a} strokeOpacity=".75" strokeWidth="1.5" strokeDasharray="3 6"/>
+    <circle cx="150" cy="87" r="34" fill="#101827" stroke={p.a} strokeWidth="2.5"/>
+    <circle cx="150" cy="87" r="28" fill="none" stroke="#fff" strokeOpacity=".4"/>
+    <text x="150" y="105" textAnchor="middle" fontFamily="Georgia,serif" fontSize="54" fill={"url(#effect-metal-"+uid+")"} stroke={p.b} strokeWidth="1">{symbol}</text>
+    <text x="150" y="177" textAnchor="middle" fill="#fff" opacity=".82" fontSize="9" letterSpacing="3">{p.label}</text>
+  </svg></div>;
 }
 function renderAvatarFrame(frameId){
   if(!frameId)return null;
