@@ -61,6 +61,7 @@ function ensureEconomyData(db){
   if(!db.economy||typeof db.economy!=="object"){db.economy=defaultEconomy();changed=true;}
   else for(const [key,value] of Object.entries(defaultEconomy()))if(!Number.isFinite(Number(db.economy[key]))){db.economy[key]=value;changed=true;}
   if(!Array.isArray(db.marketProducts)){db.marketProducts=defaultMarket();changed=true;}
+  else for(const product of defaultMarket())if(!db.marketProducts.some(item=>item.id===product.id)){db.marketProducts.push(product);changed=true;}
   if(!Array.isArray(db.coinTransactions)){db.coinTransactions=[];changed=true;}
   for(const user of db.users||[]){
     if(!Number.isFinite(Number(user.coins))){user.coins=0;changed=true;}
