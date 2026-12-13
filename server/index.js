@@ -197,7 +197,8 @@ function dedupeDuplicateUsers(db) {
 
 async function initializeDatabase() {
   if (!pool) {
-    const adminDataReady = ensureAdminData(memoryDB);\n    const economyReady = ensureEconomyData(memoryDB);
+    const adminDataReady = ensureAdminData(memoryDB);
+    const economyReady = ensureEconomyData(memoryDB);
     const deduped = dedupeDuplicateUsers(memoryDB);
     const ratingsMigrated = migrateInitialRatings(memoryDB);
     const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
@@ -218,6 +219,7 @@ async function initializeDatabase() {
   if (result.rows.length) memoryDB = result.rows[0].data;
   else await pool.query("INSERT INTO ftbchess_state (id, data) VALUES (1, $1::jsonb)", [JSON.stringify(emptyDB())]);
   const adminDataReady = ensureAdminData(memoryDB);
+  const economyReady = ensureEconomyData(memoryDB);
   const deduped = dedupeDuplicateUsers(memoryDB);
   const ratingsMigrated = migrateInitialRatings(memoryDB);
   const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
@@ -301,6 +303,7 @@ function safeUser(u) {
 
   return { id:u.id, username:u.username, rating:ratingOf(u),
     wins:u.wins||0, losses:u.losses||0, draws:u.draws||0,
+    coins:Number(u.coins)||0, inventory:u.inventory||[], equipped:u.equipped||{}, membership:u.membership||null, avatar:u.avatar||null,
     friends:u.friends||[], friendRequests:u.friendRequests||[], createdAt:u.createdAt, lastLoginAt:u.lastLoginAt||null };
 }
 function findUser(db,id) { return db.users.find(u=>u.id===id); }
