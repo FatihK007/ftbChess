@@ -145,6 +145,12 @@ function App() {
   const [friendSearchLoading,setFriendSearchLoading] = useState(false);
   const [selectedFriend,setSelectedFriend] = useState(null);
   const [matchHistory,setMatchHistory] = useState([]);
+  const [marketData,setMarketData] = useState({coins:0,products:[],inventory:[],equipped:{},membership:null,transactions:[]});
+  const [marketCategory,setMarketCategory] = useState("all");
+  const [adminEconomy,setAdminEconomy] = useState({settings:{winReward:10,drawReward:2,firstPrize:50000,secondPrize:25000,thirdPrize:12000},products:[],transactions:[],users:[]});
+  const [economyGrant,setEconomyGrant] = useState({userId:"",amount:1000});
+  const [newMarketProduct,setNewMarketProduct] = useState({name:"",category:"avatar",description:"",price:1000,icon:"♟"});
+
   const [replayMatch,setReplayMatch] = useState(null);
   const [replayPly,setReplayPly] = useState(0);
   const [chatMessages,setChatMessages] = useState([]);
@@ -643,6 +649,62 @@ function App() {
     };
   },[token]);
   function logout(){if(token)fetch(API+"/api/logout",{method:"POST",headers:{Authorization:"Bearer "+token}}).catch(()=>{});currentRoomCode.current=null;localStorage.removeItem(TOKEN_KEY);setToken("");setUser(null);setPage("home");roomRef.current=null;setRoom(null);setChatMessages([]);}
+
+  async function refreshMe(){
+    if(!token)return;
+    try{const response=await fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(response.ok)setUser(data.user);}catch{}
+  }
+  async function loadMarket(){
+    if(!token){setError("Market için önce giriş yapmalısın.");setPage("auth");return;}
+    try{const response=await fetch(API+"/api/market",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Market yüklenemedi.");setMarketData(data);setUser(current=>current?({...current,coins:data.coins,inventory:data.inventory,equipped:data.equipped,membership:data.membership}):current);setPage("market");}
+    catch(error){setError(error.message);}
+  }
+  async function buyMarketProduct(product){
+    try{const response=await fetch(API+"/api/market/purchase",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({productId:product.id})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Satın alma başarısız.");setNotice(product.name+" satın alındı.");await loadMarket();await refreshMe();}
+    catch(error){setError(error.message);}
+  }
+  async function equipMarketProduct(product){
+    const slot=({avatar:"avatar",frame:"frame",board:"board",pieces:"pieces",effect:"effect"})[product.category];
+    try{const response=await fetch(API+"/api/profile/equip",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({slot,productId:product.id})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Ürün kuşanılmadı.");setMarketData(current=>({...current,equipped:data.equipped}));await refreshMe();setNotice(product.name+" profilinde etkinleştirildi.");}
+    catch(error){setError(error.message);}
+  }
+  async function uploadProfilePhoto(event){
+    const file=event.target.files?.[0];event.target.value="";
+    if(!file)return;
+    if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)||file.size>1024*1024){setError("PNG, JPG, WEBP veya GIF biçiminde en fazla 1 MB fotoğraf seç.");return;}
+    const reader=new FileReader();
+    reader.onload=async()=>{
+      try{const response=await fetch(API+"/api/profile/avatar",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({data:reader.result})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Fotoğraf yüklenemedi.");setUser(current=>({...current,avatar:data.avatar}));setNotice("Profil fotoğrafın güncellendi.");}
+      catch(error){setError(error.message);}
+    };
+    reader.onerror=()=>setError("Fotoğraf okunamadı.");
+    reader.readAsDataURL(file);
+  }
+  async function loadAdminEconomy(){
+    if(!adminToken)return;
+    try{const response=await fetch(API+"/api/admin/economy",{headers:{Authorization:"Bearer "+adminToken}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Ekonomi verileri yüklenemedi.");setAdminEconomy(data);}
+    catch(error){setAdminMessage(error.message);}
+  }
+  async function saveAdminEconomy(){
+    try{const response=await fetch(API+"/api/admin/economy",{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},body:JSON.stringify(adminEconomy.settings)});const data=await response.json();if(!response.ok)throw new Error(data.error||"Ödüller kaydedilemedi.");setAdminEconomy(current=>({...current,settings:data.settings}));setAdminMessage("Coin ve turnuva ödülleri kaydedildi.");}
+    catch(error){setAdminMessage(error.message);}
+  }
+  async function adminGrantCoins(event){
+    event.preventDefault();
+    try{const response=await fetch(API+"/api/admin/economy/grant",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},body:JSON.stringify(economyGrant)});const data=await response.json();if(!response.ok)throw new Error(data.error||"Coin bakiyesi güncellenemedi.");setAdminMessage("Oyuncu bakiyesi güncellendi: "+data.coins+" Coin.");await loadAdminEconomy();}
+    catch(error){setAdminMessage(error.message);}
+  }
+  async function adminSaveMarketProduct(product){
+    const price=window.prompt(product.name+" için yeni Coin fiyatı:",String(product.price));
+    if(price===null)return;
+    try{const response=await fetch(API+"/api/admin/market/"+encodeURIComponent(product.id),{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},body:JSON.stringify({price:Number(price)})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Ürün güncellenemedi.");await loadAdminEconomy();setAdminMessage(product.name+" fiyatı güncellendi.");}
+    catch(error){setAdminMessage(error.message);}
+  }
+  async function adminCreateMarketProduct(event){
+    event.preventDefault();
+    try{const response=await fetch(API+"/api/admin/market",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},body:JSON.stringify(newMarketProduct)});const data=await response.json();if(!response.ok)throw new Error(data.error||"Ürün eklenemedi.");setNewMarketProduct({name:"",category:"avatar",description:"",price:1000,icon:"♟"});await loadAdminEconomy();setAdminMessage("Yeni market ürünü eklendi.");}
+    catch(error){setAdminMessage(error.message);}
+  }
   async function adminLogin(e){
     e.preventDefault();
     setAdminLoading(true);
@@ -668,6 +730,8 @@ function App() {
     const timer=window.setInterval(loadAdminActivity,15000);
     return ()=>window.clearInterval(timer);
   },[page,adminToken]);
+
+  useEffect(()=>{if(page==="admin"&&adminToken&&adminTab==="economy")loadAdminEconomy();},[page,adminToken,adminTab]);
   async function loadAdminUsers(){
     if(!adminToken)return;
     setAdminLoading(true);
@@ -1584,7 +1648,7 @@ function App() {
         <button onClick={startLocal}>▦ <span>Çevrimdışı 1v1</span></button>
         {siteInfo.leaderboardEnabled!==false&&<button onClick={showLeaderboard}>♜ <span>Sıralama</span></button>}
         {siteInfo.friendsEnabled!==false&&<button onClick={loadFriends}>♧ <span>Arkadaşlar</span></button>}
-        <button className={page==="tournaments"?"active":""} onClick={()=>setPage("tournaments")}>🏆 <span>Turnuvalar</span></button>
+        <button className={page==="tournaments"?"active":""} onClick={()=>setPage("tournaments")}>🏆 <span>Turnuvalar</span></button>\n        <button className={page==="market"?"active":""} onClick={loadMarket}>🛍 <span>Market</span></button>
         <button onClick={showHistory}>◷ <span>Maç geçmişi</span></button>
       </nav>
       <div className="sidebar-bottom">
@@ -1593,7 +1657,7 @@ function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="tournaments"?"Turnuvalar":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="discover"?"Keşfet & Gelişim":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
+      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="tournaments"?"Turnuvalar":page==="market"?"ftbChess Market":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="discover"?"Keşfet & Gelişim":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
       {error&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
       {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
       {siteInfo.maintenanceMode&&page!=="admin"&&page!=="admin-login"&&<div className="site-announcement maintenance-announcement">ftbChess şu anda bakım modunda. Lütfen daha sonra tekrar dene.</div>}
@@ -1603,7 +1667,7 @@ function App() {
       {page==="admin"&&<div className="page admin-page">
         <section className="admin-hero"><div><span className="eyebrow">YÖNETİM MERKEZİ</span><h2>ftbChess kontrol merkezi</h2><p>Oyuncuları, maçları, ziyaretçileri ve sitenin çalışma ayarlarını buradan yönet.</p></div><button className="secondary" onClick={loadAdminUsers} disabled={adminLoading}>↻ Tüm verileri yenile</button></section>
         <nav className="admin-tabs">
-          {[["overview","Genel bakış"],["activity","Canlı hareketler"],["players","Oyuncular"],["matches","Maçlar"],["tournaments","Turnuvalar"],["tools","Toplu işlemler"],["settings","Site ayarları"],["backup","Yedekleme"],["security","Güvenlik"],["logs","İşlem kayıtları"]].map(([key,label])=><button key={key} className={adminTab===key?"active":""} onClick={()=>setAdminTab(key)}>{label}</button>)}
+          {[["overview","Genel bakış"],["activity","Canlı hareketler"],["players","Oyuncular"],["matches","Maçlar"],["tournaments","Turnuvalar"],["economy","Ekonomi & Market"],["tools","Toplu işlemler"],["settings","Site ayarları"],["backup","Yedekleme"],["security","Güvenlik"],["logs","İşlem kayıtları"]].map(([key,label])=><button key={key} className={adminTab===key?"active":""} onClick={()=>setAdminTab(key)}>{label}</button>)}
         </nav>
         {adminMessage&&<p className="admin-message">{adminMessage}</p>}
         {adminTab==="overview"&&<div className="admin-section">
@@ -1656,6 +1720,15 @@ function App() {
           {!adminUsers.length&&<p className="muted">{adminLoading?"Yükleniyor…":"Oyuncu listesi boş."}</p>}
           {adminUsers.length>0&&!adminUsers.some(player=>(player.username+" "+(player.email||"")).toLowerCase().includes(adminSearch.trim().toLowerCase()))&&<p className="muted">Aramana uygun oyuncu bulunamadı.</p>}
           </div>
+        </div>}
+        {adminTab==="economy"&&<div className="admin-section">
+          <section className="admin-box"><h3>Coin ve turnuva ödülleri</h3><div className="admin-form-grid">
+            {[[ "winReward","Online galibiyet" ],["drawReward","Beraberlik" ],["firstPrize","Turnuva 1." ],["secondPrize","Turnuva 2." ],["thirdPrize","Turnuva 3." ]].map(([key,label])=><label key={key}>{label} · Coin<input type="number" min="0" value={adminEconomy.settings?.[key]??0} onChange={e=>setAdminEconomy(v=>({...v,settings:{...v.settings,[key]:Number(e.target.value)}}))}/></label>)}
+          </div><button className="primary" onClick={saveAdminEconomy}>Ödül ayarlarını kaydet</button></section>
+          <form className="admin-box" onSubmit={adminGrantCoins}><h3>Oyuncuya Coin ekle / çıkar</h3><div className="admin-form-grid"><label>Oyuncu<select required value={economyGrant.userId} onChange={e=>setEconomyGrant(v=>({...v,userId:e.target.value}))}><option value="">Oyuncu seç</option>{adminEconomy.users.map(player=><option key={player.id} value={player.id}>{player.username} · {player.coins} Coin</option>)}</select></label><label>Miktar · eksi değer Coin çıkarır<input type="number" required value={economyGrant.amount} onChange={e=>setEconomyGrant(v=>({...v,amount:Number(e.target.value)}))}/></label></div><button className="primary">Bakiyeyi güncelle</button></form>
+          <form className="admin-box" onSubmit={adminCreateMarketProduct}><h3>Market ürünü ekle</h3><div className="admin-form-grid"><label>Ürün adı<input required value={newMarketProduct.name} onChange={e=>setNewMarketProduct(v=>({...v,name:e.target.value}))}/></label><label>Kategori<select value={newMarketProduct.category} onChange={e=>setNewMarketProduct(v=>({...v,category:e.target.value}))}><option value="avatar">Profil fotoğrafı</option><option value="frame">Profil çerçevesi</option><option value="board">Tahta teması</option><option value="pieces">Taş seti</option><option value="effect">Oyun efekti</option></select></label><label>Fiyat<input type="number" min="0" value={newMarketProduct.price} onChange={e=>setNewMarketProduct(v=>({...v,price:Number(e.target.value)}))}/></label><label>Simge<input value={newMarketProduct.icon} onChange={e=>setNewMarketProduct(v=>({...v,icon:e.target.value}))}/></label></div><label>Açıklama<input value={newMarketProduct.description} onChange={e=>setNewMarketProduct(v=>({...v,description:e.target.value}))}/></label><button className="primary">Ürünü ekle</button></form>
+          <section className="admin-box"><h3>Market kataloğu</h3>{adminEconomy.products.map(product=><div className="admin-list-row" key={product.id}><b>{product.icon} {product.name}</b><span>{product.price.toLocaleString("tr-TR")} Coin</span><button className="secondary" onClick={()=>adminSaveMarketProduct(product)}>Fiyatı değiştir</button></div>)}</section>
+          <section className="admin-box"><h3>Son Coin hareketleri</h3>{adminEconomy.transactions.slice(0,80).map(tx=><div className="admin-list-row" key={tx.id}><b>{tx.username}</b><span>{tx.amount>0?"+":""}{tx.amount} Coin</span><small>{tx.type} · {new Date(tx.createdAt).toLocaleString("tr-TR")}</small></div>)}</section>
         </div>}
         {adminTab==="tournaments"&&<div className="admin-section">
           <form className="admin-box admin-tournament-create" onSubmit={adminCreateTournament}>
@@ -1790,6 +1863,14 @@ function App() {
         {room?.status==="playing"&&<button className="secondary full" onClick={()=>socket?.emit("game:resign",{code:room?.code})}>Pes et</button>}
         <button className="secondary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;roomRef.current=null;setPage("online");setRoom(null);setChatMessages([]);}}>Odadan ayrıl</button></div></div>}
       {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{boardResultMessage&&<div className="game-result-banner">{boardResultMessage}</div>}{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info">{page==="game"&&coachPanel()}<h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>{page==="game"&&<small className="muted">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle hesaplıyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}. İlk açılışta yaklaşık 1,7 MB indirilir.</small>}</div></div>}
+      {page==="market"&&<div className="page market-page">
+        <section className="market-hero"><div><span className="eyebrow">FTBCHESS MAĞAZASI</span><h2>Tarzını seç. Tahtanı kişiselleştir.</h2><p>Coin kazan, özel ürünleri aç ve hesabını sana göre düzenle.</p></div><div className="coin-wallet"><small>Cüzdanın</small><strong>🪙 {marketData.coins.toLocaleString("tr-TR")} ftbCoin</strong><small>{marketData.membership?("Aktif üyelik: ftb "+(marketData.membership.tier==="premium"?"Premium":"Pro")):"Ücretsiz üyelik"}</small></div></section>
+        <div className="market-memberships"><article className="membership-card pro"><span className="eyebrow">ÖZEL ÜYELİK</span><h3>ftb Pro</h3><p>Özel profil rozeti, çerçeveler, profil fotoğrafı yükleme, gelişmiş kişiselleştirme ve özel oyun temaları.</p><b>1 günlük ve 30 günlük paketler</b></article><article className="membership-card premium"><span className="eyebrow">EN ÜST SEVİYE</span><h3>ftb Premium</h3><p>Pro'nun tüm özellikleri, Premium rozet, GIF profil fotoğrafı, özel animasyonlar ve ayrıcalıklı profil görünümleri.</p><b>1 günlük ve 30 günlük paketler</b></article></div>
+        <div className="market-toolbar">{[["all","Tümü"],["avatar","Profil görselleri"],["frame","Çerçeveler"],["board","Tahta temaları"],["pieces","Taş setleri"],["effect","Efektler"],["membership","Üyelikler"]].map(([key,label])=><button key={key} className={marketCategory===key?"active":""} onClick={()=>setMarketCategory(key)}>{label}</button>)}</div>
+        <div className="market-grid">{marketData.products.filter(product=>marketCategory==="all"||product.category===marketCategory).map(product=>{const owned=marketData.inventory.includes(product.id);return <article className={"market-product "+(product.category==="membership"?"market-membership-product":"")} key={product.id}><div className={"market-product-art "+(product.preview||product.category)}>{product.icon}</div><div className="market-product-info"><small>{({avatar:"PROFİL",frame:"ÇERÇEVE",board:"TAHTA",pieces:"TAŞ SETİ",effect:"EFEKT",membership:"ÜYELİK"})[product.category]}</small><h3>{product.name}</h3><p>{product.description}</p><strong>🪙 {Number(product.price).toLocaleString("tr-TR")} Coin</strong></div>{owned?<button className="secondary full" disabled>{marketData.equipped?.[product.category]===product.id?"Kullanılıyor":"Satın alındı"}</button>:<button className="primary full" disabled={marketData.coins<product.price} onClick={()=>buyMarketProduct(product)}>Satın al</button>}</article>})}</div>
+        <section className="panel market-profile"><div><span className="eyebrow">PROFİL KİŞİSELLEŞTİRME</span><h3>Profil fotoğrafını yükle</h3><p>ftb Pro veya ftb Premium üyeliğiyle kendi fotoğrafını kullan. Premium üyeler GIF de yükleyebilir.</p><small>{marketData.membership?"Üyeliğin aktif. Fotoğraf yükleyebilirsin.":"Bu özellik için aktif ftb Pro veya ftb Premium gerekir."}</small></div><label className="primary upload-avatar-button">Fotoğraf seç<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={uploadProfilePhoto} disabled={!marketData.membership}/></label></section>
+        <section className="panel"><h3>Coin hareketlerin</h3>{marketData.transactions.slice(0,20).map(tx=><div className="admin-list-row" key={tx.id}><b>{tx.details?.productName||({match_win:"Maç galibiyeti",match_draw:"Beraberlik",tournament_prize:"Turnuva ödülü",admin_grant:"Yönetici hediyesi"})[tx.type]||tx.type}</b><strong>{tx.amount>0?"+":""}{tx.amount} Coin</strong><small>{new Date(tx.createdAt).toLocaleString("tr-TR")}</small></div>)}{!marketData.transactions.length&&<p className="muted">Henüz Coin hareketin yok.</p>}</section>
+      </div>}
       {page==="leaderboard"&&<div className="panel leaderboard"><span className="eyebrow">REKABET</span><h2>Oyuncu sıralaması</h2><div className="leader-head"><span>#</span><span>Oyuncu</span><span>ELO</span><span>Galibiyet</span></div>{leaderboard.map((u,i)=><div className="leader-row" key={u.id}><span>{i+1}</span><b>{u.username}{u.id===user?.id?" (Sen)":""}</b><strong>{u.rating}</strong><span>{u.wins}</span></div>)}{!leaderboard.length&&<p className="muted">Henüz sıralamada oyuncu yok. İlk hesabı açanlardan biri ol!</p>}</div>}
       {page==="friends"&&<div className="panel leaderboard"><span className="eyebrow">TOPLULUK</span><h2>Arkadaşlar</h2><form className="friend-form" onSubmit={sendFriendRequest}><label>Oyuncu ara ve arkadaş ekle<div className="friend-search-wrap"><input value={friendName} onChange={e=>{setFriendName(e.target.value);setSelectedFriend(null);setError("");setNotice("");}} onFocus={()=>{if(friendName.trim().length>=2)setFriendName(v=>v);}} placeholder="Kullanıcı adını yaz… (örn. asmdıeapromax)" autoComplete="off"/>{friendSearchLoading&&<small className="friend-search-status">Aranıyor…</small>}{friendSuggestions.length>0&&!selectedFriend&&<div className="friend-suggestions">{friendSuggestions.map(player=><div className="friend-suggestion-row" key={player.id}><button type="button" className="friend-suggestion-select" onClick={()=>{setSelectedFriend(player);setFriendName(player.username);setFriendSuggestions([]);}}><span><b>{player.username}</b><small>{player.rating} ELO</small></span></button>{player.friend?<small className="friend-suggestion-state">Zaten arkadaş</small>:player.requestPending?<small className="friend-suggestion-state">İstek gönderildi</small>:<button type="button" className="friend-suggestion-add" onClick={()=>sendFriendRequestTo(player)}>＋ Arkadaş ekle</button>}</div>)}</div>}{friendName.trim().length>=2&&!friendSearchLoading&&!friendSuggestions.length&&!selectedFriend&&<small className="friend-search-status">Eşleşen oyuncu bulunamadı.</small>}</div></label><button className="primary" disabled={!selectedFriend||selectedFriend.friend||selectedFriend.requestPending}>Arkadaş ekle</button></form>{selectedFriend&&<p className="friend-selected">Seçilen oyuncu: <b>{selectedFriend.username}</b> · {selectedFriend.rating} ELO</p>}<h3>Gelen istekler</h3>{friendRequests.map(f=><div className="friend-entry" key={f.id}><b className="friend-entry-name">{f.username}</b><span className="friend-entry-rating">{f.rating} ELO</span><button className="primary friend-entry-action" onClick={()=>acceptFriend(f.id)}>Kabul et</button></div>)}{!friendRequests.length&&<p className="muted">Bekleyen arkadaşlık isteği yok.</p>}<h3>Arkadaşlarını maça davet et</h3><div className="friend-invite-time"><span>Maç süresi</span>{[5,10,15,20].map(minutes=><button type="button" key={minutes} className={roomTimeControl===minutes?"selected":""} onClick={()=>setRoomTimeControl(minutes)}>{minutes} dk</button>)}</div><h3>Arkadaş listen</h3>{friends.map(f=><div className="friend-entry friend-entry-list" key={f.id}><b className="friend-entry-name">{f.username}</b><strong className="friend-entry-rating">{f.rating} ELO</strong><span className="friend-entry-meta">{f.wins} galibiyet</span><button className="primary friend-invite-button" disabled={sendingInviteTo===f.id} onClick={()=>sendGameInvite(f)}>{sendingInviteTo===f.id?"Gönderiliyor…":"♟ Maça davet et"}</button></div>)}{!friends.length&&<p className="muted">Henüz arkadaş eklemedin.</p>}</div>}
       {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white.username}</b> <span>vs</span> <b>{m.black.username}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?m.white.username+" kazandı":m.black.username+" kazandı"}</strong><small>Oda: {m.roomCode} · {m.moves.length} yarım hamle</small></div>)}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış online maçın yok.</p>}</div>}
