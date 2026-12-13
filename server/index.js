@@ -197,7 +197,7 @@ function dedupeDuplicateUsers(db) {
 
 async function initializeDatabase() {
   if (!pool) {
-    const adminDataReady = ensureAdminData(memoryDB);
+    const adminDataReady = ensureAdminData(memoryDB);\n  const economyReady = ensureEconomyData(memoryDB);\n    const economyReady = ensureEconomyData(memoryDB);
     const deduped = dedupeDuplicateUsers(memoryDB);
     const ratingsMigrated = migrateInitialRatings(memoryDB);
     const accountRatingsMigrated = migrateRequestedAccountChanges(memoryDB);
