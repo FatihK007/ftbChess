@@ -4,23 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111827" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large" />
     <meta name="google-site-verification" content="8GJyHV2hBQFe3UEcYtnqErbsWfagpvyame7-thoQI4I" />
-    <title>ftbChess | Ücretsiz Online Satranç Oyunu</title>
-    <meta name="description" content="ftbChess ile ücretsiz online satranç oyna. Arkadaşlarınla 1'e 1 maç yap, bilgisayara karşı Stockfish ile pratik yap, hamlelerini analiz et ve satranç becerilerini geliştir." />
-    <meta name="keywords" content="ftbChess, ftb chess, online satranç, ücretsiz satranç, satranç oyunu, arkadaşla satranç, bilgisayara karşı satranç, Stockfish satranç" />
+
+    <title>ftbChess | Ücretsiz Online Satranç Oyunu, Arkadaşlarınla Oyna</title>
+    <meta name="description" content="ftbChess'te ücretsiz online satranç oyna. Arkadaşlarınla gerçek zamanlı 1'e 1 maç yap, bilgisayara karşı Stockfish ile pratik yap, hamlelerini analiz et ve turnuvalara katıl." />
+    <meta name="keywords" content="ftbChess, ftb chess, online satranç, ücretsiz satranç, satranç oyunu, arkadaşla satranç, Stockfish, satranç analizi, online satranç turnuvası" />
     <meta name="application-name" content="ftbChess" />
+    <meta name="author" content="ftbChess" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href="https://ftb-chess.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:site_name" content="ftbChess" />
     <meta property="og:title" content="ftbChess | Ücretsiz Online Satranç Oyunu" />
-    <meta property="og:description" content="Arkadaşlarınla online satranç oyna, bilgisayara karşı pratik yap ve hamlelerini Stockfish ile değerlendir." />
+    <meta property="og:description" content="Arkadaşlarınla gerçek zamanlı satranç oyna, Stockfish'e karşı çalış, hamlelerini analiz et ve turnuvalara katıl. Ücretsiz ftbChess deneyimini keşfet." />
     <meta property="og:url" content="https://ftb-chess.vercel.app/" />
+
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="ftbChess | Ücretsiz Online Satranç" />
-    <meta name="twitter:description" content="Ücretsiz online satranç. Arkadaşlarınla oyna veya Stockfish'e karşı pratik yap." />
+    <meta name="twitter:description" content="Arkadaşlarınla online satranç oyna veya Stockfish'e karşı pratik yap. Ücretsiz ftbChess." />
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -32,21 +41,17 @@
             "alternateName": ["ftb chess", "ftbChess satranç"],
             "url": "https://ftb-chess.vercel.app/",
             "inLanguage": "tr-TR",
-            "description": "ftbChess, ücretsiz online satranç oynama ve Stockfish ile pratik yapma platformudur."
+            "description": "ftbChess, arkadaşlarla çevrim içi satranç, Stockfish ile pratik ve satranç analizi sunan ücretsiz bir satranç platformudur."
           },
           {
             "@type": "WebPage",
             "@id": "https://ftb-chess.vercel.app/#webpage",
             "url": "https://ftb-chess.vercel.app/",
             "name": "ftbChess | Ücretsiz Online Satranç Oyunu",
-            "description": "Arkadaşlarınla online satranç oyna, yerel iki kişilik maç yap ve Stockfish bilgisayar rakibine karşı pratik yap.",
+            "description": "Arkadaşlarınla online satranç oyna, Stockfish bilgisayar rakibine karşı pratik yap, maçlarını takip et ve turnuvalara katıl.",
             "inLanguage": "tr-TR",
-            "isPartOf": {
-              "@id": "https://ftb-chess.vercel.app/#website"
-            },
-            "mainEntity": {
-              "@id": "https://ftb-chess.vercel.app/#application"
-            }
+            "isPartOf": { "@id": "https://ftb-chess.vercel.app/#website" },
+            "mainEntity": { "@id": "https://ftb-chess.vercel.app/#application" }
           },
           {
             "@type": "SoftwareApplication",
@@ -60,7 +65,7 @@
             "browserRequirements": "Requires JavaScript and an internet connection.",
             "inLanguage": "tr-TR",
             "isAccessibleForFree": true,
-            "description": "Ücretsiz online satranç uygulaması. Arkadaşlarla özel odalarda 1'e 1 maç, yerel iki kişilik oyun ve Stockfish ile bilgisayara karşı pratik sunar.",
+            "description": "Ücretsiz online satranç platformu. Arkadaşlarla gerçek zamanlı 1'e 1 maç, özel oyun odaları, aynı cihazda iki kişilik satranç ve Stockfish ile bilgisayara karşı pratik sunar.",
             "featureList": [
               "Arkadaşlarla çevrim içi özel satranç odaları",
               "Gerçek zamanlı satranç hamlesi eşitleme",
@@ -68,8 +73,9 @@
               "ELO puanı ve maç geçmişi",
               "Oyuncu sıralaması ve arkadaş sistemi",
               "Aynı cihazda iki kişilik satranç",
-              "Stockfish ile bilgisayara karşı üç zorluk seviyesinde oyun",
-              "Stockfish destekli hamle değerlendirmesi"
+              "Stockfish ile bilgisayara karşı oyun",
+              "Stockfish destekli hamle değerlendirmesi",
+              "Satranç turnuvaları ve oyuncu profilleri"
             ],
             "offers": {
               "@type": "Offer",
@@ -77,9 +83,7 @@
               "priceCurrency": "TRY",
               "url": "https://ftb-chess.vercel.app/"
             },
-            "mainEntityOfPage": {
-              "@id": "https://ftb-chess.vercel.app/#webpage"
-            }
+            "mainEntityOfPage": { "@id": "https://ftb-chess.vercel.app/#webpage" }
           }
         ]
       }
