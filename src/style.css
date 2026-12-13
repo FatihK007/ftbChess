@@ -493,3 +493,22 @@
 .achievement-summary{display:flex;align-items:baseline;gap:8px;padding:8px 0}.achievement-summary strong{font:800 23px Manrope;color:var(--accent)}.achievement-summary span{font-size:11px;color:var(--muted)}.discover-badge em{font-style:normal;font-size:9px;color:var(--muted)}.discover-badge.earned em{color:var(--accent)}
 
 .admin-activity-panel{display:grid;gap:14px}.activity-live-count{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--accent);font-weight:800}.activity-live-count i,.activity-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px color-mix(in srgb,#22c55e 15%,transparent)}.admin-activity-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.admin-activity-summary>div{display:grid;gap:4px;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.admin-activity-summary small,.admin-activity-user small{font-size:10px;color:var(--muted)}.admin-activity-summary strong{font-size:22px}.admin-activity-panel h4{margin:6px 0 0;font-size:13px}.admin-activity-users,.admin-activity-feed{display:grid;gap:0}.admin-activity-user,.admin-activity-event{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid var(--line);min-width:0}.admin-activity-user b,.admin-activity-event b{font-size:12px}.admin-activity-user time,.admin-activity-event time{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap}.admin-activity-event>div{display:grid;gap:3px;min-width:0}.admin-activity-event small{font-size:10px;color:var(--muted)}.activity-type{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:var(--panel2);font-weight:900;color:var(--accent)}.activity-type.logout{color:var(--muted)}.activity-type.account_created{color:#22c55e}@media(max-width:600px){.admin-activity-summary{grid-template-columns:1fr 1fr}.admin-activity-user,.admin-activity-event{flex-wrap:wrap}.admin-activity-user time,.admin-activity-event time{margin-left:40px;width:100%}}
+
+/* Sidebar fits small screens and scrolls independently */
+.sidebar{height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sidebar nav{min-height:0;flex:0 0 auto}
+.sidebar-bottom{flex:0 0 auto}
+.friend-search-wrap{position:relative}
+.friend-search-status{display:block;margin-top:7px;color:var(--muted);font-size:11px}
+.friend-suggestions{position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:260px;overflow-y:auto;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 12px 30px #0005}
+.friend-suggestions button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-radius:7px;background:transparent;color:var(--text);text-align:left}
+.friend-suggestions button:hover{background:var(--panel2)}
+.friend-suggestions button span{display:grid;gap:3px}
+.friend-suggestions button small,.friend-suggestions button strong{font-size:10px;color:var(--muted)}
+.friend-suggestions button strong{color:var(--accent)}
+.friend-selected{margin:-8px 0 16px;color:var(--muted);font-size:12px}
+.friend-form{align-items:flex-start}
+.friend-form label{min-width:0}
+.friend-form>button{flex:0 0 auto}
+@media(max-height:680px) and (min-width:701px){.sidebar{padding-top:16px;padding-bottom:12px}.brand{padding-bottom:16px}.sidebar nav,.sidebar-bottom{gap:3px}.sidebar nav button,.sidebar-bottom>button{padding:9px 12px;font-size:13px}.user-card{padding-top:8px}}
+@media(max-width:700px){.sidebar{overflow-y:auto}.friend-form{flex-direction:column}.friend-form>button{width:100%}}
