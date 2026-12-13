@@ -29,11 +29,21 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
   };
   const piece=pieces[avatarId];
   return <svg className="avatar-art-svg" viewBox="0 0 100 100" role="img" aria-label={piece?.name||"Satranç taşı profil görseli"}>
-    <defs><linearGradient id={"avatar-bg-"+(avatarId||"default")} x1="0" y1="0" x2="1" y2="1"><stop stopColor={light}/><stop offset="1" stopColor={mid}/></linearGradient><linearGradient id={"piece-shine-"+(avatarId||"default")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" stopOpacity=".95"/><stop offset=".48" stopColor={mid}/><stop offset="1" stopColor={dark}/></linearGradient></defs>
+    <defs>
+      <radialGradient id={"avatar-bg-"+(avatarId||"default")} cx="32%" cy="24%" r="82%"><stop stopColor={light}/><stop offset=".58" stopColor={mid}/><stop offset="1" stopColor={dark}/></radialGradient>
+      <linearGradient id={"piece-shine-"+(avatarId||"default")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" stopOpacity=".98"/><stop offset=".22" stopColor={light}/><stop offset=".52" stopColor={mid}/><stop offset=".82" stopColor={dark}/><stop offset="1" stopColor="#101522"/></linearGradient>
+      <linearGradient id={"avatar-rim-"+(avatarId||"default")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".45" stopColor={mid}/><stop offset="1" stopColor={dark}/></linearGradient>
+      <filter id={"avatar-shadow-"+(avatarId||"default")} x="-35%" y="-35%" width="170%" height="190%"><feGaussianBlur stdDeviation="2.8"/></filter>
+    </defs>
     <circle cx="50" cy="50" r="49" fill={"url(#avatar-bg-"+(avatarId||"default")+")"}/>
-    <circle cx="50" cy="50" r="43" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="1.5"/>
-    <g fill={"url(#piece-shine-"+(avatarId||"default")+")"} stroke={dark} strokeWidth="2.5" strokeLinejoin="round" transform="translate(0 2)">{piece?.path||<><path d="M50 12 22 78h56Z"/><path d="M18 80h64v10H18Z"/></>}</g>
-    <path d="M30 90h40" stroke="#fff" strokeOpacity=".75" strokeWidth="2" strokeLinecap="round"/>
+    <circle cx="50" cy="50" r="47" fill="none" stroke="#fff" strokeOpacity=".48" strokeWidth="1"/>
+    <circle cx="50" cy="50" r="42.5" fill="none" stroke={"url(#avatar-rim-"+(avatarId||"default")+")"} strokeOpacity=".68" strokeWidth="1.3" strokeDasharray="1.5 3.5"/>
+    <path d="M15 31Q24 9 49 8" fill="none" stroke="#fff" strokeOpacity=".28" strokeWidth="3" strokeLinecap="round"/>
+    <ellipse cx="51" cy="83" rx="30" ry="5" fill="#07101c" opacity=".55" filter={"url(#avatar-shadow-"+(avatarId||"default")+")"}/>
+    <g fill={"url(#piece-shine-"+(avatarId||"default")+")"} stroke={dark} strokeWidth="2.3" strokeLinejoin="round" transform="translate(0 1)">{piece?.path||<><path d="M50 12 22 78h56Z"/><path d="M18 80h64v10H18Z"/></>}</g>
+    <path d="M29 82h42l5 6H24Z" fill="none" stroke={light} strokeOpacity=".68" strokeWidth="1.4"/>
+    <path d="M31 90h38" stroke="#fff" strokeOpacity=".82" strokeWidth="1.8" strokeLinecap="round"/>
+    <circle cx="18" cy="68" r="1.2" fill="#fff" opacity=".7"/><circle cx="82" cy="29" r="1.1" fill="#fff" opacity=".8"/>
   </svg>;
 }
 function renderMarketProductArt(product){
