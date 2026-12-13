@@ -545,10 +545,10 @@ app.get("/api/market",auth,(req,res)=>{
 app.post("/api/market/purchase",auth,(req,res)=>{
   const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id),product=(db.marketProducts||[]).find(item=>item.id===req.body?.productId&&item.active!==false);
   if(!product)return res.status(404).json({error:"Ürün bulunamadı veya satışta değil."});
-  if((user.inventory||[]).includes(product.id))return res.status(409).json({error:"Bu ürüne zaten sahipsin."});
+  if(product.category!=="membership"&&(user.inventory||[]).includes(product.id))return res.status(409).json({error:"Bu ürüne zaten sahipsin."});
   const price=Math.max(0,Math.floor(Number(product.price)||0));
   if((Number(user.coins)||0)<price)return res.status(400).json({error:"Yetersiz ftbCoin."});
-  user.coins-=price;user.inventory.push(product.id);
+  user.coins-=price;if(product.category!=="membership")user.inventory.push(product.id);
   const tx={id:crypto.randomUUID(),userId:user.id,username:user.username,amount:-price,balance:user.coins,type:"market_purchase",details:{productId:product.id,productName:product.name},createdAt:new Date().toISOString()};
   db.coinTransactions.unshift(tx);
   if(product.category==="membership"){
