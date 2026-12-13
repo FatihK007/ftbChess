@@ -38,6 +38,11 @@ The installer is written to `release/`.
 - ELO calculation and online match history after a completed game
 - Leaderboard
 - Friend requests, accept requests, friend list API and UI
+- ftbCoin wallet, online match rewards, configurable tournament prizes and transaction history
+- Persistent in-game market for avatars, profile frames, board themes, piece sets and victory effects
+- ftb Pro and ftb Premium time-limited memberships; Pro profile photo uploads and Premium animated GIF avatars
+- Server-synchronized inventory, equipped cosmetics and membership state across web and Electron clients
+- Admin economy tools for reward settings, player balance adjustments, market catalog pricing and availability
 - Local two-player chess
 - Computer practice powered by Stockfish.js 19.0.2 WebAssembly (three selectable skill levels)
 - Light/dark theme
@@ -47,8 +52,9 @@ The installer is written to `release/`.
 - PostgreSQL production database and migrations
 - Password reset email flow, email verification, account recovery
 - Online matchmaking/quick pairing, reconnection and persistent rooms
-- Tournament brackets, puzzle library, daily tasks and achievement system
-- Full profile customization, avatar uploads, spectator mode, game replay/analysis
+- Tournament bracket automation and richer tie-break rules
+- Puzzle library, daily tasks and achievement system
+- Spectator mode and expanded game replay/analysis
 - Chess clocks and additional time controls
 - Abuse reporting, moderation tools, rate limiting, audit logs and production monitoring
 
