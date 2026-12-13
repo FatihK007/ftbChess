@@ -779,3 +779,17 @@
 .market-product-art.avatar{background:radial-gradient(ellipse at 50% 40%,#3d506d 0%,#19283d 58%,#101827 100%)}
 .market-product-art.avatar .market-avatar-stage:after{content:"";position:absolute;width:145px;height:145px;border-radius:50%;border:1px solid #ffffff20;box-shadow:0 0 0 5px #ffffff06,0 0 28px #8bc9ff16;pointer-events:none}
 @media(max-width:700px){.market-product-art.avatar .market-avatar-stage:after{width:122px;height:122px}}
+
+
+/* Signature-grade chess avatars and a real cyber-neon identity */
+.avatar-neon-art{filter:drop-shadow(0 0 5px #ff36d9) drop-shadow(0 0 12px #7c36ff)!important}
+.avatar-shell:has(.avatar-neon-art){box-shadow:0 0 0 2px #ff53dc,0 0 12px #e52affaa,0 0 25px #5c39ff77!important}
+.market-avatar-stage:has(.avatar-neon-art){filter:drop-shadow(0 0 8px #ff38d5)}
+.avatar.avatar-neon-queen,.profile-big-avatar.avatar-neon-queen,.profile-photo-preview.avatar-neon-queen{background:radial-gradient(circle at 30% 20%,#ffb8f2,#a52cff 52%,#160b35)!important;box-shadow:0 0 0 2px #ff4cdd,0 0 18px #d42dff99!important}
+.chessboard.theme-neon{border-color:#ff42d9;box-shadow:0 0 0 1px #39f4ff,0 0 10px #ff37d9,0 0 28px #7c32ff99,0 15px 34px #0009}
+.chessboard.theme-neon .square.light{background-color:#f6b9f2;background-image:linear-gradient(135deg,#ffe3fb 0%,#ff9ce9 48%,#d77aff 100%)}
+.chessboard.theme-neon .square.dark{background-color:#1a1038;background-image:linear-gradient(135deg,#35105d 0%,#17102f 55%,#071c38 100%);box-shadow:inset 0 0 13px #ff36db33,inset 0 0 4px #32edff55}
+.chessboard.theme-neon .white-piece{color:#fff1ff;text-shadow:0 0 3px #fff,0 0 9px #ff39d7,0 0 16px #8d38ff,0 2px 2px #170a2b}
+.chessboard.theme-neon .black-piece{color:#5ef6ff;text-shadow:0 0 4px #2defff,0 0 11px #168bff,0 2px 2px #080b22}
+.market-board-stage.theme-neon,.market-product-board .market-product-art:has(.theme-neon){background:radial-gradient(circle,#5c1d72,#100d25 72%)}
+.market-product-art.avatar:has(.avatar-neon-art){background:radial-gradient(ellipse at 50% 40%,#59256d 0%,#211239 58%,#100b20 100%)}
