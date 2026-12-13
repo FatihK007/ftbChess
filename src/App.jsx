@@ -652,7 +652,7 @@ function App() {
     setAdminMessage("");
     try{
       const headers={Authorization:"Bearer "+adminToken};
-      const [usersResponse,overviewResponse,matchesResponse,tournamentsResponse,logsResponse]=await Promise.all([
+      const [usersResponse,overviewResponse,matchesResponse,tournamentsResponse,logsResponse,securityResponse]=await Promise.all([
         fetch(API+"/api/admin/users",{headers}),
         fetch(API+"/api/admin/overview",{headers}),
         fetch(API+"/api/admin/matches?limit=100",{headers}),
