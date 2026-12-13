@@ -1,5 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#b8ed72"/>
-  <path d="M16 51h34v-5H16zm5-9h25l-2-6-8-4 8-7-3-5-8 3-3-9-8 1 2 11-7 8 4 8z" fill="#18220d"/>
-  <circle cx="30" cy="15" r="3" fill="#18220d"/>
+  <defs>
+    <linearGradient id="gold" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff0bd"/>
+      <stop offset=".42" stop-color="#d6b56d"/>
+      <stop offset="1" stop-color="#8a5c24"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="5" y1="3" x2="59" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#263a52"/>
+      <stop offset="1" stop-color="#080e19"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="#d6b56d" stroke-width="2"/>
+  <path d="M17 52h34v-5H17z" fill="url(#gold)"/>
+  <path d="M21 44c4-5 5-9 2-14-2-3-5-6-6-10-1-5 3-8 9-9l3-8 7 7 6 2c7-1 12 3 13 9 1 5-2 9-7 13l8 10H21Z" fill="url(#gold)" stroke="#5c3b17" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="m26 14 3-9 7 8-4 4Z" fill="#fff0bd"/>
+  <circle cx="42" cy="22" r="2" fill="#111827"/>
+  <path d="M19 31q5 4 11 3M38 15l8-3 6 8" fill="none" stroke="#fff0bd" stroke-width="1.6" stroke-linecap="round"/>
 </svg>
