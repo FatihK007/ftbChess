@@ -590,3 +590,20 @@
 .market-product-art.royal{background:linear-gradient(135deg,#302044,#9a73bc);color:#f3dcff;text-shadow:0 0 12px #c69aff}
 .top-user{max-width:280px}
 @media(max-width:700px){.market-profile-preview{align-self:center}}
+
+.market-product-art.silver{background:linear-gradient(135deg,#343b48,#c4d0df);color:#f4f8ff}
+.market-product-art.ice{background:linear-gradient(135deg,#153c58,#a9efff);color:#e8fbff}
+.market-product-art.crimson{background:linear-gradient(135deg,#4c101c,#d64b5d);color:#ffe3e7}
+.market-product-art.emerald{background:linear-gradient(135deg,#0d392d,#36b88b);color:#d4ffec}
+.market-product-art.shadow{background:linear-gradient(135deg,#080b12,#38465d);color:#b9c8e0}
+.chessboard.theme-sunset .square.light{background:#f2bb8b}
+.chessboard.theme-sunset .square.dark{background:#984e4a}
+.chessboard.theme-emerald .square.light{background:#c6e5bd}
+.chessboard.theme-emerald .square.dark{background:#397b59}
+.chessboard.theme-arctic .square.light{background:#e8f7ff}
+.chessboard.theme-arctic .square.dark{background:#76a9c9}
+.chessboard.pieces-obsidian .black-piece{filter:drop-shadow(0 0 5px #6b7b95)}
+.chessboard.pieces-silver .white-piece{filter:drop-shadow(0 0 5px #dce8f7)}
+.avatar.frame-flame{outline:3px solid #ec6b3d;outline-offset:2px;box-shadow:0 0 14px rgba(236,107,61,.4)}
+.avatar.frame-ice{outline:3px solid #8edfff;outline-offset:2px;box-shadow:0 0 14px rgba(142,223,255,.4)}
+.game-result-banner.effect-streak{border:1px solid #d7aa45;background:linear-gradient(90deg,rgba(215,170,69,.12),rgba(215,170,69,.3),rgba(215,170,69,.12))}
