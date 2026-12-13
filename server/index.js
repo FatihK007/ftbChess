@@ -400,6 +400,41 @@ app.post("/api/admin/login",(req,res)=>{
   const token=jwt.sign({id:"ftb-admin",username:"Yönetici",role:"admin"},adminJwtSecret(),{expiresIn:"8h"});
   res.json({token,expiresIn:28800});
 });
+app.post("/api/admin/users",adminAuth,async(req,res)=>{
+  const username=String(req.body?.username||"").trim(),email=String(req.body?.email||"").trim().toLowerCase(),password=String(req.body?.password||"");
+  if(!/^[a-zA-Z0-9_]{3,18}$/.test(username)||!/^\S+@\S+\.\S+$/.test(email)||password.length<8)return res.status(400).json({error:"Kullanıcı adı, e-posta veya şifre biçimi geçersiz."});
+  const db=readDB();
+  if(db.users.some(user=>user.username.toLowerCase()===username.toLowerCase()||user.email.toLowerCase()===email))return res.status(409).json({error:"Kullanıcı adı veya e-posta kullanımda."});
+  const passwordHash=await bcrypt.hash(password,12),rating=Number(db.settings?.startingRating)||200;
+  const user={id:crypto.randomUUID(),username,email,password:passwordHash,rating,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString()};
+  db.users.push(user);writeDB(db);recordAdminAction("user_created",{id:user.id,username});
+  res.json({ok:true,user:{...safeUser(user),email,banned:false,banReason:""}});
+});
+app.patch("/api/admin/users/:id/profile",adminAuth,(req,res)=>{
+  const db=readDB(),target=findUser(db,req.params.id);
+  if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  const username=String(req.body?.username??target.username).trim(),email=String(req.body?.email??target.email).trim().toLowerCase();
+  if(!/^[a-zA-Z0-9_]{3,18}$/.test(username)||!/^\S+@\S+\.\S+$/.test(email))return res.status(400).json({error:"Kullanıcı adı veya e-posta biçimi geçersiz."});
+  if(db.users.some(user=>user.id!==target.id&&(user.username.toLowerCase()===username.toLowerCase()||user.email.toLowerCase()===email)))return res.status(409).json({error:"Kullanıcı adı veya e-posta başka bir hesapta kullanılıyor."});
+  target.username=username;target.email=email;
+  for(const match of db.matches||[])for(const side of ["white","black"])if(match[side]?.id===target.id)match[side].username=username;
+  for(const room of activeRooms.values()){if(room.host?.id===target.id)room.host.username=username;if(room.guest?.id===target.id)room.guest.username=username;}
+  writeDB(db);recordAdminAction("user_profile_updated",{id:target.id,username});
+  res.json({ok:true,user:{...safeUser(target),email,banned:!!target.banned,banReason:target.banReason||""}});
+});
+app.post("/api/admin/users/bulk-ban",adminAuth,(req,res)=>{
+  const ids=Array.isArray(req.body?.ids)?req.body.ids.filter(id=>typeof id==="string").slice(0,500):[];
+  const banned=!!req.body?.banned,reason=String(req.body?.reason||"Yönetici kararı.").trim().slice(0,300),db=readDB();
+  let changed=0;
+  for(const target of db.users.filter(user=>ids.includes(user.id))){
+    target.banned=banned;
+    if(banned){target.banReason=reason;target.bannedAt=new Date().toISOString();io.in("user:"+target.id).disconnectSockets(true);}
+    else{delete target.banReason;delete target.bannedAt;}
+    changed++;
+  }
+  writeDB(db);recordAdminAction(banned?"bulk_ban":"bulk_unban",{count:changed,reason});
+  res.json({ok:true,count:changed});
+});
 app.get("/api/admin/users",adminAuth,(req,res)=>{
   const users=readDB().users.map(user=>({...safeUser(user),email:user.email||"",banned:!!user.banned,banReason:user.banReason||"",bannedAt:user.bannedAt||null}));
   res.json({users});
@@ -545,13 +580,13 @@ app.delete("/api/admin/matches/:id",adminAuth,(req,res)=>{
   const db=readDB(),before=(db.matches||[]).length;
   db.matches=(db.matches||[]).filter(match=>match.id!==req.params.id);
   if(db.matches.length===before)return res.status(404).json({error:"Maç kaydı bulunamadı."});
-  writeDB(db);res.json({ok:true});
+  writeDB(db);recordAdminAction("match_deleted",{id:req.params.id});res.json({ok:true});
 });
 app.delete("/api/admin/rooms/:code",adminAuth,(req,res)=>{
   const code=String(req.params.code||"").toUpperCase(),room=activeRooms.get(code);
   if(!room)return res.status(404).json({error:"Oda bulunamadı veya zaten kapatılmış."});
   io.to(code).emit("room:error","Oda yönetici tarafından kapatıldı.");
-  activeRooms.delete(code);
+  activeRooms.delete(code);recordAdminAction("room_closed",{code});
   res.json({ok:true,code});
 });
 app.delete("/api/admin/users/:id",adminAuth,(req,res)=>{
@@ -569,7 +604,7 @@ app.delete("/api/admin/users/:id",adminAuth,(req,res)=>{
     if(room.host?.id===target.id||room.guest?.id===target.id){io.to(code).emit("room:error","Oyuncu hesabı yönetici tarafından silindi; oda kapatıldı.");activeRooms.delete(code);}
   }
   io.in("user:"+target.id).disconnectSockets(true);
-  writeDB(db);res.json({ok:true,deletedId:target.id,username:target.username});
+  writeDB(db);recordAdminAction("user_deleted",{id:target.id,username:target.username});res.json({ok:true,deletedId:target.id,username:target.username});
 });
 app.patch("/api/admin/users/:id/stats",adminAuth,(req,res)=>{
   const db=readDB(),target=findUser(db,req.params.id);
@@ -608,7 +643,7 @@ app.patch("/api/admin/users/:id/ban",adminAuth,(req,res)=>{
   target.banned=true;
   target.banReason=String(req.body?.reason||"Topluluk kuralları ihlali.").trim().slice(0,300);
   target.bannedAt=new Date().toISOString();
-  writeDB(db);
+  writeDB(db);recordAdminAction("player_banned",{id:target.id,username:target.username,reason:target.banReason});
   for(const room of activeRooms.values()){
     if(room.status!=="playing"||!room.guest)continue;
     const bannedWhite=room.host.id===target.id,bannedBlack=room.guest.id===target.id;
@@ -628,7 +663,7 @@ app.patch("/api/admin/users/:id/unban",adminAuth,(req,res)=>{
   target.banned=false;
   delete target.banReason;
   delete target.bannedAt;
-  writeDB(db);
+  writeDB(db);recordAdminAction("player_unbanned",{id:target.id,username:target.username});
   res.json({ok:true,user:{...safeUser(target),banned:false,banReason:""}});
 });
 app.patch("/api/admin/users/:id/rating",adminAuth,(req,res)=>{
@@ -636,8 +671,8 @@ app.patch("/api/admin/users/:id/rating",adminAuth,(req,res)=>{
   if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
   const rating=Number(req.body?.rating);
   if(!Number.isInteger(rating)||rating<0||rating>100000)return res.status(400).json({error:"ELO 0 ile 100000 arasında tam sayı olmalı."});
-  target.rating=rating;
-  writeDB(db);
+  const previousRating=ratingOf(target);target.rating=rating;
+  writeDB(db);recordAdminAction("rating_changed",{id:target.id,username:target.username,from:previousRating,to:rating});
   res.json({ok:true,user:{...safeUser(target),banned:!!target.banned,banReason:target.banReason||""}});
 });
 app.get("/api/leaderboard",(_,res)=>{
