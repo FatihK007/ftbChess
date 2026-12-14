@@ -627,7 +627,11 @@ app.post("/api/profile/avatar",auth,(req,res)=>{
   const data=String(req.body?.data||"");
   if(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(data)||data.length>1400000)return res.status(400).json({error:"PNG, JPG, WEBP veya GIF biçiminde en fazla 1 MB fotoğraf yükleyebilirsin."});
   if(data.startsWith("data:image/gif")&&membership.tier!=="premium")return res.status(403).json({error:"GIF profil fotoğrafı ftb Premium ayrıcalığıdır."});
-  user.avatar=data;writeDB(db);res.json({ok:true,avatar:user.avatar});
+  user.avatar=data;writeDB(db);
+  for(const room of activeRooms.values()){
+    if(room.host?.id===user.id||room.guest?.id===user.id)io.to(room.code).emit("room:update",roomView(room));
+  }
+  res.json({ok:true,avatar:user.avatar});
 });
 app.post("/api/profile/equip",auth,(req,res)=>{
   const db=readDB();ensureEconomyData(db);const user=findUser(db,req.user.id),{slot,productId}=req.body||{};
