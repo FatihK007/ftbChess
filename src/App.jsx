@@ -970,13 +970,16 @@ function App() {
     if(isGif){
       if(user?.membership?.tier!=="premium")throw new Error("GIF profil fotoğrafı ftb Premium üyeliğine özeldir.");
       if(file.size>1024*1024)throw new Error("Animasyonlu GIF en fazla 1 MB olabilir.");
-      return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("GIF dosyası okunamadı."));reader.readAsDataURL(file);});
+      const gifBlob=new Blob([file],{type:"image/gif"});
+      return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("GIF dosyası okunamadı."));reader.readAsDataURL(gifBlob);});
     }
     if(file.size>12*1024*1024)throw new Error("Fotoğrafın boyutu 12 MB sınırını geçiyor.");
     let bitmap=null,objectUrl=null,image=null;
     try{
-      if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file);
-      else{
+      if(typeof createImageBitmap==="function"){
+        try{bitmap=await createImageBitmap(file);}catch{bitmap=null;}
+      }
+      if(!bitmap){
         objectUrl=URL.createObjectURL(file);
         image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Bu fotoğraf biçimi tarayıcıda açılamadı. JPG veya PNG olarak kaydet."));img.src=objectUrl;});
       }
@@ -1011,7 +1014,7 @@ function App() {
       const data=await response.json();if(!response.ok)throw new Error(data.error||"Fotoğraf yüklenemedi.");
       setUser(current=>({...current,avatar:data.avatar}));
       setRoom(current=>current?({...current,host:current.host?.id===user?.id?{...current.host,avatar:data.avatar}:current.host,guest:current.guest?.id===user?.id?{...current.guest,avatar:data.avatar}:current.guest}):current);
-      setNotice(file.type==="image/gif"?"Animasyonlu GIF profil fotoğrafın yüklendi.":"Profil fotoğrafın yüklendi ve otomatik boyutlandırıldı.");
+      setNotice(file.type==="image/gif"||/\.gif$/i.test(file.name||"")?"Animasyonlu GIF profil fotoğrafın yüklendi.":"Profil fotoğrafın yüklendi ve otomatik boyutlandırıldı.");
     }catch(error){setError(error.message||"Fotoğraf yüklenemedi.");}
   }
   async function loadAdminEconomy(){
