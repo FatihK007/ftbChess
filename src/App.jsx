@@ -28,24 +28,29 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
   };
   const [light,mid,dark,shine] = palettes[avatarId] || ["#eef2f8","#929daf","#354052","#fff"];
   const knightShape = <>
-    {/* Classic Staunton horse: muzzle, upright ears, carved mane, neck and pedestal */}
-    <path d="M28 82 31 75 25 68 23 59 18 54 20 48 29 45 35 39 38 29 43 23 42 14 48 8 54 18 61 20 68 17 75 22 80 30 82 38 78 45 72 49 69 56 73 65 78 75 82 82Z"/>
-    <path d="M42 24 42 13 48 7 54 20 49 28Z" fill={shine}/>
-    <path d="M60 22 67 17 75 22 80 31 81 39 76 44 68 43 64 36Z" fill={light}/>
-    <path d="M35 40Q42 29 55 28 67 27 75 36L72 45Q65 48 57 45L49 52 39 51 31 57 23 54 20 49 29 45Z" fill={mid}/>
-    <path d="M24 49 33 45 43 47 48 54 40 59 31 58 24 55Z" fill={shine}/>
-    <path d="M69 42 80 39 84 43 80 49 70 50 65 47Z" fill={mid}/>
-    <path d="M75 44 82 43 80 48 74 48Z" fill={dark}/>
-    <path d="M64 34q4-4 8 0" fill="none" stroke={dark} strokeWidth="2" strokeLinecap="round"/>
-    <ellipse cx="68" cy="33" rx="2.1" ry="2.5" fill="#101522" stroke={shine} strokeWidth="1"/>
-    <circle cx="68.7" cy="32.2" r=".7" fill="#fff"/>
-    <path d="M43 27Q36 34 39 42M49 25Q44 35 48 43M56 25Q53 34 57 41M62 27Q61 34 65 39" fill="none" stroke={shine} strokeWidth="1.8" strokeLinecap="round"/>
-    <path d="M27 57Q30 65 39 68L45 78H67L70 69 65 58 58 53 49 58 42 55 35 62Z" fill={dark}/>
-    <path d="M35 60Q43 66 53 61M40 68Q51 73 63 67M46 75H67" fill="none" stroke={shine} strokeWidth="1.7" strokeLinecap="round"/>
-    <path d="M45 77 40 84H72L67 77Z" fill={mid}/>
-    <path d="M36 84H77L82 90H31Z" fill={dark}/>
-    <path d="M31 90H82V94H31Z" fill={mid}/>
-    <path d="M39 86H74" stroke={shine} strokeWidth="1.5" strokeLinecap="round"/>
+    {/* Side-facing horse head, based on the classic Staunton knight silhouette */}
+    <path d="M31 79 35 70 29 63 25 54 19 48 13 45 15 39 25 36 31 31 34 23 42 18 43 9 49 5 55 17 64 19 70 25 73 34 70 42 65 47 66 55 73 64 79 76 82 84 30 84Z"/>
+    {/* Ear and forehead */}
+    <path d="M41 21 42 10 49 5 55 19 50 26Z" fill={shine}/>
+    <path d="M54 20Q65 18 71 29L73 38 67 43 60 37Z" fill={light}/>
+    {/* Muzzle and jaw */}
+    <path d="M33 31Q28 35 24 37L14 40 14 45 23 49 34 48 42 42 51 43 58 37 54 29 43 25Z" fill={mid}/>
+    <path d="M14 40 8 42 10 47 20 50 25 47 23 42Z" fill={shine}/>
+    <path d="M10 44 15 45" stroke={dark} strokeWidth="2" strokeLinecap="round"/>
+    <circle cx="18" cy="42" r="1.5" fill={dark}/>
+    {/* Eye and brow */}
+    <path d="M54 29q5-4 9 1" fill="none" stroke={dark} strokeWidth="2.2" strokeLinecap="round"/>
+    <ellipse cx="59" cy="31" rx="2.1" ry="2.7" fill="#101522" stroke={shine} strokeWidth="1"/>
+    <circle cx="59.6" cy="30.2" r=".7" fill="#fff"/>
+    {/* Flowing carved mane along the back of the head and neck */}
+    <path d="M39 20 47 24 42 31 51 33 45 41 56 43 49 51 61 54 55 62 67 69 60 74 68 81 38 81 35 72 30 63 27 55 34 50 29 44 38 39 31 34Z" fill={dark}/>
+    <path d="M39 25 45 29 39 36M44 37 52 40 45 47M40 49 49 53 43 59M45 62 54 66 49 72M53 72 61 77" fill="none" stroke={shine} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+    {/* Neck and traditional stepped chess base */}
+    <path d="M34 58Q41 64 52 59L64 69 69 80H37L31 70Z" fill={mid}/>
+    <path d="M37 78 33 85H75L70 78Z" fill={light}/>
+    <path d="M30 85H79L83 91H27Z" fill={dark}/>
+    <path d="M27 91H83V95H27Z" fill={mid}/>
+    <path d="M36 87H75" stroke={shine} strokeWidth="1.6" strokeLinecap="round"/>
   </>;
   const pieces = {
     "avatar-gold-knight": { name:"Altın At", shape:knightShape },
