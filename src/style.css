@@ -1058,3 +1058,14 @@ footer{color:var(--muted)}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Avatar artwork v2: classic Staunton silhouettes, sculpted metal and restrained medallions */
+.avatar-art-svg{display:block;overflow:visible;isolation:isolate}
+.avatar-shell .avatar-art-svg{filter:drop-shadow(0 3px 4px #0009)}
+.market-avatar-stage .avatar-art-svg{width:100%;height:100%;max-width:156px;max-height:156px;filter:drop-shadow(0 9px 10px #000b) saturate(1.08)}
+.avatar-art-svg g{paint-order:stroke fill}
+.avatar-neon-art{filter:drop-shadow(0 0 4px #ff4bdc) drop-shadow(0 0 10px #8b42ff)!important}
+.avatar-shell:has(.avatar-neon-art){box-shadow:0 0 0 2px #ff58df,0 0 15px #e52aff99,0 0 28px #5c39ff66!important}
+.market-avatar-stage:has(.avatar-neon-art){filter:drop-shadow(0 0 10px #ff38d5)}
+@media(max-width:700px){.market-avatar-stage .avatar-art-svg{max-width:132px;max-height:132px}}
