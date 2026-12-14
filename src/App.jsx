@@ -16,37 +16,145 @@ const avatarPalette = {
   "avatar-shadow-knight":["#d9d8e8","#55516d","#28243d","♞"]
 };
 function renderAvatarGraphic(avatarId, fallback="♟"){
-  const [light,mid,dark]=avatarPalette[avatarId]||["#e8eaf0","#9299aa","#42495c"];
-  const pieces={
-    "avatar-gold-knight":{name:"Altın satranç atı",shape:<><path d="M29 82c2-8 5-15 1-23-3-5-10-10-13-17-3-8 3-14 14-16l4-17 12 13 11 4c13-2 22 5 23 17 1 9-4 17-13 23l14 16H29Z"/><path d="m31 28 4-19 13 17-7 8Z" fill={light}/><path d="M46 34c11-5 22 2 24 12-7-3-13-1-17 5-3 4-3 9-1 14l-14 4c4-10-1-16-7-20 2-7 7-12 15-15Z" fill={mid}/><path d="M18 40q-8 8 3 14l16 1-3-12Z" fill={light}/><path d="M51 31 64 26l10 12 4 13-7 8-3-11-8-8" fill="none" stroke={light} strokeWidth="2.4" strokeLinejoin="round"/><path d="M47 47q7-6 13 0" fill="none" stroke={light} strokeWidth="2.2"/><circle cx="59" cy="41" r="3" fill="#101522" stroke={light} strokeWidth="1.2"/><circle cx="60" cy="40" r=".9" fill="#fff"/><path d="M22 49q7 5 16 3M56 63q-8 8-17 8" fill="none" stroke={dark} strokeWidth="2.2" strokeLinecap="round"/><path d="M28 81h53l9 10H21Z"/></>},
-    "avatar-royal-king":{name:"Kraliyet şahı",shape:<><path d="M28 35 21 17l18 12 11-18 11 18 18-12-7 18-5 9H33Z"/><path d="M46 7h8v20h-8z" fill={light}/><path d="M50 4v26M42 13h16" stroke={light} strokeWidth="3" strokeLinecap="round"/><path d="M35 43h30l-4 29H39Z"/><path d="M31 48h38M35 62h30" stroke={light} strokeOpacity=".8" strokeWidth="2"/><path d="M27 73h46l9 12H18Z"/><path d="M21 86h58v7H21Z"/><path d="m40 45 10 5 10-5" fill="none" stroke={light} strokeWidth="1.8"/></>},
-    "avatar-neon-queen":{name:"Neon vezir",shape:<><path d="M24 34 15 15l21 15L50 8l14 22 21-15-9 19-8 13H32Z"/><circle cx="15" cy="14" r="5"/><circle cx="50" cy="8" r="5"/><circle cx="85" cy="14" r="5"/><path d="M34 43h32l-5 29H39Z"/><path d="M28 73h44l9 12H19Z"/><path d="M22 86h56v7H22Z"/><path d="M26 33 36 39 50 19 64 39 75 33M39 49h22M37 64h26" fill="none" stroke={light} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M50 17 55 29 50 35 45 29Z" fill={light}/></>},
-    "avatar-silver-rook":{name:"Gümüş kale",shape:<><path d="M22 15h15v15h9V15h15v15h15v14H22Z"/><path d="M29 44h42l5 31H24Z"/><path d="M35 49v24M50 48v26M65 49v24" stroke={light} strokeOpacity=".75" strokeWidth="2"/><path d="M19 76h62l8 10H11Z"/><path d="M17 87h66v7H17Z"/><path d="M28 36h44" stroke={light} strokeWidth="2.4"/><path d="M31 46h38" stroke="#fff" strokeOpacity=".5" strokeWidth="1.4"/></>},
-    "avatar-ice-bishop":{name:"Buz fili",shape:<><path d="M50 10c-13 0-22 10-22 23 0 9 5 15 13 20l-9 22h36l-9-22c8-5 13-11 13-20 0-13-9-23-22-23Z"/><path d="m62 18-24 34" stroke={light} strokeWidth="5" strokeLinecap="round"/><path d="m53 13 9 8-9 8-9-8Z" fill={light}/><path d="M39 55h22M36 65h28" stroke={light} strokeOpacity=".7" strokeWidth="2"/><path d="M25 76h50l9 10H16Z"/><path d="M20 87h60v7H20Z"/></>},
-    "avatar-crimson-pawn":{name:"Kızıl piyon",shape:<><circle cx="50" cy="25" r="15"/><path d="M38 40c-1 9-5 19-13 31h50c-8-12-12-22-13-31Z"/><path d="M40 46q10 7 20 0M34 65h32" fill="none" stroke={light} strokeWidth="2"/><path d="M24 73h52l8 12H16Z"/><path d="M20 86h60v8H20Z"/><path d="M41 15q9-7 18 0" fill="none" stroke={light} strokeWidth="2.4" strokeLinecap="round"/></>},
-    "avatar-emerald-queen":{name:"Zümrüt vezir",shape:<><path d="M24 34 15 15l21 15L50 8l14 22 21-15-9 19-8 13H32Z"/><circle cx="15" cy="14" r="5"/><circle cx="50" cy="8" r="5"/><circle cx="85" cy="14" r="5"/><path d="M34 43h32l-5 29H39Z"/><path d="M28 73h44l9 12H19Z"/><path d="M22 86h56v7H22Z"/><path d="M50 18 56 31 50 37 44 31Z" fill={light}/><path d="M38 49h24M37 64h26" stroke={light} strokeWidth="2"/></>},
-    "avatar-shadow-knight":{name:"Gölge satranç atı",shape:<><path d="M29 82c2-8 5-15 1-23-3-5-10-10-13-17-3-8 3-14 14-16l4-17 12 13 11 4c13-2 22 5 23 17 1 9-4 17-13 23l14 16H29Z"/><path d="m31 28 4-19 13 17-7 8Z" fill={light}/><path d="M46 34c11-5 22 2 24 12-7-3-13-1-17 5-3 4-3 9-1 14l-14 4c4-10-1-16-7-20 2-7 7-12 15-15Z" fill={mid}/><path d="M18 40q-8 8 3 14l16 1-3-12Z" fill={light}/><path d="M51 31 64 26l10 12 4 13-7 8-3-11-8-8" fill="none" stroke={light} strokeWidth="2.4" strokeLinejoin="round"/><path d="M47 47q7-6 13 0" fill="none" stroke={light} strokeWidth="2.2"/><path d="M57 40l3-3 3 3-3 3Z" fill="#080d18" stroke={light} strokeWidth="1.2"/><path d="M22 49q7 5 16 3M56 63q-8 8-17 8" fill="none" stroke={dark} strokeWidth="2.2" strokeLinecap="round"/><path d="M28 81h53l9 10H21Z"/></>}
+  const palettes = {
+    "avatar-gold-knight":["#fff2c9","#d7a13e","#69400f","#f9d77c"],
+    "avatar-royal-king":["#f7e4ff","#a875d0","#40205f","#e4c4ff"],
+    "avatar-neon-queen":["#fff0ff","#f04bd5","#43105d","#ff8ce9"],
+    "avatar-silver-rook":["#f4f8ff","#a9bdd1","#34465d","#d9e8f8"],
+    "avatar-ice-bishop":["#e8fcff","#75cde0","#20576d","#baf4ff"],
+    "avatar-crimson-pawn":["#ffe7e9","#d65c70","#762333","#ffb3bd"],
+    "avatar-emerald-queen":["#e0ffef","#58bd8a","#15533c","#a4f4c7"],
+    "avatar-shadow-knight":["#e4e5f1","#77768d","#242638","#c3c4dc"]
+  };
+  const [light,mid,dark,shine] = palettes[avatarId] || ["#eef2f8","#929daf","#354052","#fff"];
+  const pieces = {
+    "avatar-gold-knight": {
+      name:"Altın At",
+      shape:<>
+        <path d="M27 83 31 70Q23 64 19 53 14 42 19 32 24 22 39 20L42 8 55 22Q70 20 78 31 84 40 78 51L70 61 78 81Z"/>
+        <path d="M39 20 42 8 55 22 49 32Z" fill={shine}/>
+        <path d="M25 34Q35 27 46 32L57 41 49 51 39 49 31 57 23 49Z" fill={light}/>
+        <path d="M53 29Q69 26 77 39L72 52 62 58 56 51 62 43 51 39Z" fill={mid}/>
+        <path d="M24 40Q16 47 24 54L38 57 37 46Z" fill={shine}/>
+        <path d="M45 25 53 17 62 26 57 35" fill="none" stroke={shine} strokeWidth="3" strokeLinecap="round"/>
+        <path d="M59 40q7-5 12 1" fill="none" stroke={shine} strokeWidth="2.4" strokeLinecap="round"/>
+        <ellipse cx="65" cy="38" rx="2.7" ry="3.2" fill="#101522" stroke={shine} strokeWidth="1.1"/>
+        <circle cx="65.7" cy="37.2" r=".8" fill="#fff"/>
+        <path d="M23 50q8 5 16 3M48 57q9 5 16-1M32 68q12 4 23-1" fill="none" stroke={dark} strokeWidth="2.2" strokeLinecap="round"/>
+        <path d="M36 79 32 88H72L68 79Z" fill={mid}/>
+      </>
+    },
+    "avatar-royal-king": {
+      name:"Kraliyet Şahı",
+      shape:<>
+        <path d="M31 30 23 14 39 25 50 8 61 25 77 14 69 30 65 39H35Z"/>
+        <path d="M46 7h8v21h-8z" fill={shine}/>
+        <path d="M50 3v27M41 13h18" stroke={shine} strokeWidth="3.2" strokeLinecap="round"/>
+        <path d="M34 39Q50 33 66 39L63 68Q50 75 37 68Z"/>
+        <path d="M38 45Q50 50 62 45M37 59Q50 64 63 59" fill="none" stroke={shine} strokeWidth="2.2"/>
+        <path d="M43 40 50 47 57 40" fill="none" stroke={light} strokeWidth="2"/>
+        <path d="M32 69 27 78H73L68 69Z"/>
+        <path d="M23 78H77L84 88H16Z"/>
+        <path d="M19 89H81V94H19Z"/>
+        <path d="M32 83H68" stroke={shine} strokeWidth="2"/>
+      </>
+    },
+    "avatar-neon-queen": {
+      name:"Neon Vezir",
+      shape:<>
+        <path d="M25 37 17 17 36 31 50 9 64 31 83 17 75 37 68 46H32Z"/>
+        <circle cx="17" cy="16" r="4.8" fill={shine}/><circle cx="50" cy="8" r="5.3" fill={shine}/><circle cx="83" cy="16" r="4.8" fill={shine}/>
+        <path d="M34 44Q50 49 66 44L62 70H38Z"/>
+        <path d="M29 72H71L80 85H20Z"/>
+        <path d="M22 86H78V93H22Z"/>
+        <path d="M27 36 36 42 50 20 64 42 73 36M39 52H61M37 64H63" fill="none" stroke={shine} strokeWidth="2.4" strokeLinejoin="round"/>
+        <path d="m50 20 6 12-6 7-6-7Z" fill={shine}/>
+        <path d="M44 48 50 53 56 48" fill="none" stroke="#fff" strokeWidth="1.7"/>
+      </>
+    },
+    "avatar-silver-rook": {
+      name:"Gümüş Kale",
+      shape:<>
+        <path d="M22 13H36V27H44V13H57V27H65V13H79V43H22Z"/>
+        <path d="M29 43H71L68 72H32Z"/>
+        <path d="M36 48V68M50 47V69M64 48V68" stroke={shine} strokeWidth="2.2" strokeOpacity=".9"/>
+        <path d="M31 43H69" stroke="#fff" strokeWidth="2" strokeOpacity=".75"/>
+        <path d="M27 72H73L80 84H20Z"/>
+        <path d="M17 85H83V93H17Z"/>
+        <path d="M39 52H44M56 52H61" stroke={dark} strokeWidth="2.4" strokeLinecap="round"/>
+      </>
+    },
+    "avatar-ice-bishop": {
+      name:"Buz Fili",
+      shape:<>
+        <path d="M50 9Q31 9 27 27 23 43 39 53L33 72H67L61 53Q77 43 73 27 69 9 50 9Z"/>
+        <path d="M62 16 38 51" stroke={shine} strokeWidth="5" strokeLinecap="round"/>
+        <path d="m50 10 8 9-8 9-8-9Z" fill={light}/>
+        <path d="M39 55Q50 61 61 55M36 65H64" fill="none" stroke={shine} strokeWidth="2"/>
+        <path d="M31 73H69L78 85H22Z"/>
+        <path d="M19 86H81V93H19Z"/>
+        <path d="M43 31 50 38 57 31" fill="none" stroke="#fff" strokeWidth="1.8"/>
+      </>
+    },
+    "avatar-crimson-pawn": {
+      name:"Kızıl Piyon",
+      shape:<>
+        <circle cx="50" cy="23" r="15"/>
+        <path d="M38 38Q37 48 28 64L23 74H77L72 64Q63 48 62 38Z"/>
+        <path d="M41 43Q50 49 59 43M35 62H65" fill="none" stroke={shine} strokeWidth="2.3" strokeLinecap="round"/>
+        <path d="M24 74H76L83 86H17Z"/>
+        <path d="M19 87H81V94H19Z"/>
+        <path d="M42 14Q50 9 58 14" fill="none" stroke={shine} strokeWidth="2.5" strokeLinecap="round"/>
+        <ellipse cx="45" cy="21" rx="2" ry="3" fill={light} opacity=".7"/>
+      </>
+    },
+    "avatar-emerald-queen": {
+      name:"Zümrüt Vezir",
+      shape:<>
+        <path d="M25 39 19 22 36 31 42 17 50 29 58 17 64 31 81 22 75 39 68 47H32Z"/>
+        <path d="M19 22 23 15 28 23M42 17 45 9 50 17 55 9 58 17M72 23 77 15 81 22" fill="none" stroke={shine} strokeWidth="2.4" strokeLinecap="round"/>
+        <path d="M35 45Q50 51 65 45L62 70H38Z"/>
+        <path d="M29 72H71L80 85H20Z"/>
+        <path d="M22 86H78V93H22Z"/>
+        <path d="M50 23 57 35 50 42 43 35Z" fill={shine}/>
+        <path d="M38 53H62M37 64H63" stroke={shine} strokeWidth="2"/>
+      </>
+    },
+    "avatar-shadow-knight": {
+      name:"Gölge At",
+      shape:<>
+        <path d="M27 83 31 70Q23 64 19 53 14 42 19 32 24 22 39 20L42 8 55 22Q70 20 78 31 84 40 78 51L70 61 78 81Z"/>
+        <path d="M39 20 42 8 55 22 49 32Z" fill={shine}/>
+        <path d="M25 34Q35 27 46 32L57 41 49 51 39 49 31 57 23 49Z" fill={light}/>
+        <path d="M53 29Q69 26 77 39L72 52 62 58 56 51 62 43 51 39Z" fill={mid}/>
+        <path d="M24 40Q16 47 24 54L38 57 37 46Z" fill={shine}/>
+        <path d="M45 25 53 17 62 26 57 35" fill="none" stroke={shine} strokeWidth="3" strokeLinecap="round"/>
+        <path d="M59 40q7-5 12 1" fill="none" stroke={shine} strokeWidth="2.4" strokeLinecap="round"/>
+        <path d="m62 36 5 4-5 4-5-4Z" fill="#080d18" stroke={shine} strokeWidth="1.2"/>
+        <path d="M23 50q8 5 16 3M48 57q9 5 16-1M32 68q12 4 23-1" fill="none" stroke={dark} strokeWidth="2.2" strokeLinecap="round"/>
+        <path d="M36 79 32 88H72L68 79Z" fill={mid}/>
+      </>
+    }
   };
   const piece=pieces[avatarId];
   const uid=(avatarId||"default").replace(/[^a-zA-Z0-9_-]/g,"");
-  return <svg className={"avatar-art-svg "+(avatarId==="avatar-neon-queen"?"avatar-neon-art":"")} viewBox="0 0 100 100" role="img" aria-label={piece?.name||"Satranç taşı profil görseli"}>
+  const glow=avatarId==="avatar-neon-queen"||avatarId==="avatar-emerald-queen";
+  return <svg className={"avatar-art-svg "+(glow?"avatar-neon-art":"")} viewBox="0 0 100 100" role="img" aria-label={piece?.name||"Satranç taşı profil görseli"}>
     <defs>
-      <radialGradient id={"avatar-bg-"+uid} cx="30%" cy="20%" r="88%"><stop stopColor={light}/><stop offset=".5" stopColor={mid}/><stop offset="1" stopColor={dark}/></radialGradient>
-      <linearGradient id={"piece-metal-"+uid} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".18" stopColor={light}/><stop offset=".48" stopColor={mid}/><stop offset=".78" stopColor={dark}/><stop offset="1" stopColor="#090d17"/></linearGradient>
-      <linearGradient id={"piece-edge-"+uid} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".9"/><stop offset=".4" stopColor={mid}/><stop offset="1" stopColor={dark}/></linearGradient>
-      <filter id={"piece-glow-"+uid} x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <filter id={"piece-shadow-"+uid} x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <radialGradient id={"avatar-bg-"+uid} cx="32%" cy="22%" r="90%"><stop stopColor={light}/><stop offset=".48" stopColor={mid}/><stop offset="1" stopColor={dark}/></radialGradient>
+      <linearGradient id={"piece-metal-"+uid} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".16" stopColor={light}/><stop offset=".42" stopColor={mid}/><stop offset=".78" stopColor={dark}/><stop offset="1" stopColor="#080c14"/></linearGradient>
+      <linearGradient id={"piece-side-"+uid} x1="0" y1="0" x2="0" y2="1"><stop stopColor={light}/><stop offset=".48" stopColor={mid}/><stop offset="1" stopColor={dark}/></linearGradient>
+      <filter id={"piece-glow-"+uid} x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="2.7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id={"piece-shadow-"+uid} x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
     </defs>
     <circle cx="50" cy="50" r="49" fill={"url(#avatar-bg-"+uid+")"}/>
-    <circle cx="50" cy="50" r="46.5" fill="none" stroke="#fff" strokeOpacity=".58" strokeWidth="1.1"/>
-    <circle cx="50" cy="50" r="42" fill="none" stroke={light} strokeOpacity=".8" strokeWidth="1.2" strokeDasharray="1.5 3.5"/>
-    <circle cx="50" cy="50" r="37" fill="none" stroke="#fff" strokeOpacity=".16"/>
-    <path d="M15 32Q25 8 50 8" fill="none" stroke="#fff" strokeOpacity=".42" strokeWidth="3" strokeLinecap="round"/>
-    <ellipse cx="51" cy="85" rx="30" ry="4.5" fill="#050914" opacity=".62" filter={"url(#piece-shadow-"+uid+")"}/>
-    <g fill={"url(#piece-metal-"+uid+")"} stroke={dark} strokeWidth="2.1" strokeLinejoin="round" strokeLinecap="round" transform="translate(0 1)" filter={avatarId==="avatar-neon-queen"?"url(#piece-glow-"+uid+")":undefined}>{piece?.shape||<path d="M50 12 22 78h56Z"/>}</g>
-    <path d="M28 82h44l6 7H22Z" fill="none" stroke={light} strokeOpacity=".8" strokeWidth="1.5"/>
-    <path d="M31 91h38" stroke="#fff" strokeOpacity=".9" strokeWidth="1.8" strokeLinecap="round"/>
-    <circle cx="18" cy="68" r="1.3" fill="#fff" opacity=".85"/><circle cx="82" cy="29" r="1.2" fill="#fff" opacity=".9"/>
+    <circle cx="50" cy="50" r="46.5" fill="none" stroke="#fff" strokeOpacity=".62" strokeWidth="1.15"/>
+    <circle cx="50" cy="50" r="42.5" fill="none" stroke={shine} strokeOpacity=".78" strokeWidth="1.15"/>
+    <path d="M14 39Q20 12 49 9" fill="none" stroke="#fff" strokeOpacity=".52" strokeWidth="3" strokeLinecap="round"/>
+    <ellipse cx="51" cy="89" rx="29" ry="4" fill="#030712" opacity=".55" filter={"url(#piece-shadow-"+uid+")"}/>
+    <g fill={"url(#piece-metal-"+uid+")"} stroke={dark} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" transform="translate(0 1)" filter={glow?"url(#piece-glow-"+uid+")":undefined}>{piece?.shape||<path d="M50 12 22 78h56Z"/>}</g>
+    <path d="M21 87H79" stroke={shine} strokeOpacity=".85" strokeWidth="1.4"/>
+    <circle cx="17" cy="68" r="1.4" fill="#fff" opacity=".85"/><circle cx="83" cy="30" r="1.3" fill="#fff" opacity=".9"/>
   </svg>;
 }
 function renderMarketProductArt(product){
