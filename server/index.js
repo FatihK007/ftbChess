@@ -332,7 +332,7 @@ function safeUser(u) {
   if(!Array.isArray(u.inventory))u.inventory=[];
   if(!u.equipped||typeof u.equipped!=="object")u.equipped={};
 
-  return { id:u.id, username:u.username, rating:ratingOf(u),
+  return { id:u.id, username:u.username, guest:!!u.guest, rating:ratingOf(u),
     wins:u.wins||0, losses:u.losses||0, draws:u.draws||0,
     coins:Number(u.coins)||0, inventory:u.inventory||[], equipped:u.equipped||{}, membership:u.membership||null, avatar:u.avatar||null,
     friends:u.friends||[], friendRequests:u.friendRequests||[], createdAt:u.createdAt, lastLoginAt:u.lastLoginAt||null };
@@ -434,7 +434,7 @@ app.post("/api/register", async(req,res)=>{
   const email=String(req.body?.email||"").trim().toLowerCase();
   const password=req.body?.password;
   if(!/^[a-zA-Z0-9_]{3,18}$/.test(username))return res.status(400).json({error:"Kullanıcı adı 3-18 karakter olmalı; harf, rakam ve _ kullanılabilir."});
-  if(!/^\S+@\S+\.\S+$/.test(email))return res.status(400).json({error:"Geçerli bir e-posta adresi gir."});
+  if(email&&!/^\S+@\S+\.\S+$/.test(email))return res.status(400).json({error:"Geçerli bir e-posta adresi gir veya boş bırak."});
   if(typeof password!=="string"||password.length<8)return res.status(400).json({error:"Şifre en az 8 karakter olmalı."});
 
   try {
@@ -448,7 +448,7 @@ app.post("/api/register", async(req,res)=>{
       const emailKey=email.toLowerCase();
       const duplicate=db.users.some(u=>
         String(u.username||"").trim().toLowerCase()===usernameKey ||
-        String(u.email||"").trim().toLowerCase()===emailKey
+        (emailKey&&String(u.email||"").trim().toLowerCase()===emailKey)
       );
       if(duplicate) {
         const error = new Error("Bu kullanıcı adı veya e-posta zaten kayıtlı.");
@@ -470,9 +470,32 @@ app.post("/api/register", async(req,res)=>{
     res.status(error.status||500).json({error:error.status===409?error.message:"Hesap oluşturulurken bir hata oluştu. Tekrar dene."});
   }
 });
+app.post("/api/guest",async(req,res)=>{
+  try{
+    const user=await serializeRegistration(async()=>{
+      const db=readDB();db.users=Array.isArray(db.users)?db.users:[];
+      let username;
+      do{username="Misafir"+crypto.randomInt(100000,999999);}while(db.users.some(item=>String(item.username||"").toLowerCase()===username.toLowerCase()));
+      const createdAt=new Date().toISOString();
+      const passwordHash=await bcrypt.hash(crypto.randomBytes(32).toString("base64url"),12);
+      const startingRating=Number(db.settings?.startingRating);
+      const created={id:crypto.randomUUID(),username,email:"",password:passwordHash,guest:true,rating:Number.isInteger(startingRating)&&startingRating>=100&&startingRating<=2000?startingRating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt,lastLoginAt:createdAt};
+      db.users.push(created);writeDB(db);
+      recordUserActivity("account_created",created,{source:"guest"});
+      recordUserActivity("login",created,{source:"guest"});
+      return created;
+    });
+    const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
+    res.json({token,user:safeUser(user)});
+  }catch(error){
+    console.error("Misafir giriş hatası:",error);
+    res.status(500).json({error:"Misafir hesabı oluşturulamadı. Tekrar dene."});
+  }
+});
 app.post("/api/login",async(req,res)=>{
   const {login,password}=req.body||{},db=readDB();
-  const user=db.users.find(u=>u.username.toLowerCase()===String(login||"").toLowerCase()||u.email.toLowerCase()===String(login||"").toLowerCase());
+  const loginKey=String(login||"").trim().toLowerCase();
+  const user=db.users.find(u=>String(u.username||"").toLowerCase()===loginKey||(u.email&&String(u.email).toLowerCase()===loginKey));
   if(!user||!await bcrypt.compare(password||"",user.password))return res.status(401).json({error:"Kullanıcı adı/e-posta veya şifre hatalı."});
   if(user.banned)return res.status(403).json({error:"Yasaklandın. "+(user.banReason||"Bu hesap yönetici tarafından yasaklandı."),banned:true,reason:user.banReason||""});
   user.lastLoginAt=new Date().toISOString();
