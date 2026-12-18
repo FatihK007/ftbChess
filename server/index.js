@@ -535,9 +535,9 @@ app.post("/api/admin/login",(req,res)=>{
 });
 app.post("/api/admin/users",adminAuth,async(req,res)=>{
   const username=String(req.body?.username||"").trim(),email=String(req.body?.email||"").trim().toLowerCase(),password=String(req.body?.password||"");
-  if(!/^[a-zA-Z0-9_]{3,18}$/.test(username)||!/^\S+@\S+\.\S+$/.test(email)||password.length<8)return res.status(400).json({error:"Kullanıcı adı, e-posta veya şifre biçimi geçersiz."});
+  if(!/^[a-zA-Z0-9_]{3,18}$/.test(username)||(email&&!/^\S+@\S+\.\S+$/.test(email))||password.length<8)return res.status(400).json({error:"Kullanıcı adı, e-posta veya şifre biçimi geçersiz."});
   const db=readDB();
-  if(db.users.some(user=>user.username.toLowerCase()===username.toLowerCase()||user.email.toLowerCase()===email))return res.status(409).json({error:"Kullanıcı adı veya e-posta kullanımda."});
+  if(db.users.some(user=>user.username.toLowerCase()===username.toLowerCase()||(email&&user.email&&user.email.toLowerCase()===email)))return res.status(409).json({error:"Kullanıcı adı veya e-posta kullanımda."});
   const passwordHash=await bcrypt.hash(password,12),rating=Number(db.settings?.startingRating)||200;
   const user={id:crypto.randomUUID(),username,email,password:passwordHash,rating,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt:new Date().toISOString(),lastLoginAt:null};
   db.users.push(user);writeDB(db);recordAdminAction("user_created",{id:user.id,username});recordUserActivity("account_created",user,{source:"admin"});
@@ -547,8 +547,8 @@ app.patch("/api/admin/users/:id/profile",adminAuth,(req,res)=>{
   const db=readDB(),target=findUser(db,req.params.id);
   if(!target)return res.status(404).json({error:"Oyuncu bulunamadı."});
   const username=String(req.body?.username??target.username).trim(),email=String(req.body?.email??target.email).trim().toLowerCase();
-  if(!/^[a-zA-Z0-9_]{3,18}$/.test(username)||!/^\S+@\S+\.\S+$/.test(email))return res.status(400).json({error:"Kullanıcı adı veya e-posta biçimi geçersiz."});
-  if(db.users.some(user=>user.id!==target.id&&(user.username.toLowerCase()===username.toLowerCase()||user.email.toLowerCase()===email)))return res.status(409).json({error:"Kullanıcı adı veya e-posta başka bir hesapta kullanılıyor."});
+  if(!/^[a-zA-Z0-9_]{3,18}$/.test(username)||(email&&!/^\S+@\S+\.\S+$/.test(email)))return res.status(400).json({error:"Kullanıcı adı veya e-posta biçimi geçersiz."});
+  if(db.users.some(user=>user.id!==target.id&&(user.username.toLowerCase()===username.toLowerCase()||(email&&user.email&&user.email.toLowerCase()===email))))return res.status(409).json({error:"Kullanıcı adı veya e-posta başka bir hesapta kullanılıyor."});
   target.username=username;target.email=email;
   for(const match of db.matches||[])for(const side of ["white","black"])if(match[side]?.id===target.id)match[side].username=username;
   for(const room of activeRooms.values()){if(room.host?.id===target.id)room.host.username=username;if(room.guest?.id===target.id)room.guest.username=username;}
