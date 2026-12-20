@@ -285,9 +285,13 @@ function renderMarketProductArt(product){
 }
 function renderAvatarFrame(frameId){
   if(!frameId)return null;
-  const palette={"frame-gold":["#fff0a8","#b77913"],"frame-diamond":["#dffaff","#5a9ec7"],"frame-flame":["#ffc0a0","#cf342c"],"frame-ice":["#e4fbff","#5ab8e6"]};
+  const palette={"frame-gold":["#fff0a8","#b77913"],"frame-diamond":["#dffaff","#5a9ec7"],"frame-flame":["#ffc0a0","#cf342c"],"frame-ice":["#e4fbff","#5ab8e6"],"frame-aurora":["#b9ffe9","#398d91"],"frame-royal":["#ffe7a3","#9a641c"]};
   const [a,b]=palette[frameId]||["#fff","#888"];
-  const details=frameId==="frame-gold"
+  const details=frameId==="frame-aurora"
+    ? <g fill="none" stroke={a} strokeWidth="2.4" strokeLinecap="round">{Array.from({length:12},(_,i)=><path key={i} d="M50 1q-10 8 0 18q10-9 0-18Z" transform={"rotate("+i*30+" 50 50)"}/>)}</g>
+    : frameId==="frame-royal"
+    ? <g fill={a} stroke={b} strokeWidth="1.2">{Array.from({length:4},(_,i)=><path key={i} d="M50 0 54 8 50 13 46 8Z" transform={"rotate("+i*90+" 50 50)"}/>)}<path d="M50 2 53 7 50 12 47 7Z" transform="rotate(45 50 50)"/></g>
+    : frameId==="frame-gold"
     ? <g fill={a} stroke={b} strokeWidth="1.2">{Array.from({length:8},(_,i)=><circle key={i} cx="50" cy="5" r="2.5" transform={"rotate("+i*45+" 50 50)"}/>)}</g>
     : frameId==="frame-diamond"
     ? <g fill={a} stroke="#fff" strokeOpacity=".9" strokeWidth=".8">{Array.from({length:8},(_,i)=><path key={i} d="M50 0 54 7 50 12 46 7Z" transform={"rotate("+i*45+" 50 50)"}/>)}</g>
