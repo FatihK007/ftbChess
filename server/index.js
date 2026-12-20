@@ -446,10 +446,11 @@ function serializeRegistration(task) {
 app.post("/api/register", async(req,res)=>{
   if(readDB().settings?.registrationOpen===false)return res.status(403).json({error:"Yeni hesap oluşturma şu anda yönetici tarafından kapatıldı."});
   const username=String(req.body?.username||"").trim();
-  const email=String(req.body?.email||"").trim().toLowerCase();
+  const rawEmail=String(req.body?.email||"").trim().toLowerCase();
+  // E-posta isteğe bağlıdır. Geçerli biçimde değilse boş kabul edilir; kayıt e-postaya bağlı değildir.
+  const email=/^\S+@\S+\.\S+$/.test(rawEmail)?rawEmail:"";
   const password=req.body?.password;
   if(!/^[a-zA-Z0-9_]{3,18}$/.test(username))return res.status(400).json({error:"Kullanıcı adı 3-18 karakter olmalı; harf, rakam ve _ kullanılabilir."});
-  if(email&&!/^\S+@\S+\.\S+$/.test(email))return res.status(400).json({error:"Geçerli bir e-posta adresi gir veya boş bırak."});
   if(typeof password!=="string"||password.length<8)return res.status(400).json({error:"Şifre en az 8 karakter olmalı."});
 
   try {
