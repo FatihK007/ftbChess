@@ -28,29 +28,32 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
   };
   const [light,mid,dark,shine] = palettes[avatarId] || ["#eef2f8","#929daf","#354052","#fff"];
   const knightShape = <>
-    {/* Side-facing horse head, based on the classic Staunton knight silhouette */}
-    <path d="M31 79 35 70 29 63 25 54 19 48 13 45 15 39 25 36 31 31 34 23 42 18 43 9 49 5 55 17 64 19 70 25 73 34 70 42 65 47 66 55 73 64 79 76 82 84 30 84Z"/>
-    {/* Ear and forehead */}
-    <path d="M41 21 42 10 49 5 55 19 50 26Z" fill={shine}/>
-    <path d="M54 20Q65 18 71 29L73 38 67 43 60 37Z" fill={light}/>
-    {/* Muzzle and jaw */}
-    <path d="M33 31Q28 35 24 37L14 40 14 45 23 49 34 48 42 42 51 43 58 37 54 29 43 25Z" fill={mid}/>
-    <path d="M14 40 8 42 10 47 20 50 25 47 23 42Z" fill={shine}/>
-    <path d="M10 44 15 45" stroke={dark} strokeWidth="2" strokeLinecap="round"/>
-    <circle cx="18" cy="42" r="1.5" fill={dark}/>
-    {/* Eye and brow */}
-    <path d="M54 29q5-4 9 1" fill="none" stroke={dark} strokeWidth="2.2" strokeLinecap="round"/>
-    <ellipse cx="59" cy="31" rx="2.1" ry="2.7" fill="#101522" stroke={shine} strokeWidth="1"/>
-    <circle cx="59.6" cy="30.2" r=".7" fill="#fff"/>
-    {/* Flowing carved mane along the back of the head and neck */}
-    <path d="M39 20 47 24 42 31 51 33 45 41 56 43 49 51 61 54 55 62 67 69 60 74 68 81 38 81 35 72 30 63 27 55 34 50 29 44 38 39 31 34Z" fill={dark}/>
-    <path d="M39 25 45 29 39 36M44 37 52 40 45 47M40 49 49 53 43 59M45 62 54 66 49 72M53 72 61 77" fill="none" stroke={shine} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-    {/* Neck and traditional stepped chess base */}
-    <path d="M34 58Q41 64 52 59L64 69 69 80H37L31 70Z" fill={mid}/>
-    <path d="M37 78 33 85H75L70 78Z" fill={light}/>
-    <path d="M30 85H79L83 91H27Z" fill={dark}/>
-    <path d="M27 91H83V95H27Z" fill={mid}/>
-    <path d="M36 87H75" stroke={shine} strokeWidth="1.6" strokeLinecap="round"/>
+    {/* Anatomik, sola bakan at başı ve boynu */}
+    <path d="M27 81 31 72 28 65 23 58 20 51 13 47 8 40 11 34 22 32 29 27 33 18 41 13 44 5 49 4 54 17 63 20 69 26 73 34 72 42 67 48 68 57 75 67 82 81Z"/>
+    {/* Kulaklar */}
+    <path d="M39 17 40 5 46 2 51 17 47 25Z" fill={light}/>
+    <path d="M49 19 55 9 59 22 56 29Z" fill={mid}/>
+    {/* Alın, burun köprüsü ve belirgin burun */}
+    <path d="M29 27Q39 20 51 23L61 29 65 37 60 43 50 42 43 48 32 49 25 44 17 43 12 39 17 35Z" fill={light}/>
+    <path d="M22 34Q30 29 39 29L48 34 44 42 33 46 23 43 15 40Z" fill={mid}/>
+    <path d="M14 37 8 39 10 44 20 47 25 43 22 38Z" fill={shine}/>
+    <path d="M11 40 16 42" stroke={dark} strokeWidth="1.8" strokeLinecap="round"/>
+    <circle cx="17" cy="37" r="1.5" fill={dark}/>
+    {/* Göz ve kaş */}
+    <path d="M48 28Q54 24 60 29" fill="none" stroke={dark} strokeWidth="2.4" strokeLinecap="round"/>
+    <ellipse cx="55" cy="31" rx="2.2" ry="2.7" fill="#111827" stroke={shine} strokeWidth="1"/>
+    <circle cx="55.7" cy="30.2" r=".75" fill="#fff"/>
+    {/* Yele: boyun boyunca doğal, dalgalı tutamlar */}
+    <path d="M43 19 51 23 47 30 57 32 51 39 62 42 56 49 66 53 60 60 70 66 64 73 73 81 37 81 31 72 28 64 25 56 33 51 28 45 37 40 31 34Z" fill={dark}/>
+    <path d="M42 24 49 28 43 35M46 37 55 40 48 47M43 49 53 53 46 60M49 62 58 66 53 73M58 72 66 77" fill="none" stroke={shine} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+    {/* Boyun gölgesi ve göğüs */}
+    <path d="M34 53Q42 58 51 53L64 62 74 81H34L29 68Z" fill={mid}/>
+    <path d="M38 58Q45 63 54 58L65 70" fill="none" stroke={light} strokeWidth="2" strokeLinecap="round"/>
+    {/* Klasik satranç kaidesi */}
+    <path d="M37 78 32 85H76L70 78Z" fill={light}/>
+    <path d="M28 85H80L85 91H24Z" fill={dark}/>
+    <path d="M23 91H86V96H23Z" fill={mid}/>
+    <path d="M34 87H74" stroke={shine} strokeWidth="1.8" strokeLinecap="round"/>
   </>;
   const pieces = {
     "avatar-gold-knight": { name:"Altın At", shape:knightShape },
