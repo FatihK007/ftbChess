@@ -693,7 +693,15 @@ app.post("/api/profile/equip",auth,(req,res)=>{
   const allowed={avatar:"avatar",frame:"frame",board:"board",pieces:"pieces",effect:"effect"};
   const product=(db.marketProducts||[]).find(item=>item.id===productId);
   if(!allowed[slot]||!product||product.category!==allowed[slot]||!(user.inventory||[]).includes(productId))return res.status(400).json({error:"Bu ürün bu alana takılamaz veya ürün sende yok."});
-  user.equipped[slot]=productId;writeDB(db);res.json({ok:true,equipped:user.equipped});
+  if(slot==="pieces"){
+    const side=req.body?.side;
+    if(!["white","black"].includes(side))return res.status(400).json({error:"Taş setini beyaz veya siyah taraf için seçmelisin."});
+    user.equipped.pieces=user.equipped.pieces&&typeof user.equipped.pieces==="object"?user.equipped.pieces:{};
+    user.equipped.pieces[side]=productId;
+  }else{
+    user.equipped[slot]=productId;
+  }
+  writeDB(db);res.json({ok:true,equipped:user.equipped});
 });
 app.get("/api/admin/economy",adminAuth,(req,res)=>{
   const db=readDB();ensureEconomyData(db);
