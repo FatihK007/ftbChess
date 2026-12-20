@@ -28,32 +28,33 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
   };
   const [light,mid,dark,shine] = palettes[avatarId] || ["#eef2f8","#929daf","#354052","#fff"];
   const knightShape = <>
-    {/* Anatomik, sola bakan at başı ve boynu */}
-    <path d="M27 81 31 72 28 65 23 58 20 51 13 47 8 40 11 34 22 32 29 27 33 18 41 13 44 5 49 4 54 17 63 20 69 26 73 34 72 42 67 48 68 57 75 67 82 81Z"/>
-    {/* Kulaklar */}
-    <path d="M39 17 40 5 46 2 51 17 47 25Z" fill={light}/>
-    <path d="M49 19 55 9 59 22 56 29Z" fill={mid}/>
-    {/* Alın, burun köprüsü ve belirgin burun */}
-    <path d="M29 27Q39 20 51 23L61 29 65 37 60 43 50 42 43 48 32 49 25 44 17 43 12 39 17 35Z" fill={light}/>
-    <path d="M22 34Q30 29 39 29L48 34 44 42 33 46 23 43 15 40Z" fill={mid}/>
-    <path d="M14 37 8 39 10 44 20 47 25 43 22 38Z" fill={shine}/>
-    <path d="M11 40 16 42" stroke={dark} strokeWidth="1.8" strokeLinecap="round"/>
-    <circle cx="17" cy="37" r="1.5" fill={dark}/>
-    {/* Göz ve kaş */}
-    <path d="M48 28Q54 24 60 29" fill="none" stroke={dark} strokeWidth="2.4" strokeLinecap="round"/>
-    <ellipse cx="55" cy="31" rx="2.2" ry="2.7" fill="#111827" stroke={shine} strokeWidth="1"/>
-    <circle cx="55.7" cy="30.2" r=".75" fill="#fff"/>
-    {/* Yele: boyun boyunca doğal, dalgalı tutamlar */}
-    <path d="M43 19 51 23 47 30 57 32 51 39 62 42 56 49 66 53 60 60 70 66 64 73 73 81 37 81 31 72 28 64 25 56 33 51 28 45 37 40 31 34Z" fill={dark}/>
-    <path d="M42 24 49 28 43 35M46 37 55 40 48 47M43 49 53 53 46 60M49 62 58 66 53 73M58 72 66 77" fill="none" stroke={shine} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
-    {/* Boyun gölgesi ve göğüs */}
-    <path d="M34 53Q42 58 51 53L64 62 74 81H34L29 68Z" fill={mid}/>
-    <path d="M38 58Q45 63 54 58L65 70" fill="none" stroke={light} strokeWidth="2" strokeLinecap="round"/>
-    {/* Klasik satranç kaidesi */}
-    <path d="M37 78 32 85H76L70 78Z" fill={light}/>
-    <path d="M28 85H80L85 91H24Z" fill={dark}/>
-    <path d="M23 91H86V96H23Z" fill={mid}/>
-    <path d="M34 87H74" stroke={shine} strokeWidth="1.8" strokeLinecap="round"/>
+    {/* Gerçek satranç atı formunda baş, uzun burun ve boyun */}
+    <path d="M23 78C20 70 22 61 27 54L34 46 31 39 19 38 12 34 13 28 22 24 34 22 43 15 48 8 54 13 59 20 68 23 73 31 72 39 67 45 66 54C67 64 75 72 80 80L23 84Z"/>
+    {/* Kulaklar ve yele hattı */}
+    <path d="M45 17 43 4Q48 2 52 8L57 21Z" fill={light}/>
+    <path d="M56 20 64 8 66 25 62 31Z" fill={mid}/>
+    <path d="M54 13 63 19 71 30 75 43 73 56 77 68 87 79 77 83 68 72 64 60 62 48 66 39 63 29Z" fill={dark}/>
+    <path d="M66 28 70 37 67 46M65 45 70 55 68 65M69 62 76 73M58 18 61 27" fill="none" stroke={shine} strokeWidth="1.7" strokeLinecap="round"/>
+    {/* Alın, yüz ve burun */}
+    <path d="M44 20Q54 18 63 27L66 36 59 42 51 40 44 46 34 47 27 42 18 39 13 34 19 29 31 28Z" fill={light}/>
+    <path d="M33 29Q42 25 50 29L54 36 47 42 35 44 25 40 18 35Z" fill={mid}/>
+    <path d="M18 32 11 33 10 38 19 42 26 39 24 34Z" fill={shine}/>
+    <path d="M11 35 17 37" stroke={dark} strokeWidth="1.8" strokeLinecap="round"/>
+    <ellipse cx="20" cy="31.5" rx="2.1" ry="2.8" fill="#17120c" stroke={shine} strokeWidth="1"/>
+    {/* Göz, kaş ve yanak */}
+    <path d="M43 25Q49 20 56 26" fill="none" stroke={dark} strokeWidth="2.5" strokeLinecap="round"/>
+    <ellipse cx="50" cy="28" rx="2.3" ry="2.8" fill="#17120c" stroke={shine} strokeWidth="1"/>
+    <circle cx="50.7" cy="27.2" r=".8" fill="#fff"/>
+    <path d="M54 33Q62 34 63 42Q61 52 52 55Q43 53 42 45Q43 37 54 33Z" fill={mid} stroke={dark} strokeOpacity=".35" strokeWidth="1"/>
+    <path d="M47 39Q54 35 60 40" fill="none" stroke={light} strokeWidth="1.8" strokeLinecap="round"/>
+    {/* Boyun ve göğüs: geniş, aşağı doğru birleşen at silüeti */}
+    <path d="M42 43Q38 54 31 61Q25 70 28 81L72 82Q67 72 62 62L61 49Q56 56 49 55Z" fill={mid}/>
+    <path d="M42 49Q35 62 34 76M51 55Q44 66 43 79M59 55Q60 67 66 78" fill="none" stroke={shine} strokeWidth="2.2" strokeLinecap="round" opacity=".9"/>
+    {/* Klasik parlak satranç kaidesi */}
+    <path d="M29 78Q50 84 72 78L77 85Q50 92 24 85Z" fill={light}/>
+    <path d="M24 85Q50 92 77 85L83 91Q51 98 18 91Z" fill={dark}/>
+    <path d="M18 91Q50 98 83 91L81 96Q50 103 20 96Z" fill={mid}/>
+    <path d="M29 87Q50 93 72 87" fill="none" stroke={shine} strokeWidth="1.8" strokeLinecap="round"/>
   </>;
   const pieces = {
     "avatar-gold-knight": { name:"Altın At", shape:knightShape },
