@@ -1396,3 +1396,26 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .chessboard.pieces-silver .black-piece{color:#465c78;text-shadow:0 1px 2px #fff,0 0 5px #c7e8ff}
 .chessboard.pieces-amethyst .black-piece{color:#42205f;text-shadow:0 1px 2px #f5e5ff,0 0 7px #d5a5ff}
 .chessboard.pieces-wood .black-piece{color:#4d2b18;text-shadow:0 1px 2px #f2d2a0,0 0 5px #e6b878}
+
+
+/* Two-sided piece sets: white and black can be equipped independently. */
+.market-piece-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.market-piece-actions button:last-child{grid-column:1/-1}
+.chessboard.pieces-white-crystal .white-piece{color:#7bd7ed;text-shadow:0 1px 2px #fff,0 0 7px #75e8ff}
+.chessboard.pieces-black-crystal .black-piece{color:#286b9c;text-shadow:0 1px 2px #f4ffff,0 0 7px #75e8ff}
+.chessboard.pieces-white-royal .white-piece{color:#c99538;text-shadow:0 1px 2px #fff0b2,0 0 7px #f4c45c}
+.chessboard.pieces-black-royal .black-piece{color:#70400f;text-shadow:0 1px 2px #fff0b2,0 0 7px #f4c45c}
+.chessboard.pieces-white-obsidian .white-piece{color:#aab8cc;text-shadow:0 1px 2px #fff,0 0 7px #91a8c9}
+.chessboard.pieces-black-obsidian .black-piece{color:#111827;text-shadow:0 1px 2px #dbeafe,0 0 7px #91a8c9}
+.chessboard.pieces-white-silver .white-piece{color:#a9bed2;text-shadow:0 1px 2px #fff,0 0 7px #c7e8ff}
+.chessboard.pieces-black-silver .black-piece{color:#465c78;text-shadow:0 1px 2px #fff,0 0 7px #c7e8ff}
+.chessboard.pieces-white-amethyst .white-piece{color:#b889df;text-shadow:0 1px 2px #fff,0 0 8px #d5a5ff}
+.chessboard.pieces-black-amethyst .black-piece{color:#42205f;text-shadow:0 1px 2px #f5e5ff,0 0 7px #d5a5ff}
+.chessboard.pieces-white-wood .white-piece{color:#c58b50;text-shadow:0 1px 2px #fff0d2,0 0 6px #e6b878}
+.chessboard.pieces-black-wood .black-piece{color:#4d2b18;text-shadow:0 1px 2px #f2d2a0,0 0 5px #e6b878}
+.chessboard.pieces-white-duo-aurora .white-piece{color:#65d8ef;text-shadow:0 1px 2px #fff,0 0 8px #8ef5ff}
+.chessboard.pieces-black-duo-aurora .black-piece{color:#182d59;text-shadow:0 1px 2px #b8f5ff,0 0 8px #3986b8}
+.chessboard.pieces-white-duo-royal .white-piece{color:#d6a846;text-shadow:0 1px 2px #fff5d6,0 0 8px #ffe08a}
+.chessboard.pieces-black-duo-royal .black-piece{color:#3c234f;text-shadow:0 1px 2px #fff0bd,0 0 8px #bd8a36}
+.chessboard.pieces-white-duo-ember .white-piece{color:#e58a5f;text-shadow:0 1px 2px #fff,0 0 8px #ffad7d}
+.chessboard.pieces-black-duo-ember .black-piece{color:#482039;text-shadow:0 1px 2px #ffe0c2,0 0 8px #c65a36}
