@@ -1354,6 +1354,20 @@ io.on("connection",socket=>{
       io.to(room.code).emit("room:error","Oda sahibi odadan ayrıldı; oda kapatıldı.");
     }
   });
+  socket.on("disconnecting",()=>{
+    for(const code of socket.rooms){
+      const room=activeRooms.get(code);
+      if(!room)continue;
+      if(room.host?.id===socket.user?.id){
+        activeRooms.delete(code);
+        io.to(code).emit("room:error","Oda sahibi ayrıldı; oda kapatıldı.");
+      }else if(room.guest?.id===socket.user?.id){
+        room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;
+        if(room.clock){const fullMs=room.timeControlMinutes*60*1000;room.clock.whiteMs=fullMs;room.clock.blackMs=fullMs;room.clock.running=false;room.clock.turnStartedAt=null;}
+        io.to(code).emit("room:update",roomView(room));
+      }
+    }
+  });
   socket.on("room:chat",({code,message}={},ack)=>{
     if(readDB().settings?.chatEnabled===false){ack?.({ok:false,error:"Oda sohbeti yönetici tarafından kapatıldı."});return;}
     const room=activeRooms.get(String(code||"").toUpperCase());
