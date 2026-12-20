@@ -1195,3 +1195,24 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
  .room-game-info{height:420px;min-height:420px;max-height:470px}
  .room-board-panel .material-scoreboard{width:calc(100% - 17px);margin-left:17px}
 }
+
+
+/* Fit the complete online match on one desktop screen. */
+@media(min-width:981px){
+ body:has(.room-game-layout) .topbar{display:none}
+ body:has(.room-game-layout) .main-content{padding-top:0;padding-bottom:0}
+ body:has(.room-game-layout) .page{padding-top:0;padding-bottom:0}
+ .room-game-layout{height:100vh;max-height:100vh;min-height:0;overflow:hidden;padding:10px 0;grid-template-columns:minmax(0,min(64vw,calc(100vh - 260px))) minmax(320px,440px);align-items:center;gap:clamp(18px,2.4vw,34px)}
+ .room-board-panel{min-height:0;max-height:100%;justify-content:center}
+ .room-board-panel .room-player-strip{min-height:58px;max-height:58px}
+ .room-board-panel .board-with-evaluation{flex:0 1 auto;max-height:calc(100vh - 260px)}
+ .room-board-panel .board-and-score{max-height:calc(100vh - 260px)}
+ .room-board-panel .board-with-evaluation .chessboard{width:min(100%,calc(100vh - 260px));max-height:calc(100vh - 260px)}
+ .room-board-panel .material-scoreboard{margin-top:7px;gap:5px}
+ .room-board-panel .material-score{padding:7px 10px}
+ .room-board-panel .material-legend{font-size:10px}
+ .room-board-panel .board-footer{padding-top:6px}
+ .room-game-info{height:calc(100vh - 24px);max-height:calc(100vh - 24px);min-height:0}
+ .room-game-info .room-side-nav{height:52px;flex:0 0 52px}
+ .room-game-info .room-bottom-actions{padding:10px}
+}
