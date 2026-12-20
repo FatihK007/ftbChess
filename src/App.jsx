@@ -1430,7 +1430,7 @@ function App() {
     try{
       const endpoint=authMode==="login"?"/api/login":"/api/register";
       const email=String(form.email||"").trim();
-      const body=authMode==="login"?{login:form.login,password:form.password}:{username:form.username,...(email?{email}:{}),password:form.password};
+      const body=authMode==="login"?{login:form.login,password:form.password}:{username:form.username,email:email||(`${String(form.username||"").trim().toLowerCase()}@no-email.ftbchess.local`),password:form.password};
       const r=await fetch(API+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const d=await r.json();if(!r.ok)throw new Error(d.error||"İşlem başarısız.");
       localStorage.setItem(TOKEN_KEY,d.token);setToken(d.token);setUser(d.user);setPage("home");setNotice("Hesabına giriş yaptın.");
