@@ -198,19 +198,25 @@ function renderMarketProductArt(product){
     "theme-marble":{light:"#e9edf1",dark:"#687687",edge:"#c5d0da",glow:"#e8f4ff",label:"MARBLE / STONE"},
     "theme-sunset":{light:"#ffc18d",dark:"#793b50",edge:"#e77b61",glow:"#ff9d6b",label:"SUNSET / AMBER"},
     "theme-emerald":{light:"#b8d9ad",dark:"#245c45",edge:"#5eae7e",glow:"#7de0a9",label:"EMERALD / JADE"},
-    "theme-arctic":{light:"#e8fbff",dark:"#4c86a8",edge:"#9eeaff",glow:"#a5eaff",label:"ARCTIC / ICE"}
+    "theme-arctic":{light:"#e8fbff",dark:"#4c86a8",edge:"#9eeaff",glow:"#a5eaff",label:"ARCTIC / ICE"},
+    "theme-ocean":{light:"#b9edf2",dark:"#07506e",edge:"#19b9c9",glow:"#58f0e3",label:"DEEP OCEAN"},
+    "theme-rose":{light:"#ffe0e8",dark:"#9d526d",edge:"#e9a1b6",glow:"#ffb6cc",label:"ROSE GARDEN"}
   };
   const metalPalettes={
     "pieces-crystal":{a:"#f4ffff",b:"#7bd7ed",c:"#286b9c",glow:"#75e8ff",label:"CRYSTAL CUT"},
     "pieces-royal":{a:"#fff0b2",b:"#c99538",c:"#70400f",glow:"#f4c45c",label:"ROYAL GOLD"},
     "pieces-obsidian":{a:"#c5d0e0",b:"#515e73",c:"#111827",glow:"#91a8c9",label:"OBSIDIAN"},
-    "pieces-silver":{a:"#ffffff",b:"#a9bed2",c:"#465c78",glow:"#c7e8ff",label:"POLISHED SILVER"}
+    "pieces-silver":{a:"#ffffff",b:"#a9bed2",c:"#465c78",glow:"#c7e8ff",label:"POLISHED SILVER"},
+    "pieces-amethyst":{a:"#f5e5ff",b:"#9b62c9",c:"#42205f",glow:"#d5a5ff",label:"AMETHYST CRYSTAL"},
+    "pieces-wood":{a:"#f2d2a0",b:"#a56a35",c:"#4d2b18",glow:"#e6b878",label:"CARVED WALNUT"}
   };
   const effectPalettes={
     "effect-checkmate":{a:"#ffe4a0",b:"#bd7a24",c:"#fff5d6",label:"CHECKMATE"},
     "effect-victory":{a:"#9be9ff",b:"#6555d9",c:"#e6caff",label:"VICTORY"},
     "effect-check-warning":{a:"#ffd18a",b:"#d64c3f",c:"#fff0c2",label:"CHECK ALERT"},
-    "effect-streak":{a:"#fff0a8",b:"#d28a25",c:"#fff8d8",label:"WIN STREAK"}
+    "effect-streak":{a:"#fff0a8",b:"#d28a25",c:"#fff8d8",label:"WIN STREAK"},
+    "effect-lightning":{a:"#d7f8ff",b:"#2875e8",c:"#fff",label:"LIGHTNING MOVE"},
+    "effect-confetti":{a:"#ffdc83",b:"#db4c91",c:"#b6f2ff",label:"CONFETTI VICTORY"}
   };
   if(category==="avatar")return <div className={"market-avatar-stage "+uid}><div className="market-avatar-orbit"/>{renderAvatarGraphic(id)}<span className="market-art-edition">FTB CHESS · SIGNATURE</span></div>;
   if(category==="frame")return <div className={"market-frame-stage "+id}><div className="market-frame-backlight"/><div className="market-art-profile">{renderAvatarGraphic("avatar-gold-knight")}</div>{renderAvatarFrame(id)}<span className="market-art-edition">SIGNATURE FRAME</span></div>;
