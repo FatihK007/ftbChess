@@ -497,6 +497,30 @@ app.post("/api/login",async(req,res)=>{
   const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
   res.json({token,user:safeUser(user)});
 });
+app.delete("/api/account",auth,async(req,res)=>{
+  const password=String(req.body?.password||"");
+  const db=readDB(),target=findUser(db,req.user.id);
+  if(!target)return res.status(404).json({error:"Hesap bulunamadı."});
+  if(!password||!await bcrypt.compare(password,target.password))return res.status(401).json({error:"Şifre hatalı. Hesap silinmedi."});
+  db.users=(db.users||[]).filter(user=>user.id!==target.id);
+  for(const user of db.users){
+    user.friends=(user.friends||[]).filter(id=>id!==target.id);
+    user.friendRequests=(user.friendRequests||[]).filter(id=>id!==target.id);
+    user.gameInvites=(user.gameInvites||[]).filter(invite=>invite.fromId!==target.id&&invite.toId!==target.id);
+    user.sentGameInvites=(user.sentGameInvites||[]).filter(invite=>invite.toId!==target.id&&invite.fromId!==target.id);
+  }
+  db.matches=(db.matches||[]).filter(match=>match.white?.id!==target.id&&match.black?.id!==target.id);
+  for(const [code,room] of activeRooms){
+    if(room.host?.id===target.id||room.guest?.id===target.id){
+      io.to(code).emit("room:error","Bir oyuncu hesabını sildi; oda kapatıldı.");
+      activeRooms.delete(code);
+    }
+  }
+  io.in("user:"+target.id).disconnectSockets(true);
+  writeDB(db);
+  recordAdminAction("player_account_deleted",{id:target.id,username:target.username});
+  res.json({ok:true});
+});
 app.post("/api/logout",auth,(req,res)=>{
   const user=findUser(readDB(),req.user.id);
   if(user)recordUserActivity("logout",user);
