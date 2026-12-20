@@ -57,6 +57,9 @@ const defaultMarket = () => [
   {id:"theme-rose",name:"Gül Bahçesi Tahtası",category:"board",description:"Gül kurusu ve açık pudra karelerden oluşan zarif tahta.",price:2750,icon:"🌹",active:true},
   {id:"pieces-amethyst",name:"Ametist Taş Seti",category:"pieces",description:"Mor kristal dokulu, ışığı yansıtan özel satranç taşları.",price:3850,icon:"🔮",active:true},
   {id:"pieces-wood",name:"Oyma Ahşap Taş Seti",category:"pieces",description:"El işçiliği hissi veren sıcak ceviz tonlarında taş seti.",price:3200,icon:"🪵",active:true},
+  {id:"pieces-duo-aurora",name:"Aurora İkili Taş Seti",category:"pieces",description:"Beyaz taraf için buz mavisi kristal, siyah taraf için gece laciverti taşlardan oluşan tam takım.",price:5200,icon:"🌌",active:true},
+  {id:"pieces-duo-royal",name:"Kraliyet İkili Taş Seti",category:"pieces",description:"Beyaz tarafta şampanya altını, siyah tarafta koyu mor ve altın detaylı taşlardan oluşan tam takım.",price:5600,icon:"👑",active:true},
+  {id:"pieces-duo-ember",name:"Kor İkili Taş Seti",category:"pieces",description:"Beyaz tarafta bakır ve mercan, siyah tarafta bordo ve koyu kızıl tonlarda iki taraflı takım.",price:4900,icon:"🔥",active:true},
   {id:"effect-lightning",name:"Şimşek Hamle Efekti",category:"effect",description:"Hamle yaptığında kare üzerinde kısa süreli elektrik parıltısı.",price:2600,icon:"⚡",active:true},
   {id:"effect-confetti",name:"Konfeti Zaferi",category:"effect",description:"Kazandığın maçların sonunda renkli konfeti animasyonu.",price:3100,icon:"🎊",active:true},
   {id:"membership-pro-1d",name:"ftb Pro · 1 Gün",category:"membership",tier:"pro",durationDays:1,description:"ftb Pro ayrıcalıkları, 24 saat boyunca.",price:4500,icon:"♟",active:true},
@@ -695,9 +698,10 @@ app.post("/api/profile/equip",auth,(req,res)=>{
   if(!allowed[slot]||!product||product.category!==allowed[slot]||!(user.inventory||[]).includes(productId))return res.status(400).json({error:"Bu ürün bu alana takılamaz veya ürün sende yok."});
   if(slot==="pieces"){
     const side=req.body?.side;
-    if(!["white","black"].includes(side))return res.status(400).json({error:"Taş setini beyaz veya siyah taraf için seçmelisin."});
+    if(!["white","black","both"].includes(side))return res.status(400).json({error:"Taş setini beyaz, siyah veya iki taraf için seçmelisin."});
     user.equipped.pieces=user.equipped.pieces&&typeof user.equipped.pieces==="object"?user.equipped.pieces:{};
-    user.equipped.pieces[side]=productId;
+    if(side==="both"){user.equipped.pieces.white=productId;user.equipped.pieces.black=productId;}
+    else user.equipped.pieces[side]=productId;
   }else{
     user.equipped[slot]=productId;
   }
