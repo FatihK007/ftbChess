@@ -24,7 +24,9 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
     "avatar-ice-bishop":["#e8fcff","#75cde0","#20576d","#baf4ff"],
     "avatar-crimson-pawn":["#ffe7e9","#d65c70","#762333","#ffb3bd"],
     "avatar-emerald-queen":["#e0ffef","#58bd8a","#15533c","#a4f4c7"],
-    "avatar-shadow-knight":["#e4e5f1","#77768d","#242638","#c3c4dc"]
+    "avatar-shadow-knight":["#e4e5f1","#77768d","#242638","#c3c4dc"],
+    "avatar-aurora-queen":["#e5fff8","#45bfae","#173d61","#c3fff0"],
+    "avatar-royal-knight":["#fff0c2","#c9953e","#56331d","#ffe4a0"]
   };
   const [light,mid,dark,shine] = palettes[avatarId] || ["#eef2f8","#929daf","#354052","#fff"];
   const knightShape = <>
@@ -134,7 +136,37 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
         <path d="M38 53H62M37 64H63" stroke={shine} strokeWidth="2"/>
       </>
     },
-    "avatar-shadow-knight": { name:"Gölge At", shape:knightShape }
+    "avatar-shadow-knight": { name:"Gölge At", shape:knightShape },
+    "avatar-aurora-queen": {
+      name:"Aurora Vezir",
+      shape:<>
+        <path d="M50 8 58 24 76 15 69 35 84 43 66 49 63 70H37L34 49 16 43 31 35 24 15 42 24Z"/>
+        <circle cx="50" cy="9" r="4" fill={shine}/><circle cx="24" cy="15" r="3.5" fill={shine}/><circle cx="76" cy="15" r="3.5" fill={shine}/>
+        <path d="M36 49Q50 56 64 49L61 72H39Z"/>
+        <path d="M31 73H69L79 86H21Z"/><path d="M18 87H82V94H18Z"/>
+        <path d="M50 22 58 37 50 47 42 37Z" fill={shine}/>
+        <path d="M36 58Q50 64 64 58M39 68H61" fill="none" stroke={shine} strokeWidth="2.3"/>
+      </>
+    },
+    "avatar-royal-knight": {
+      name:"Kraliyet Atı",
+      shape:<>
+        <path d="M25 78Q20 66 27 54L35 45 31 37 17 36 11 30 17 24 32 23 41 15 46 6 53 13 59 20 69 24 75 35 71 45 66 52 68 63 80 80Z"/>
+        <path d="M44 16 43 4 49 2 55 19Z" fill={light}/>
+        <path d="M57 20 65 9 67 27 62 32Z" fill={mid}/>
+        <path d="M20 29 12 31 14 37 26 41 32 36 29 29Z" fill={shine}/>
+        <path d="M17 31 22 34" stroke={dark} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M44 25Q52 20 59 27" fill="none" stroke={dark} strokeWidth="2.5" strokeLinecap="round"/>
+        <ellipse cx="53" cy="29" rx="2.5" ry="3" fill="#17120c"/><circle cx="53.7" cy="28.2" r=".8" fill="#fff"/>
+        <path d="M54 14 64 21 72 34 74 47 69 57 76 70 85 80 74 84 65 72 60 59 61 47 66 37 60 29Z" fill={dark}/>
+        <path d="M65 29 70 39 66 48M63 48 68 58 66 67M68 65 76 76" fill="none" stroke={shine} strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M41 47Q34 61 30 80H72Q67 68 62 55L60 45Z" fill={mid}/>
+        <path d="M41 53 36 76M51 55 48 78M59 54 65 77" stroke={shine} strokeWidth="2" fill="none" strokeLinecap="round"/>
+        <path d="M29 79Q50 86 72 79L78 86Q50 94 23 86Z" fill={light}/>
+        <path d="M22 87H80L84 93H18Z" fill={dark}/>
+        <path d="M20 93H82V97H20Z" fill={mid}/>
+      </>
+    }
   };
   const piece=pieces[avatarId];
   const uid=(avatarId||"default").replace(/[^a-zA-Z0-9_-]/g,"");
