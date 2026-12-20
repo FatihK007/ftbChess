@@ -353,6 +353,21 @@ function makeCode() {
   do { code = "FTB-" + crypto.randomInt(10000,99999); } while(activeRooms.has(code));
   return code;
 }
+// Bekleyen ve sahipsiz kalan açık odaları otomatik temizle.
+const WAITING_ROOM_TTL_MS = 15 * 60 * 1000;
+function cleanupStaleWaitingRooms(now=Date.now()) {
+  let removed = 0;
+  for (const [code, room] of activeRooms) {
+    if (room.status !== "waiting" || room.guest) continue;
+    const createdAt = Number(room.createdAt) || 0;
+    if (createdAt && now - createdAt < WAITING_ROOM_TTL_MS) continue;
+    io.to(code).emit("room:error", "Oda 15 dakika boyunca beklediği için otomatik kapatıldı.");
+    activeRooms.delete(code);
+    removed++;
+  }
+  return removed;
+}
+
 function updateResult(room, chess, forcedWinner=null) {
   if (room.resultSaved || !room.guest) return;
   room.resultSaved = true;
@@ -1186,6 +1201,7 @@ app.post("/api/friends/invites/:inviteId/dismiss",auth,(req,res)=>{
 });
 
 app.post("/api/rooms",auth,(req,res)=>{
+  cleanupStaleWaitingRooms();
   if(readDB().settings?.onlineGamesEnabled===false)return res.status(403).json({error:"Online maçlar yönetici tarafından kapatıldı."});
   const roomLimit=Math.max(1,Number(readDB().settings?.maxPublicRooms)||100);
   const waitingRoomCount=[...activeRooms.values()].filter(room=>room.status==="waiting").length;
@@ -1210,6 +1226,7 @@ app.post("/api/rooms",auth,(req,res)=>{
   activeRooms.set(room.code,room);res.json({room:roomView(room)});
 });
 app.get("/api/rooms/public",auth,(req,res)=>{
+  cleanupStaleWaitingRooms();
   if(readDB().settings?.publicRoomsEnabled===false)return res.json({rooms:[]});
   const rooms=[...activeRooms.values()]
     .filter(room=>room.status==="waiting"&&!room.guest&&room.host.id!==req.user.id)
@@ -1388,6 +1405,9 @@ io.on("connection",socket=>{
     ack?.({ok:true});
   });
 });
+
+const roomCleanupInterval=setInterval(()=>cleanupStaleWaitingRooms(),60*1000);
+roomCleanupInterval.unref?.();
 
 const clockInterval=setInterval(()=>{
   const now=Date.now();
