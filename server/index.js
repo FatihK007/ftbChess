@@ -504,7 +504,7 @@ app.post("/api/guest",async(req,res)=>{
     res.json({token,user:safeUser(user)});
   }catch(error){
     console.error("Misafir giriş hatası:",error);
-    res.status(500).json({error:"Misafir hesabı oluşturulamadı. Tekrar dene."});
+    res.status(error.status||500).json({error:error.message||"Misafir hesabı oluşturulamadı. Tekrar dene."});
   }
 });
 app.post("/api/login",async(req,res)=>{
