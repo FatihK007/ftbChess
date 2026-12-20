@@ -26,7 +26,7 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
     "avatar-emerald-queen":["#e0ffef","#58bd8a","#15533c","#a4f4c7"],
     "avatar-shadow-knight":["#e4e5f1","#77768d","#242638","#c3c4dc"],
     "avatar-aurora-queen":["#e5fff8","#45bfae","#173d61","#c3fff0"],
-    "avatar-royal-knight":["#fff0c2","#c9953e","#56331d","#ffe4a0"]
+    "avatar-royal-knight":["#e9f4ff","#7897bd","#1b2d4b","#b7d9ff"]
   };
   const [light,mid,dark,shine] = palettes[avatarId] || ["#eef2f8","#929daf","#354052","#fff"];
   const knightShape = <>
@@ -151,20 +151,24 @@ function renderAvatarGraphic(avatarId, fallback="♟"){
     "avatar-royal-knight": {
       name:"Kraliyet Atı",
       shape:<>
-        <path d="M25 78Q20 66 27 54L35 45 31 37 17 36 11 30 17 24 32 23 41 15 46 6 53 13 59 20 69 24 75 35 71 45 66 52 68 63 80 80Z"/>
-        <path d="M44 16 43 4 49 2 55 19Z" fill={light}/>
-        <path d="M57 20 65 9 67 27 62 32Z" fill={mid}/>
-        <path d="M20 29 12 31 14 37 26 41 32 36 29 29Z" fill={shine}/>
-        <path d="M17 31 22 34" stroke={dark} strokeWidth="2" strokeLinecap="round"/>
-        <path d="M44 25Q52 20 59 27" fill="none" stroke={dark} strokeWidth="2.5" strokeLinecap="round"/>
-        <ellipse cx="53" cy="29" rx="2.5" ry="3" fill="#17120c"/><circle cx="53.7" cy="28.2" r=".8" fill="#fff"/>
-        <path d="M54 14 64 21 72 34 74 47 69 57 76 70 85 80 74 84 65 72 60 59 61 47 66 37 60 29Z" fill={dark}/>
-        <path d="M65 29 70 39 66 48M63 48 68 58 66 67M68 65 76 76" fill="none" stroke={shine} strokeWidth="1.8" strokeLinecap="round"/>
-        <path d="M41 47Q34 61 30 80H72Q67 68 62 55L60 45Z" fill={mid}/>
-        <path d="M41 53 36 76M51 55 48 78M59 54 65 77" stroke={shine} strokeWidth="2" fill="none" strokeLinecap="round"/>
-        <path d="M29 79Q50 86 72 79L78 86Q50 94 23 86Z" fill={light}/>
-        <path d="M22 87H80L84 93H18Z" fill={dark}/>
-        <path d="M20 93H82V97H20Z" fill={mid}/>
+        {/* Daha klasik, dik boyunlu ve ileri uzanan at başı */}
+        <path d="M27 80Q22 69 28 58L38 47 35 38 20 35 14 29 18 23 34 22 43 13 48 5 54 11 58 20 69 26 74 38 69 49 63 55 64 67 76 81Z"/>
+        <path d="M43 16 42 3Q48 0 53 8L57 22Z" fill={light}/>
+        <path d="M58 20 67 10 68 28 63 34Z" fill={mid}/>
+        <path d="M20 28 12 29 14 36 25 40 32 35 29 28Z" fill={shine}/>
+        <path d="M15 32 22 35" stroke={dark} strokeWidth="2" strokeLinecap="round"/>
+        <path d="M43 25Q51 19 59 26" fill="none" stroke={dark} strokeWidth="2.6" strokeLinecap="round"/>
+        <ellipse cx="52" cy="29" rx="2.5" ry="3" fill="#101827"/><circle cx="52.8" cy="28.1" r=".8" fill="#fff"/>
+        {/* Lacivert yele ve gümüş yele çizgileri */}
+        <path d="M53 14 64 20 72 33 75 46 69 57 73 69 85 81 74 85 63 73 58 61 57 49 63 38 59 29Z" fill={dark}/>
+        <path d="M64 27 69 38 64 48M61 46 66 57 64 67M67 64 77 77" fill="none" stroke={shine} strokeWidth="2" strokeLinecap="round"/>
+        {/* Göğüs ve zırh */}
+        <path d="M43 46Q36 59 31 80H73Q68 68 62 54L60 44Z" fill={mid}/>
+        <path d="M43 52 37 76M52 53 49 78M60 52 66 76" stroke={light} strokeWidth="2.3" fill="none" strokeLinecap="round"/>
+        <path d="m48 57 5 6-5 7-5-7Z" fill={shine}/>
+        <path d="M29 79Q51 86 73 79L79 86Q51 94 23 86Z" fill={light}/>
+        <path d="M22 87H81L85 93H18Z" fill={dark}/>
+        <path d="M20 93H83V97H20Z" fill={mid}/>
       </>
     }
   };
