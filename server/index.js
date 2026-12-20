@@ -485,28 +485,6 @@ app.post("/api/register", async(req,res)=>{
     res.status(error.status||500).json({error:error.status===409?error.message:"Hesap oluşturulurken bir hata oluştu. Tekrar dene."});
   }
 });
-app.post("/api/guest",async(req,res)=>{
-  try{
-    const user=await serializeRegistration(async()=>{
-      const db=readDB();db.users=Array.isArray(db.users)?db.users:[];
-      let username;
-      do{username="Misafir"+crypto.randomInt(100000,999999);}while(db.users.some(item=>String(item.username||"").toLowerCase()===username.toLowerCase()));
-      const createdAt=new Date().toISOString();
-      const passwordHash=await bcrypt.hash(crypto.randomBytes(32).toString("base64url"),12);
-      const startingRating=Number(db.settings?.startingRating);
-      const created={id:crypto.randomUUID(),username,email:"",password:passwordHash,guest:true,rating:Number.isInteger(startingRating)&&startingRating>=100&&startingRating<=2000?startingRating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt,lastLoginAt:createdAt};
-      db.users.push(created);writeDB(db);
-      recordUserActivity("account_created",created,{source:"guest"});
-      recordUserActivity("login",created,{source:"guest"});
-      return created;
-    });
-    const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
-    res.json({token,user:safeUser(user)});
-  }catch(error){
-    console.error("Misafir giriş hatası:",error);
-    res.status(error.status||500).json({error:error.message||"Misafir hesabı oluşturulamadı. Tekrar dene."});
-  }
-});
 app.post("/api/login",async(req,res)=>{
   const {login,password}=req.body||{},db=readDB();
   const loginKey=String(login||"").trim().toLowerCase();
