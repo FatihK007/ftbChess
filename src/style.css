@@ -1360,3 +1360,20 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .auth-error{padding:11px 13px;border:1px solid #d65b5b66;border-radius:9px;background:#d65b5b14;color:var(--text);font-size:12px;line-height:1.5}
 .auth-footnote{display:flex;align-items:center;gap:8px;margin-top:21px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
 @media(max-width:520px){.auth-screen{min-height:calc(100vh - 110px);padding:20px 10px 38px}.auth-card{padding:24px 19px;border-radius:17px}.auth-heading h2{font-size:26px}}
+
+
+/* Compact Stockfish coach layout for narrow game sidebars */
+@media(max-width:760px){
+  .coach-card{padding:9px;margin:0 0 12px;border-radius:12px}
+  .coach-card-head{font-size:9px;letter-spacing:1.1px}
+  .coach-card-body{grid-template-columns:46px minmax(0,1fr);gap:8px;margin:9px 0 7px}
+  .coach-mascot{width:46px;height:52px;border-radius:12px}
+  .coach-mascot-art{width:47px;height:54px}
+  .coach-bubble{min-height:48px;padding:8px 10px}
+  .coach-bubble p{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+  .coach-chat{max-height:105px;gap:5px;margin:7px 0;overscroll-behavior:contain}
+  .coach-chat-message{padding:6px 8px}
+  .coach-chat-message p{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+  .coach-analyze-button{min-height:34px;margin:7px 0 2px;padding:7px 9px;font-size:10px}
+  .coach-tip{padding-top:7px;font-size:9px;line-height:1.35}
+}
