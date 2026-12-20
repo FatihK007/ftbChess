@@ -564,7 +564,7 @@
 .chessboard.theme-neon .square.dark{background:#253b78}
 .chessboard.theme-marble .square.light{background:#e6e4df}
 .chessboard.theme-marble .square.dark{background:#777d89}
-.chessboard.pieces-crystal .white-piece,.chessboard.pieces-royal .white-piece{text-shadow:0 1px 2px #333,0 0 8px rgba(255,255,255,.7)}
+/* Piece sets customize Black pieces only; White keeps the classic light set. */
 .chessboard.pieces-crystal .black-piece{filter:drop-shadow(0 0 5px #79d8ff)}
 .chessboard.pieces-royal .black-piece{filter:drop-shadow(0 1px 4px #d2a64e)}
 @media(max-width:700px){
@@ -1392,11 +1392,7 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .chessboard.theme-rose .square.dark{background:#9d526d}
 .chessboard.theme-wood .square.light{background:#ead0a0}
 .chessboard.theme-wood .square.dark{background:#79502f}
-.chessboard.pieces-obsidian .white-piece{color:#e6edf8;text-shadow:0 1px 3px #111,0 0 7px #8da4c8}
 .chessboard.pieces-obsidian .black-piece{color:#111827;text-shadow:0 1px 2px #dbeafe,0 0 6px #91a8c9}
-.chessboard.pieces-silver .white-piece{color:#fff;text-shadow:0 1px 3px #34465d,0 0 8px #c7e8ff}
 .chessboard.pieces-silver .black-piece{color:#465c78;text-shadow:0 1px 2px #fff,0 0 5px #c7e8ff}
-.chessboard.pieces-amethyst .white-piece{color:#f5e5ff;text-shadow:0 1px 3px #42205f,0 0 9px #d5a5ff}
 .chessboard.pieces-amethyst .black-piece{color:#42205f;text-shadow:0 1px 2px #f5e5ff,0 0 7px #d5a5ff}
-.chessboard.pieces-wood .white-piece{color:#f2d2a0;text-shadow:0 1px 3px #4d2b18,0 0 6px #e6b878}
 .chessboard.pieces-wood .black-piece{color:#4d2b18;text-shadow:0 1px 2px #f2d2a0,0 0 5px #e6b878}
