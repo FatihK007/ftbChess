@@ -1304,3 +1304,20 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
  .room-board-panel .board-footer{padding-top:3px;font-size:10px}
  .room-game-info{height:calc(100vh - 28px);max-height:calc(100vh - 28px)}
 }
+
+.room-board-panel .chessboard{position:relative}
+.room-plan-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.room-plan-hint{position:absolute;z-index:7;left:50%;top:10px;transform:translateX(-50%);padding:7px 12px;border-radius:20px;background:#171717e8;color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
+.room-replay-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.room-replay-head small{font-size:11px;color:#9d9a93}
+.room-replay-controls{display:flex;gap:5px;margin-bottom:12px}
+.room-replay-controls button{flex:1;min-width:0;padding:8px 4px;border-radius:7px;background:#383631;color:#eee;border:1px solid #4a4740;font-weight:700}
+.room-replay-controls button:disabled{opacity:.35}
+.room-replay-controls .room-replay-live{flex:1.4;background:#253b2a;color:#a6d68a}
+.room-move-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-content:start}
+.room-move-grid button{display:flex;align-items:center;gap:9px;padding:7px 9px;text-align:left;background:#302e2a;border:1px solid transparent;border-radius:5px;color:#eee;font-weight:650}
+.room-move-grid button small{color:#aaa;min-width:24px;font-weight:500}
+.room-move-grid button.current{background:#4b5d36;border-color:#9ac56b}
+.room-game-info .room-move-list{overflow:auto}
+.room-bottom-actions{flex-wrap:wrap}
+.room-bottom-actions button{min-width:0}
