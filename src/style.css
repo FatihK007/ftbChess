@@ -1216,3 +1216,35 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
  .room-game-info .room-side-nav{height:52px;flex:0 0 52px}
  .room-game-info .room-bottom-actions{padding:10px}
 }
+
+
+/* Give the board the space it was supposed to use, while keeping every control visible. */
+@media(min-width:981px){
+ .room-game-layout{
+   width:100%;
+   max-width:1540px;
+   grid-template-columns:minmax(0,1fr) minmax(340px,440px);
+   gap:clamp(18px,2vw,30px);
+   padding:8px 0;
+ }
+ .room-board-panel{width:100%;max-width:none;min-width:0}
+ .room-board-panel .board-with-evaluation{
+   width:100%;
+   max-width:none;
+   margin:0;
+   flex:0 1 auto;
+ }
+ .room-board-panel .board-and-score{
+   width:100%;
+   max-width:none;
+   min-width:0;
+ }
+ .room-board-panel .board-with-evaluation .chessboard{
+   width:100%;
+   max-width:none;
+ }
+ .room-board-panel .room-player-strip{min-height:54px;max-height:54px}
+ .room-board-panel .material-scoreboard{margin-top:6px}
+ .room-board-panel .material-legend{line-height:1.15}
+ .room-game-info{width:100%;max-width:none}
+}
