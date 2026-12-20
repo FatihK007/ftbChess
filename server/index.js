@@ -49,12 +49,22 @@ const defaultMarket = () => [
   {id:"effect-victory",name:"Zafer Animasyonu",category:"effect",description:"Galibiyet ekranında özel animasyon.",price:2400,icon:"🎉",active:true},
   {id:"effect-check-warning",name:"Şah Uyarı Efekti",category:"effect",description:"Şah çekildiğinde özel uyarı görünümü.",price:1950,icon:"⚡",active:true},
   {id:"effect-streak",name:"Seri Galibiyet Efekti",category:"effect",description:"Galibiyet ekranında seri zafer parıltısı.",price:2925,icon:"🏆",active:true},
-  {id:"membership-pro-1d",name:"ftb Pro · 1 Gün",category:"membership",tier:"pro",durationDays:1,description:"ftb Pro ayrıcalıkları, 24 saat boyunca.",price:7000,icon:"♟",active:true},
-  {id:"membership-pro-7d",name:"ftb Pro · 7 Gün",category:"membership",tier:"pro",durationDays:7,description:"ftb Pro ayrıcalıkları, 7 gün boyunca.",price:27000,icon:"♟",active:true},
-  {id:"membership-pro-30d",name:"ftb Pro · 30 Gün",category:"membership",tier:"pro",durationDays:30,description:"ftb Pro ayrıcalıkları, 30 gün boyunca.",price:90000,icon:"♟",active:true},
-  {id:"membership-premium-1d",name:"ftb Premium · 1 Gün",category:"membership",tier:"premium",durationDays:1,description:"En üst düzey ftbChess ayrıcalıkları, 24 saat boyunca.",price:14000,icon:"👑",active:true},
-  {id:"membership-premium-7d",name:"ftb Premium · 7 Gün",category:"membership",tier:"premium",durationDays:7,description:"En üst düzey ftbChess ayrıcalıkları, 7 gün boyunca.",price:52000,icon:"👑",active:true},
-  {id:"membership-premium-30d",name:"ftb Premium · 30 Gün",category:"membership",tier:"premium",durationDays:30,description:"En üst düzey ftbChess ayrıcalıkları, 30 gün boyunca.",price:190000,icon:"👑",active:true}
+  {id:"avatar-aurora-queen",name:"Aurora Vezir",category:"avatar",description:"Kuzey ışıklarından ilham alan turkuaz ve mor tonlarda özel vezir profili.",price:1850,icon:"🌌",preview:"aurora",active:true},
+  {id:"avatar-royal-knight",name:"Kraliyet Atı",category:"avatar",description:"Altın yeleli, lacivert zırhlı özel satranç atı profili.",price:1550,icon:"🐎",preview:"royal-knight",active:true},
+  {id:"frame-aurora",name:"Kuzey Işıkları Çerçevesi",category:"frame",description:"Profil fotoğrafının çevresinde yeşil-mor aurora parıltısı.",price:3450,icon:"🌈",active:true},
+  {id:"frame-royal",name:"Kraliyet Çerçevesi",category:"frame",description:"Altın köşe detayları ve koyu lacivert dış halkayla asil görünüm.",price:3900,icon:"👑",active:true},
+  {id:"theme-ocean",name:"Okyanus Tahtası",category:"board",description:"Derin okyanus mavisi ve köpük tonlarında ferah satranç tahtası.",price:2950,icon:"🌊",active:true},
+  {id:"theme-rose",name:"Gül Bahçesi Tahtası",category:"board",description:"Gül kurusu ve açık pudra karelerden oluşan zarif tahta.",price:2750,icon:"🌹",active:true},
+  {id:"pieces-amethyst",name:"Ametist Taş Seti",category:"pieces",description:"Mor kristal dokulu, ışığı yansıtan özel satranç taşları.",price:3850,icon:"🔮",active:true},
+  {id:"pieces-wood",name:"Oyma Ahşap Taş Seti",category:"pieces",description:"El işçiliği hissi veren sıcak ceviz tonlarında taş seti.",price:3200,icon:"🪵",active:true},
+  {id:"effect-lightning",name:"Şimşek Hamle Efekti",category:"effect",description:"Hamle yaptığında kare üzerinde kısa süreli elektrik parıltısı.",price:2600,icon:"⚡",active:true},
+  {id:"effect-confetti",name:"Konfeti Zaferi",category:"effect",description:"Kazandığın maçların sonunda renkli konfeti animasyonu.",price:3100,icon:"🎊",active:true},
+  {id:"membership-pro-1d",name:"ftb Pro · 1 Gün",category:"membership",tier:"pro",durationDays:1,description:"ftb Pro ayrıcalıkları, 24 saat boyunca.",price:4500,icon:"♟",active:true},
+  {id:"membership-pro-7d",name:"ftb Pro · 7 Gün",category:"membership",tier:"pro",durationDays:7,description:"ftb Pro ayrıcalıkları, 7 gün boyunca.",price:18000,icon:"♟",active:true},
+  {id:"membership-pro-30d",name:"ftb Pro · 30 Gün",category:"membership",tier:"pro",durationDays:30,description:"ftb Pro ayrıcalıkları, 30 gün boyunca.",price:55000,icon:"♟",active:true},
+  {id:"membership-premium-1d",name:"ftb Premium · 1 Gün",category:"membership",tier:"premium",durationDays:1,description:"En üst düzey ftbChess ayrıcalıkları, 24 saat boyunca.",price:9000,icon:"👑",active:true},
+  {id:"membership-premium-7d",name:"ftb Premium · 7 Gün",category:"membership",tier:"premium",durationDays:7,description:"En üst düzey ftbChess ayrıcalıkları, 7 gün boyunca.",price:35000,icon:"👑",active:true},
+  {id:"membership-premium-30d",name:"ftb Premium · 30 Gün",category:"membership",tier:"premium",durationDays:30,description:"En üst düzey ftbChess ayrıcalıkları, 30 gün boyunca.",price:110000,icon:"👑",active:true}
 ];
 const marketPresentationDescriptions={"avatar-gold-knight":"Altın kaplama hissi veren, ışık yansımaları ve kabartmalı at silüetiyle hazırlanmış özel SVG profil taşı.","avatar-royal-king":"Mor ametist tonlarında, taç detaylı ve metalik gölgeli şah tasarımı.","avatar-neon-queen":"Neon pembe ışık vurguları ve üç uçlu taç formuyla tasarlanmış vezir profili.","avatar-silver-rook":"Fırçalanmış gümüş görünümü, keskin mazgal detayları ve hacimli kale silüeti.","avatar-ice-bishop":"Buz mavisi kristal parlaklığı ve zarif fil silüetiyle özel profil taşı.","avatar-crimson-pawn":"Yakut kırmızısı gövde ve parlak kenar detaylarına sahip piyon tasarımı.","avatar-emerald-queen":"Zümrüt yeşili metalik yüzey ve ışıklı taç detaylarıyla özel vezir profili.","avatar-shadow-knight":"Koyu obsidyen tonları, keskin hatlar ve gölgeli at silüeti.","frame-gold":"Profil taşını çevreleyen altın metal halka, parlak kenar çizgisi ve sıcak ışık halesi.","frame-diamond":"Elmas kesim hissi veren buz mavisi çift halka ve kristal parıltı görünümü.","frame-flame":"Alev tonlarında sıcak dış ışık ve kızıl-turuncu metal çerçeve.","frame-ice":"Buz kristali tonlarında soğuk mavi halka ve ince parlak kontur.","theme-wood":"Doğal ceviz ve akçaağaç tonlarında, yüksek kontrastlı klasik ahşap tahta görünümü.","theme-neon":"Gece mavisi ve elektrik mavisi karelerden oluşan neon satranç tahtası.","theme-marble":"Açık mermer ve arduvaz gri karelerle zarif taş dokulu tahta.","theme-sunset":"Gün batımı turuncusu ve koyu bordo karelerden oluşan sıcak renk paleti.","theme-emerald":"Yumuşak yeşil ve derin zümrüt karelerle dengeli tahta teması.","theme-arctic":"Buz beyazı ve kutup mavisi karelerle ferah, soğuk tonlu tahta.","pieces-crystal":"Kristal cam parlaklığı ve mavi yansımalı taş görünümü.","pieces-royal":"Klasik turnuva taşlarını andıran, altın vurgulu kraliyet görünümü.","pieces-obsidian":"Derin siyah obsidyen yüzey ve çelik kenar ışıkları.","pieces-silver":"Parlak gümüş yüzey, soğuk metal yansımaları ve net taş silüetleri.","effect-checkmate":"Şah mat anında koyu zemin üzerinde altın ışık patlaması ve özel vurgu.","effect-victory":"Galibiyet ekranında mavi-mor enerji halkası ve ışık parçacıkları.","effect-check-warning":"Şah tehdidinde belirgin turuncu-kızıl uyarı parlaması.","effect-streak":"Seri galibiyetlerde altın yıldız ve zafer halesi animasyon teması.",
 "membership-pro-1d":"ftb Pro ayrıcalıklarının tamamını 24 saat boyunca açar. Profil rozeti, kişiselleştirme ve Pro özellikleri.",
@@ -67,12 +77,16 @@ function ensureEconomyData(db){
   let changed=false;
   if(!db.economy||typeof db.economy!=="object"){db.economy=defaultEconomy();changed=true;}
   else for(const [key,value] of Object.entries(defaultEconomy()))if(Array.isArray(value)?(!Array.isArray(db.economy[key])||db.economy[key].length!==value.length):!Number.isFinite(Number(db.economy[key]))){db.economy[key]=value;changed=true;}
-  if(!Array.isArray(db.marketProducts)){db.marketProducts=defaultMarket();changed=true;}
+  if(!Array.isArray(db.marketProducts)){db.marketProducts=[];changed=true;}
   for(const product of db.marketProducts){const polishedDescription=marketPresentationDescriptions[product.id];if(polishedDescription&&product.description!==polishedDescription){product.description=polishedDescription;changed=true;}}
-  else for(const product of defaultMarket()){
+  for(const product of defaultMarket()){
     const existing=db.marketProducts.find(item=>item.id===product.id);
     if(!existing){db.marketProducts.push(product);changed=true;}
-    else {if(existing.price!==product.price){existing.price=product.price;changed=true;}const polishedDescription=marketPresentationDescriptions[product.id];if(polishedDescription&&existing.description!==polishedDescription){existing.description=polishedDescription;changed=true;}if(product.category==="avatar"&&existing.icon!==product.icon){existing.icon=product.icon;changed=true;}}
+    else {
+      if(product.category==="membership"&&existing.price!==product.price){existing.price=product.price;changed=true;}
+      if(!existing.name){existing.name=product.name;changed=true;}
+      if(!existing.description){existing.description=product.description;changed=true;}
+    }
   }
   if(!db.rewardBalanceMigrationV1){db.economy={...db.economy,...defaultEconomy()};db.rewardBalanceMigrationV1=true;changed=true;}
   if(!Array.isArray(db.economy.dailyRewards)||db.economy.dailyRewards.length!==7){db.economy.dailyRewards=defaultEconomy().dailyRewards;changed=true;}
