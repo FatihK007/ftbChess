@@ -1417,10 +1417,6 @@ function App() {
     try{
       const endpoint=authMode==="login"?"/api/login":"/api/register";
       const email=String(form.email||"").trim();
-      if(authMode==="register"&&email&&!/^\S+@\S+\.\S+$/.test(email)){
-        setError("Geçerli bir e-posta adresi gir veya e-posta alanını boş bırak.");
-        return;
-      }
       const body=authMode==="login"?{login:form.login,password:form.password}:{username:form.username,email,password:form.password};
       const r=await fetch(API+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const d=await r.json();if(!r.ok)throw new Error(d.error||"İşlem başarısız.");
@@ -2051,7 +2047,7 @@ function App() {
     </aside>
     <main className="main-content">
       <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="tournaments"?"Turnuvalar":page==="market"?"ftbChess Market":page==="profile"?"Profilim":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="discover"?"Keşfet & Gelişim":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO · 🪙 {(user.coins||0).toLocaleString("tr-TR")} {user.membership?.tier?("· ftb "+(user.membership.tier==="premium"?"Premium":"Pro")):""}</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
-      {error&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
+      {error&&!(page==="auth"&&error.toLocaleLowerCase("tr").includes("e-posta"))&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
       {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
       {siteInfo.maintenanceMode&&page!=="admin"&&page!=="admin-login"&&<div className="site-announcement maintenance-announcement">ftbChess şu anda bakım modunda. Lütfen daha sonra tekrar dene.</div>}
       {siteInfo.announcementEnabled&&siteInfo.announcement&&<div className="site-announcement">{siteInfo.announcement}</div>}
