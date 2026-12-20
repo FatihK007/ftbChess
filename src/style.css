@@ -1328,3 +1328,9 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
  .room-board-panel .board-with-evaluation .chessboard{width:100%;max-width:none}
  .room-game-layout{grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:clamp(20px,2vw,32px)}
 }
+
+
+.room-rematch-panel{margin:14px;padding:16px;border:1px solid rgba(225,190,111,.35);border-radius:16px;background:linear-gradient(135deg,rgba(225,190,111,.12),rgba(20,31,47,.72));}
+.room-rematch-panel h3{margin:7px 0;color:#fff;font-size:20px}
+.room-rematch-panel p{margin:0 0 13px;color:#aeb8c7;font-size:13px;line-height:1.5}
+.room-rematch-panel .primary{width:100%}
