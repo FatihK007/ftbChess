@@ -295,7 +295,7 @@ const PRACTICE_EXERCISES = [
 function App() {
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
   const [user,setUser] = useState(null);
-  const [page,setPage] = useState(()=>window.location.pathname.replace(/\/+$/,"")==="/yavuz"?(sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login"):"home");
+  const [page,setPage] = useState(()=>{const pathname=window.location.pathname.replace(/\/+$/,"");if(pathname==="/yavuz")return sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login";return localStorage.getItem(TOKEN_KEY)?"home":"auth";});
   const [theme,setTheme] = useState(localStorage.getItem("ftbchess_theme") || "dark");
   const [authMode,setAuthMode] = useState("login");
   const [authSubmitting,setAuthSubmitting] = useState(false);
