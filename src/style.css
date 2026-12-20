@@ -1377,3 +1377,26 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   .coach-analyze-button{min-height:34px;margin:7px 0 2px;padding:7px 9px;font-size:10px}
   .coach-tip{padding-top:7px;font-size:9px;line-height:1.35}
 }
+
+
+/* Full support for every purchasable chessboard and piece set */
+.chessboard.theme-sunset .square.light{background:#ffc18d}
+.chessboard.theme-sunset .square.dark{background:#793b50}
+.chessboard.theme-emerald .square.light{background:#b8d9ad}
+.chessboard.theme-emerald .square.dark{background:#245c45}
+.chessboard.theme-arctic .square.light{background:#e8fbff}
+.chessboard.theme-arctic .square.dark{background:#4c86a8}
+.chessboard.theme-ocean .square.light{background:#b9edf2}
+.chessboard.theme-ocean .square.dark{background:#07506e}
+.chessboard.theme-rose .square.light{background:#ffe0e8}
+.chessboard.theme-rose .square.dark{background:#9d526d}
+.chessboard.theme-wood .square.light{background:#ead0a0}
+.chessboard.theme-wood .square.dark{background:#79502f}
+.chessboard.pieces-obsidian .white-piece{color:#e6edf8;text-shadow:0 1px 3px #111,0 0 7px #8da4c8}
+.chessboard.pieces-obsidian .black-piece{color:#111827;text-shadow:0 1px 2px #dbeafe,0 0 6px #91a8c9}
+.chessboard.pieces-silver .white-piece{color:#fff;text-shadow:0 1px 3px #34465d,0 0 8px #c7e8ff}
+.chessboard.pieces-silver .black-piece{color:#465c78;text-shadow:0 1px 2px #fff,0 0 5px #c7e8ff}
+.chessboard.pieces-amethyst .white-piece{color:#f5e5ff;text-shadow:0 1px 3px #42205f,0 0 9px #d5a5ff}
+.chessboard.pieces-amethyst .black-piece{color:#42205f;text-shadow:0 1px 2px #f5e5ff,0 0 7px #d5a5ff}
+.chessboard.pieces-wood .white-piece{color:#f2d2a0;text-shadow:0 1px 3px #4d2b18,0 0 6px #e6b878}
+.chessboard.pieces-wood .black-piece{color:#4d2b18;text-shadow:0 1px 2px #f2d2a0,0 0 5px #e6b878}
