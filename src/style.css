@@ -1321,3 +1321,10 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .room-game-info .room-move-list{overflow:auto}
 .room-bottom-actions{flex-wrap:wrap}
 .room-bottom-actions button{min-width:0}
+
+@media(min-width:981px){
+ .room-board-panel .board-with-evaluation{width:min(100%,calc(100vh - 215px));max-width:calc(100vh - 215px);max-height:calc(100vh - 215px)}
+ .room-board-panel .board-and-score{max-height:calc(100vh - 215px)}
+ .room-board-panel .board-with-evaluation .chessboard{width:100%;max-width:none}
+ .room-game-layout{grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:clamp(20px,2vw,32px)}
+}
