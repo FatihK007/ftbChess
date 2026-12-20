@@ -918,6 +918,19 @@ function App() {
   },[token]);
   function logout(){if(token)fetch(API+"/api/logout",{method:"POST",headers:{Authorization:"Bearer "+token}}).catch(()=>{});currentRoomCode.current=null;localStorage.removeItem(TOKEN_KEY);setToken("");setUser(null);setPage("home");roomRef.current=null;setRoom(null);setChatMessages([]);}
 
+  async function deleteAccount(){
+    if(!window.confirm("Hesabın kalıcı olarak silinecek. Profilin, Coin bakiyen ve maç kayıtların kaldırılacak. Bu işlem geri alınamaz. Devam etmek istiyor musun?"))return;
+    const password=window.prompt("Hesabını doğrulamak için mevcut şifreni gir:");
+    if(password===null)return;
+    if(!password)return setError("Hesap silmek için şifreni girmelisin.");
+    try{
+      const response=await fetch(API+"/api/account",{method:"DELETE",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({password})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Hesap silinemedi.");
+      currentRoomCode.current=null;roomRef.current=null;localStorage.removeItem(TOKEN_KEY);setToken("");setUser(null);setRoom(null);setChatMessages([]);setPage("home");setNotice("Hesabın kalıcı olarak silindi.");
+    }catch(error){setError(error.message||"Hesap silinemedi.");}
+  }
+
   async function refreshMe(){
     if(!token)return;
     try{const response=await fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(response.ok)setUser(data.user);}catch{}
@@ -2270,6 +2283,7 @@ function App() {
         <section className="profile-hero">{renderPlayerAvatar(user,"♟","profile-big-avatar")}<div className="profile-hero-copy"><span className="eyebrow">OYUNCU PROFİLİ ✨</span><h2>{user.username}</h2><p>{avatarProductNames[user.equipped?.avatar]||"Varsayılan profil görseli"} · {user.membership?.tier?("ftb "+(user.membership.tier==="premium"?"Premium":"Pro")):"ftbChess oyuncusu"}</p><div className="profile-hero-actions"><button className="primary" onClick={loadMarket}>🎀 Profilini özelleştir</button><button className="secondary" onClick={showHistory}>Maç geçmişim</button></div></div></section>
         <div className="profile-stat-grid"><article className="profile-stat-card pink"><span>🏆</span><small>ELO PUANI</small><b>{Number(user.rating||200).toLocaleString("tr-TR")}</b></article><article className="profile-stat-card gold"><span>🌟</span><small>GALİBİYET</small><b>{user.wins||0}</b></article><article className="profile-stat-card blue"><span>💫</span><small>BERABERLİK</small><b>{user.draws||0}</b></article><article className="profile-stat-card green"><span>🪙</span><small>FTBCOIN</small><b>{Number(user.coins||0).toLocaleString("tr-TR")}</b></article></div>
         <section className="panel profile-details"><div><span className="eyebrow">PROFİL GÖRÜNÜMÜ</span><h3>Senin satranç tarzın 💗</h3><p>Seçtiğin vektör profil görseli ve çerçeven online maçlarda da rakibine görünür.</p><div className="profile-equipped-list"><span>🧸 Profil: <b>{avatarProductNames[user.equipped?.avatar]||"Varsayılan görsel"}</b></span><span>🖼️ Çerçeve: <b>{user.equipped?.frame?"Etkin":"Varsayılan"}</b></span><span>♟️ Taş seti: <b>{user.equipped?.pieces?"Özel set etkin":"Klasik"}</b></span></div></div><div className="profile-photo-box"><div className="profile-photo-preview">{renderPlayerAvatar(user,"♟","profile-preview-avatar")}</div><small>{user.membership?"Fotoğraf yükleme hakkın açık.":"Fotoğraf yükleme ftb Pro veya Premium üyeliği gerektirir."}</small><label className="primary upload-avatar-button">📷 Fotoğraf seç<input type="file" accept="image/*,.heic,.heif" onChange={uploadProfilePhoto} disabled={!user.membership}/></label></div></section>
+        <section className="panel profile-danger-zone"><span className="eyebrow">HESAP YÖNETİMİ</span><h3>Hesabını sil</h3><p>Hesabın, profil bilgilerin, Coin bakiyen ve maç kayıtların kalıcı olarak silinir. Bu işlem geri alınamaz.</p><button className="danger" onClick={deleteAccount}>Hesabımı kalıcı olarak sil</button></section>
         <section className="profile-bottom-actions"><button className="secondary" onClick={loadMarket}>🛍️ Marketi aç</button><button className="secondary" onClick={()=>setPage("friends")}>💌 Arkadaşlarım</button><button className="secondary" onClick={showLeaderboard}>👑 Sıralamada beni göster</button></section>
       </div>}
       {page==="market"&&<div className="page market-page">
