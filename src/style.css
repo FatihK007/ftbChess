@@ -1481,3 +1481,19 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .leader-avatar{width:34px;height:34px;flex:0 0 34px}
 .leader-player>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .leader-row{align-items:center}
+
+
+/* Expandable news article detail */
+.news-preview{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-read-button{display:inline-flex;align-items:center;gap:9px;margin-top:14px;padding:9px 13px}
+.news-read-button span{font-size:17px}
+.news-detail-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(3,8,18,.78);backdrop-filter:blur(8px)}
+.news-detail-modal{width:min(100%,820px);max-height:min(90vh,1000px);overflow:auto;padding:clamp(18px,3vw,30px);border:1px solid var(--line);box-shadow:0 28px 90px #0008}
+.news-detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.news-detail-close{padding:8px 12px}
+.news-detail-image{display:block;width:100%;max-height:430px;object-fit:contain;border-radius:13px;background:#080d16;margin-bottom:18px}
+.news-detail-date{display:block;color:var(--muted);font-size:11px;margin-bottom:9px}
+.news-detail-modal h2{margin:0 0 16px;font-size:clamp(23px,4vw,34px);line-height:1.2}
+.news-detail-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;color:var(--text);font-size:15px}
+.news-detail-modal .social-interactions{margin-top:22px}
+@media(max-width:600px){.news-detail-backdrop{padding:9px}.news-detail-modal{max-height:94vh;padding:15px}.news-detail-image{max-height:300px}.news-detail-body{font-size:14px}}
