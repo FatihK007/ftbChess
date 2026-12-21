@@ -469,6 +469,15 @@ function App() {
   const [adminEconomy,setAdminEconomy] = useState({settings:{winReward:80,drawReward:40,lossReward:10,firstPrize:1200,secondPrize:800,thirdPrize:500,fourthPrize:300,fifthPrize:200,streak3Reward:100,streak5Reward:225,streak10Reward:450,dailyRewards:[40,60,80,100,140,180,250]},products:[],transactions:[],users:[]});
   const [economyGrant,setEconomyGrant] = useState({userId:"",amount:1000});
   const [newMarketProduct,setNewMarketProduct] = useState({name:"",category:"avatar",description:"",price:1000,icon:"♟"});
+  const [newsItems,setNewsItems]=useState([]);
+  const [unreadNews,setUnreadNews]=useState(false);
+  const [communityPosts,setCommunityPosts]=useState([]);
+  const [communityText,setCommunityText]=useState("");
+  const [communityImage,setCommunityImage]=useState("");
+  const [communityOverlay,setCommunityOverlay]=useState("");
+  const [communitySticker,setCommunitySticker]=useState("");
+  const [newsDraft,setNewsDraft]=useState({title:"",body:"",image:""});
+
 
   const [replayMatch,setReplayMatch] = useState(null);
   const [replayPly,setReplayPly] = useState(0);
@@ -985,6 +994,37 @@ function App() {
     }catch(error){setError(error.message||"Hesap silinemedi.");}
   }
 
+  const socialHeaders=()=>({Authorization:"Bearer "+token,"Content-Type":"application/json"});
+  async function loadNews(markRead=false){
+    if(!token)return;
+    try{const response=await fetch(API+"/api/news",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Haberler yüklenemedi.");const items=data.news||[];setNewsItems(items);const seen=localStorage.getItem("ftbchess_news_seen_"+(user?.id||"guest"));setUnreadNews(items.some(item=>item.id!==seen));if(markRead&&items[0]){localStorage.setItem("ftbchess_news_seen_"+user.id,items[0].id);setUnreadNews(false);}setPage("news");}catch(err){setError(err.message);}
+  }
+  async function loadCommunity(){
+    if(!token){setPage("auth");return;}
+    try{const response=await fetch(API+"/api/community",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Topluluk yüklenemedi.");setCommunityPosts(data.posts||[]);setPage("community");}catch(err){setError(err.message);}
+  }
+  async function readImageFile(file){
+    if(!file)return "";
+    if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>1500000)throw new Error("PNG, JPG, WEBP veya GIF biçiminde en fazla 1,5 MB fotoğraf seç.");
+    return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Fotoğraf okunamadı."));reader.readAsDataURL(file);});
+  }
+  async function submitCommunityPost(e){
+    e.preventDefault();
+    try{const response=await fetch(API+"/api/community",{method:"POST",headers:socialHeaders(),body:JSON.stringify({text:communityText,image:communityImage,overlayText:communityOverlay,sticker:communitySticker})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Gönderi paylaşılamadı.");setCommunityText("");setCommunityImage("");setCommunityOverlay("");setCommunitySticker("");await loadCommunity();}catch(err){setError(err.message);}
+  }
+  async function deleteCommunityPost(post){
+    if(post.userId!==user?.id||!window.confirm("Bu gönderi silinsin mi?"))return;
+    try{const response=await fetch(API+"/api/community/"+post.id,{method:"DELETE",headers:socialHeaders()});const data=await response.json();if(!response.ok)throw new Error(data.error||"Gönderi silinemedi.");setCommunityPosts(items=>items.filter(item=>item.id!==post.id));}catch(err){setError(err.message);}
+  }
+  async function publishNews(e){
+    e.preventDefault();setAdminLoading(true);
+    try{const response=await fetch(API+"/api/admin/news",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},body:JSON.stringify(newsDraft)});const data=await response.json();if(!response.ok)throw new Error(data.error||"Haber yayınlanamadı.");setNewsDraft({title:"",body:"",image:""});setNewsItems(items=>[data.news,...items]);setAdminMessage("Haber yayınlandı.");}
+    catch(err){setAdminMessage(err.message);}finally{setAdminLoading(false);}
+  }
+  async function deleteNewsItem(item){
+    try{const response=await fetch(API+"/api/admin/news/"+item.id,{method:"DELETE",headers:{Authorization:"Bearer "+adminToken}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Haber silinemedi.");setNewsItems(items=>items.filter(news=>news.id!==item.id));}catch(err){setAdminMessage(err.message);}
+  }
+  useEffect(()=>{if(!token||!user?.id)return;fetch(API+"/api/news",{headers:{Authorization:"Bearer "+token}}).then(r=>r.ok?r.json():null).then(data=>{if(!data)return;const items=data.news||[];setNewsItems(items);const seen=localStorage.getItem("ftbchess_news_seen_"+user.id);setUnreadNews(items.some(item=>item.id!==seen));}).catch(()=>{});},[token,user?.id]);
   async function refreshMe(){
     if(!token)return;
     try{const response=await fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(response.ok)setUser(data.user);}catch{}
