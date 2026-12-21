@@ -2234,7 +2234,7 @@ function App() {
             <h3>Yeni haber yayınla</h3>
             <label>Haber başlığı<input maxLength="120" required value={newsDraft.title} onChange={e=>setNewsDraft(v=>({...v,title:e.target.value}))} placeholder="Örn. ftbChess'e yeni özellikler geldi!"/></label>
             <label>Haber içeriği<textarea required rows="5" maxLength="5000" value={newsDraft.body} onChange={e=>setNewsDraft(v=>({...v,body:e.target.value}))} placeholder="Haberin detaylarını yaz..."/></label>
-            <label>Kapak fotoğrafı (isteğe bağlı)<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={async e=>{try{setNewsDraft(v=>({...v,image:await readImageFile(e.target.files?.[0])}));}catch(err){setAdminMessage(err.message);}}}/></label>
+            <label>Kapak fotoğrafı (isteğe bağlı)<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={async e=>{try{const image=await readImageFile(e.target.files?.[0]);setNewsDraft(v=>({...v,image}));}catch(err){setAdminMessage(err.message);}}}/></label>
             {newsDraft.image&&<img className="social-image-preview" src={newsDraft.image} alt="Haber kapak önizlemesi"/>}
             <button className="primary" disabled={adminLoading}>Haberi yayınla</button>
           </form>
