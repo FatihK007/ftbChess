@@ -1005,7 +1005,7 @@ function App() {
   }
   async function readImageFile(file){
     if(!file)return "";
-    if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>1500000)throw new Error("PNG, JPG, WEBP veya GIF biçiminde en fazla 1,5 MB fotoğraf seç.");
+    if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>5*1024*1024)throw new Error("PNG, JPG, WEBP veya GIF biçiminde en fazla 5 MB fotoğraf seç.");
     return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Fotoğraf okunamadı."));reader.readAsDataURL(file);});
   }
   async function submitCommunityPost(e){
