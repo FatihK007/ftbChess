@@ -1025,6 +1025,7 @@ function App() {
     try{const response=await fetch(API+"/api/admin/news/"+item.id,{method:"DELETE",headers:{Authorization:"Bearer "+adminToken}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Haber silinemedi.");setNewsItems(items=>items.filter(news=>news.id!==item.id));}catch(err){setAdminMessage(err.message);}
   }
   useEffect(()=>{if(!token||!user?.id)return;fetch(API+"/api/news",{headers:{Authorization:"Bearer "+token}}).then(r=>r.ok?r.json():null).then(data=>{if(!data)return;const items=data.news||[];setNewsItems(items);const seen=localStorage.getItem("ftbchess_news_seen_"+user.id);setUnreadNews(!!items.length&&items[0].id!==seen);}).catch(()=>{});},[token,user?.id]);
+  useEffect(()=>{if(page!=="admin"||adminTab!=="news"||!adminToken)return;fetch(API+"/api/admin/news",{headers:{Authorization:"Bearer "+adminToken}}).then(r=>r.ok?r.json():null).then(data=>{if(data)setNewsItems(data.news||[]);}).catch(()=>{});},[page,adminTab,adminToken]);
   async function refreshMe(){
     if(!token)return;
     try{const response=await fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(response.ok)setUser(data.user);}catch{}
