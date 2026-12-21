@@ -470,6 +470,8 @@ function App() {
   const [economyGrant,setEconomyGrant] = useState({userId:"",amount:1000});
   const [newMarketProduct,setNewMarketProduct] = useState({name:"",category:"avatar",description:"",price:1000,icon:"♟"});
   const [newsItems,setNewsItems]=useState([]);
+  const [socialCommentDrafts,setSocialCommentDrafts]=useState({});
+  const socialReactionOptions=["👍","❤️","😂","😮","😢","🙏"];
   const [unreadNews,setUnreadNews]=useState(false);
   const [communityPosts,setCommunityPosts]=useState([]);
   const [communityText,setCommunityText]=useState("");
@@ -1002,6 +1004,24 @@ function App() {
   async function loadCommunity(){
     if(!token){setPage("auth");return;}
     try{const response=await fetch(API+"/api/community",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Topluluk yüklenemedi.");setCommunityPosts(data.posts||[]);setPage("community");}catch(err){setError(err.message);}
+  }
+  async function addSocialComment(kind,item){
+    const key=kind+":"+item.id,body=String(socialCommentDrafts[key]||"").trim();
+    if(!body)return;
+    try{const response=await fetch(API+"/api/social/"+kind+"/"+item.id+"/comments",{method:"POST",headers:socialHeaders(),body:JSON.stringify({text:body})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Yorum gönderilemedi.");const update=list=>list.map(entry=>entry.id===item.id?data.item:entry);if(kind==="news")setNewsItems(update);else setCommunityPosts(update);setSocialCommentDrafts(v=>({...v,[key]:""}));}catch(err){setError(err.message);}
+  }
+  async function toggleSocialReaction(kind,item,emoji){
+    try{const response=await fetch(API+"/api/social/"+kind+"/"+item.id+"/reaction",{method:"POST",headers:socialHeaders(),body:JSON.stringify({emoji})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Tepki kaydedilemedi.");const update=list=>list.map(entry=>entry.id===item.id?data.item:entry);if(kind==="news")setNewsItems(update);else setCommunityPosts(update);}catch(err){setError(err.message);}
+  }
+  function renderSocialInteractions(item,kind){
+    const reactions=item.reactions||{},comments=item.comments||[];
+    return <div className="social-interactions">
+      <div className="social-reactions">{socialReactionOptions.map(emoji=>{const count=Object.values(reactions).filter(value=>value===emoji).length;return <button type="button" key={emoji} className={reactions[user?.id]===emoji?"reacted":""} onClick={()=>toggleSocialReaction(kind,item,emoji)}>{emoji}{count>0&&<span>{count}</span>}</button>})}</div>
+      <div className="social-comments"><b>💬 Yorumlar ({comments.length})</b>
+        {comments.map(comment=><div className="social-comment" key={comment.id}><b>{comment.username}</b><span>{comment.text}</span><small>{new Date(comment.createdAt).toLocaleString("tr-TR")}</small></div>)}
+        <form className="social-comment-form" onSubmit={e=>{e.preventDefault();addSocialComment(kind,item);}}><input maxLength="500" value={socialCommentDrafts[kind+":"+item.id]||""} onChange={e=>setSocialCommentDrafts(v=>({...v,[kind+":"+item.id]:e.target.value}))} placeholder="Yorum yaz..."/><button className="primary" disabled={!(socialCommentDrafts[kind+":"+item.id]||"").trim()}>Gönder</button></form>
+      </div>
+    </div>;
   }
   async function readImageFile(file){
     if(!file)return "";
@@ -2410,7 +2430,7 @@ function App() {
         </div>
       </div>}
       {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{boardResultMessage&&<div className={"game-result-banner "+(user?.equipped?.effect||"")}>{boardResultMessage}</div>}{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info">{page==="game"&&coachPanel()}<h3>{page==="local"?"Yerel oyun":"Rakip ayarları"}</h3>{page!=="local"&&<><p className="muted">Bilgisayar seviyesi</p><div className="difficulty">{["easy","medium","hard"].map((d,i)=><button className={difficulty===d?"diff-active":""} onClick={()=>setDifficulty(d)} key={d}>{["Kolay","Orta","Zor"][i]}</button>)}</div></>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{m}</span>)}</div><button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>{page==="game"&&<small className="muted">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle hesaplıyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}. İlk açılışta yaklaşık 1,7 MB indirilir.</small>}</div></div>}
-      {page==="news"&&<div className="page social-page"><section className="social-page-heading"><span className="eyebrow">FTBCHESS DUYURULARI</span><h2>Haberler</h2><p>Platformdaki yenilikler ve duyurular burada.</p></section>{newsItems.map(item=><article className="panel news-card" key={item.id}>{item.image&&<img src={item.image} alt={item.title}/>}<div className="news-card-copy"><small>{new Date(item.createdAt).toLocaleString("tr-TR")}</small><h3>{item.title}</h3><p>{item.body}</p></div></article>)}{!newsItems.length&&<div className="panel"><p className="muted">Henüz yayınlanmış haber yok.</p></div>}</div>}
+      {page==="news"&&<div className="page social-page"><section className="social-page-heading"><span className="eyebrow">FTBCHESS DUYURULARI</span><h2>Haberler</h2><p>Platformdaki yenilikler ve duyurular burada.</p></section>{newsItems.map(item=><article className="panel news-card" key={item.id}>{item.image&&<img src={item.image} alt={item.title}/>}<div className="news-card-copy"><small>{new Date(item.createdAt).toLocaleString("tr-TR")}</small><h3>{item.title}</h3><p>{item.body}</p></div>{renderSocialInteractions(item,"news")}</article>)}{!newsItems.length&&<div className="panel"><p className="muted">Henüz yayınlanmış haber yok.</p></div>}</div>}
       {page==="community"&&<div className="page social-page"><section className="social-page-heading"><span className="eyebrow">FTBCHESS TOPLULUĞU</span><h2>Topluluk</h2><p>Satranç konuş, fotoğraf paylaş, fikirlerini ve çıkartmalarını yayınla.</p></section>
         <form className="panel community-composer" onSubmit={submitCommunityPost}>
           <div className="community-composer-user">{renderPlayerAvatar(user,"♟","community-avatar")}<b>{user?.username}</b></div>
@@ -2420,7 +2440,7 @@ function App() {
           {communityImage&&<div className="community-image-preview"><img src={communityImage} alt="Gönderi önizlemesi"/>{communityOverlay&&<b>{communityOverlay}</b>}{communitySticker&&<span>{communitySticker}</span>}<button type="button" onClick={()=>setCommunityImage("")}>Fotoğrafı kaldır</button></div>}
           <button className="primary" disabled={!communityText.trim()&&!communityImage&&!communitySticker}>Paylaş</button>
         </form>
-        <div className="community-feed">{communityPosts.map(post=><article className="panel community-post" key={post.id}><div className="community-post-head">{renderPlayerAvatar({username:post.username},"♟","community-avatar")}<div><b>{post.username}</b><small>{new Date(post.createdAt).toLocaleString("tr-TR")}</small></div>{post.userId===user?.id&&<button className="danger-button" onClick={()=>deleteCommunityPost(post)}>Sil</button>}</div>{post.text&&<p className="community-post-text">{post.text}</p>}{post.image&&<div className="community-post-image"><img src={post.image} alt="Topluluk fotoğrafı"/>{post.overlayText&&<b>{post.overlayText}</b>}{post.sticker&&<span>{post.sticker}</span>}</div>}{!post.image&&post.sticker&&<div className="community-big-sticker">{post.sticker}</div>}</article>)}{!communityPosts.length&&<div className="panel"><p className="muted">Henüz gönderi yok. İlk paylaşımı sen yap!</p></div>}</div>
+        <div className="community-feed">{communityPosts.map(post=><article className="panel community-post" key={post.id}><div className="community-post-head">{renderPlayerAvatar({username:post.username},"♟","community-avatar")}<div><b>{post.username}</b><small>{new Date(post.createdAt).toLocaleString("tr-TR")}</small></div>{post.userId===user?.id&&<button className="danger-button" onClick={()=>deleteCommunityPost(post)}>Sil</button>}</div>{post.text&&<p className="community-post-text">{post.text}</p>}{post.image&&<div className="community-post-image"><img src={post.image} alt="Topluluk fotoğrafı"/>{post.overlayText&&<b>{post.overlayText}</b>}{post.sticker&&<span>{post.sticker}</span>}</div>}{!post.image&&post.sticker&&<div className="community-big-sticker">{post.sticker}</div>}{renderSocialInteractions(post,"community")}</article>)}{!communityPosts.length&&<div className="panel"><p className="muted">Henüz gönderi yok. İlk paylaşımı sen yap!</p></div>}</div>
       </div>}
       {page==="profile"&&user&&<div className="page profile-page">
         <section className="profile-hero">{renderPlayerAvatar(user,"♟","profile-big-avatar")}<div className="profile-hero-copy"><span className="eyebrow">OYUNCU PROFİLİ ✨</span><h2>{user.username}</h2><p>{avatarProductNames[user.equipped?.avatar]||"Varsayılan profil görseli"} · {user.membership?.tier?("ftb "+(user.membership.tier==="premium"?"Premium":"Pro")):"ftbChess oyuncusu"}</p><div className="profile-hero-actions"><button className="primary" onClick={loadMarket}>🎀 Profilini özelleştir</button><button className="secondary" onClick={showHistory}>Maç geçmişim</button></div></div></section>
