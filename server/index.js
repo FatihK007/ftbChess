@@ -880,6 +880,22 @@ app.delete("/api/admin/tournaments/:id/players/:userId",adminAuth,(req,res)=>{
   t.players=(t.players||[]).filter(player=>player.id!==req.params.userId);
   writeDB(db);recordAdminAction("tournament_player_removed",{tournamentId:t.id,userId:req.params.userId});res.json({ok:true,players:t.players});
 });
+app.post("/api/admin/tournaments/:id/start",adminAuth,(req,res)=>{
+  const db=readDB(),t=(db.tournaments||[]).find(item=>item.id===req.params.id);
+  if(!t)return res.status(404).json({error:"Turnuva bulunamadı."});
+  if(t.status!=="open")return res.status(409).json({error:"Bu turnuva zaten başlatılmış veya kayıtları kapatılmış."});
+  const players=Array.isArray(t.players)?t.players:[];
+  if(players.length<2)return res.status(400).json({error:"Turnuvayı başlatmak için en az iki oyuncu gerekli."});
+  if(players.length>Number(t.maxPlayers||256))return res.status(409).json({error:"Oyuncu kotası aşılmış."});
+  const ordered=[...players].sort((a,b)=>(Number(b.rating)||0)-(Number(a.rating)||0));
+  const pairings=[];
+  for(let i=0;i<ordered.length;i+=2)pairings.push({id:crypto.randomUUID(),white:ordered[i],black:ordered[i+1]||null,result:null});
+  t.rounds=Array.isArray(t.rounds)?t.rounds:[];
+  t.rounds.push({number:1,pairings,createdAt:new Date().toISOString()});
+  t.status="live";t.startedAt=new Date().toISOString();
+  writeDB(db);recordAdminAction("tournament_started",{id:t.id,players:players.length,pairCount:pairings.length});
+  res.json({ok:true,tournament:t,round:t.rounds[0]});
+});
 app.post("/api/admin/tournaments/:id/pairings",adminAuth,(req,res)=>{
   const db=readDB(),t=(db.tournaments||[]).find(item=>item.id===req.params.id);
   if(!t)return res.status(404).json({error:"Turnuva bulunamadı."});
