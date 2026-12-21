@@ -1476,3 +1476,8 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .social-comment-form input{min-width:0;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}
 .social-comment-form button{padding:9px 14px}
 @media(max-width:600px){.social-reactions{gap:5px}.social-reactions button{padding:6px 8px}.social-comment-form{align-items:stretch}.social-comment-form button{padding:8px 10px}}
+
+.leader-player{display:flex;align-items:center;gap:10px;min-width:0}
+.leader-avatar{width:34px;height:34px;flex:0 0 34px}
+.leader-player>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leader-row{align-items:center}
