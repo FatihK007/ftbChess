@@ -1339,6 +1339,18 @@ function App() {
     }catch(error){setAdminMessage(error.message);}
     finally{setAdminLoading(false);}
   }
+  async function adminStartTournament(tournament){
+    const count=(tournament.players||[]).length;
+    if(count<2){setAdminMessage("Turnuvayı başlatmak için en az iki oyuncu gerekli.");return;}
+    if(!window.confirm(tournament.name+" turnuvası "+count+" oyuncuyla başlatılsın mı? Kayıtlar kapanacak ve ilk tur eşleştirmeleri oluşturulacak."))return;
+    setAdminLoading(true);setAdminMessage("");
+    try{
+      const response=await fetch(API+"/api/admin/tournaments/"+encodeURIComponent(tournament.id)+"/start",{method:"POST",headers:{Authorization:"Bearer "+adminToken}});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Turnuva başlatılamadı.");
+      setAdminMessage("Turnuva başlatıldı. Tur 1 eşleştirmeleri oluşturuldu.");await loadAdminUsers();
+    }catch(error){setAdminMessage(error.message);}
+    finally{setAdminLoading(false);}
+  }
   async function adminGeneratePairings(tournament){
     if(!window.confirm(tournament.name+" için yeni tur eşleştirmesi oluşturulsun mu?"))return;
     setAdminLoading(true);
@@ -2273,7 +2285,7 @@ function App() {
               <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"open"})}>Aç</button>
               <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"closed"})}>Kapat</button>
               <button className="primary" disabled={adminLoading||t.prizesDistributed||(t.players||[]).length<3} onClick={()=>adminAwardTournament(t)}>{t.prizesDistributed?"Ödül dağıtıldı":"İlk 5’e ödül ver"}</button>
-              <button className="primary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"live"})}>Başlat</button><button className="secondary" disabled={adminLoading||t.players?.length<2} onClick={()=>adminGeneratePairings(t)}>Eşleştir</button>
+              <button className="primary" disabled={adminLoading||t.status!=="open"||t.players?.length<2} onClick={()=>adminStartTournament(t)}>Turnuvayı başlat</button><button className="secondary" disabled={adminLoading||t.status!=="live"||t.players?.length<2} onClick={()=>adminGeneratePairings(t)}>Sonraki turu eşleştir</button>
               <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"finished"})}>Bitir</button>
               <button className="danger-button" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{},true)}>Sil</button>
             </div>{(t.rounds||[]).map(round=><div className="admin-round" key={round.number}><b>Tur {round.number}</b>{round.pairings.map(pairing=><div className="admin-pairing" key={pairing.id}><span>{pairing.white.username} - {pairing.black?.username||"Bay"}</span><select value={pairing.result||"pending"} onChange={e=>adminPairingResult(t,pairing,e.target.value)}><option value="pending">Oynanmadı</option><option value="white">Beyaz kazandı</option><option value="black">Siyah kazandı</option><option value="draw">Berabere</option></select></div>)}</div>)}</div>)}
