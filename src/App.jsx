@@ -996,7 +996,7 @@ function App() {
 
   const socialHeaders=()=>({Authorization:"Bearer "+token,"Content-Type":"application/json"});
   async function loadNews(markRead=false){
-    if(!token)return;
+    if(!token){setPage("auth");return;}
     try{const response=await fetch(API+"/api/news",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Haberler yüklenemedi.");const items=data.news||[];setNewsItems(items);const seen=localStorage.getItem("ftbchess_news_seen_"+(user?.id||"guest"));setUnreadNews(!!items.length&&items[0].id!==seen);if(markRead&&items[0]){localStorage.setItem("ftbchess_news_seen_"+user.id,items[0].id);setUnreadNews(false);}setPage("news");}catch(err){setError(err.message);}
   }
   async function loadCommunity(){
