@@ -356,7 +356,7 @@ function safeUser(u) {
 }
 function findUser(db,id) { return db.users.find(u=>u.id===id); }
 function roomPlayer(id) { const player=findUser(readDB(),id);return player?{id:player.id,username:player.username,rating:ratingOf(player),wins:player.wins||0,losses:player.losses||0,draws:player.draws||0,avatar:player.avatar||null,equipped:player.equipped||{},membership:player.membership||null}:null; }
-function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingOf(u) }; }
+function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingOf(u), avatar:u.avatar||null, equipped:u.equipped||{}, membership:u.membership||null }; }
 function roomView(r,includeProfiles=true) {
   return {
     code:r.code, status:r.status, host:includeProfiles?(roomPlayer(r.host?.id)||r.host):r.host, guest:r.guest?(includeProfiles?(roomPlayer(r.guest.id)||r.guest):r.guest):null, fen:r.fen,
