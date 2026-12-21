@@ -353,6 +353,7 @@ function App() {
   const [form,setForm] = useState({ login:"",username:"",email:"",password:"" });
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
+  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(""),4000);return ()=>clearTimeout(timer);},[notice]);
   const [adminToken,setAdminToken] = useState(()=>sessionStorage.getItem("ftbchess_admin_token")||"");
   const [adminPassword,setAdminPassword] = useState("");
   const [adminUsers,setAdminUsers] = useState([]);
