@@ -1497,3 +1497,10 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .news-detail-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;color:var(--text);font-size:15px}
 .news-detail-modal .social-interactions{margin-top:22px}
 @media(max-width:600px){.news-detail-backdrop{padding:9px}.news-detail-modal{max-height:94vh;padding:15px}.news-detail-image{max-height:300px}.news-detail-body{font-size:14px}}
+
+
+/* Compact news cards: keep full image visible and reserve article text for detail view */
+.news-card>img{width:100%;height:clamp(130px,20vw,210px);max-height:210px;object-fit:contain;background:var(--panel2);padding:6px;box-sizing:border-box}
+.news-card-copy{padding:13px 17px}
+.news-card-copy h3{margin:5px 0 0;font-size:18px;line-height:1.35}
+.news-read-button{margin-top:10px;padding:7px 11px;font-size:12px}
