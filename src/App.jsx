@@ -2311,6 +2311,12 @@ function App() {
               <section className="admin-box"><h3>Final sıralaması</h3>{(t.finalStandings||[]).length?(t.finalStandings||[]).map(p=><div className="admin-list-row" key={p.id}><b>{p.place}. {p.username}</b><small>{p.points} puan</small></div>):<p className="muted">Sonuçlar kaydedilip ödüller dağıtıldığında sıralama burada görünür.</p>}</section>
             </div>;
           })() : <>
+            <section className="admin-box"><div className="admin-box-heading"><div><h3>Turnuvalar</h3><small>Bir turnuvaya tıklayarak geniş yönetim ekranını aç.</small></div><b>{adminTournaments.length}</b></div>
+              {(adminTournaments||[]).map(t=><div className="admin-tournament-row" key={t.id}><div><button className="tournament-open-link" onClick={()=>setSelectedTournamentId(t.id)}><b>{t.name}</b><small>{t.players?.length||0}/{t.maxPlayers} oyuncu · {t.rounds?.length||0} tur</small></button></div><span className={"admin-status "+(t.status==="open"?"":"banned")}>{({open:"Kayıt açık",closed:"Kapalı",live:"Devam ediyor",finished:"Tamamlandı"})[t.status]||t.status}</span><div className="admin-tournament-actions"><button className="primary" onClick={()=>setSelectedTournamentId(t.id)}>Turnuvayı yönet →</button></div></div>)}
+              {!adminTournaments.length&&<p className="muted">Henüz turnuva oluşturulmadı.</p>}
+            </section>
+          </>}
+        </div>}
         {adminTab==="tools"&&<div className="admin-section">
           <section className="admin-box"><h3>Toplu ELO yönetimi</h3><p className="muted">Tüm aktif oyuncuların puanını sabitle, artır veya azalt.</p>
             <div className="admin-form-grid"><label>İşlem<select value={bulkElo.mode} onChange={e=>setBulkElo(v=>({...v,mode:e.target.value}))}><option value="set">Herkesi bu puana ayarla</option><option value="add">Herkese puan ekle</option><option value="subtract">Herkesten puan düş</option></select></label><label>Değer<input type="number" min="0" max="100000" value={bulkElo.value} onChange={e=>setBulkElo(v=>({...v,value:e.target.value}))}/></label></div>
