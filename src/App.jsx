@@ -369,6 +369,7 @@ function App() {
   const [adminMatchSearch,setAdminMatchSearch] = useState("");
   const [adminMatchResultFilter,setAdminMatchResultFilter] = useState("all");
   const [adminTab,setAdminTab] = useState("overview");
+  const [selectedTournamentId,setSelectedTournamentId] = useState("");
   const [roomPanelTab,setRoomPanelTab] = useState("moves");
   const [roomReviewPly,setRoomReviewPly] = useState(null);
   const [roomPlanArrows,setRoomPlanArrows] = useState([]);
@@ -1213,7 +1214,7 @@ function App() {
     return ()=>window.clearInterval(timer);
   },[page,adminToken]);
 
-  useEffect(()=>{if(page==="admin"&&adminToken&&adminTab==="economy")loadAdminEconomy();},[page,adminToken,adminTab]);
+  useEffect(()=>{if(page==="admin"&&adminToken&&(adminTab==="economy"||adminTab==="tournaments"))loadAdminEconomy();},[page,adminToken,adminTab]);
   async function loadAdminUsers(){
     if(!adminToken)return;
     setAdminLoading(true);
@@ -2280,18 +2281,36 @@ function App() {
             <div className="admin-form-grid"><label>Format<select value={newTournament.format} onChange={e=>setNewTournament(v=>({...v,format:e.target.value}))}><option value="swiss">İsviçre sistemi</option><option value="knockout">Eleme</option><option value="round-robin">Herkes birbiriyle</option></select></label><label>Oyuncu sınırı<input type="number" min="2" max="256" value={newTournament.maxPlayers} onChange={e=>setNewTournament(v=>({...v,maxPlayers:e.target.value}))}/></label></div>
             <button className="primary" disabled={adminLoading}>Turnuva oluştur</button>
           </form>
-          <section className="admin-box"><h3>Turnuva listesi</h3>
-            {(adminTournaments||[]).map(t=><div className="admin-tournament-row" key={t.id}><div><b>{t.name}</b><small>{t.players?.length||0}/{t.maxPlayers} oyuncu · {t.format}</small>{(t.players||[]).map(player=><small key={player.id}>• {player.username} ({player.rating} ELO) <button className="text-admin-action" onClick={()=>adminRemoveTournamentPlayer(t,player)}>Çıkar</button></small>)}</div><span className={"admin-status "+(t.status==="open"?"":"banned")}>{({open:"Kayıt açık",closed:"Kapalı",live:"Devam ediyor",finished:"Tamamlandı"})[t.status]||t.status}</span><div className="admin-tournament-actions">
-              <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"open"})}>Aç</button>
-              <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"closed"})}>Kapat</button>
-              <button className="primary" disabled={adminLoading||t.prizesDistributed||(t.players||[]).length<3} onClick={()=>adminAwardTournament(t)}>{t.prizesDistributed?"Ödül dağıtıldı":"İlk 5’e ödül ver"}</button>
-              <button className="primary" disabled={adminLoading||t.status!=="open"||t.players?.length<2} onClick={()=>adminStartTournament(t)}>Turnuvayı başlat</button><button className="secondary" disabled={adminLoading||t.status!=="live"||t.players?.length<2} onClick={()=>adminGeneratePairings(t)}>Sonraki turu eşleştir</button>
-              <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"finished"})}>Bitir</button>
-              <button className="danger-button" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{},true)}>Sil</button>
-            </div>{(t.rounds||[]).map(round=><div className="admin-round" key={round.number}><b>Tur {round.number}</b>{round.pairings.map(pairing=><div className="admin-pairing" key={pairing.id}><span>{pairing.white.username} - {pairing.black?.username||"Bay"}</span><select value={pairing.result||"pending"} onChange={e=>adminPairingResult(t,pairing,e.target.value)}><option value="pending">Oynanmadı</option><option value="white">Beyaz kazandı</option><option value="black">Siyah kazandı</option><option value="draw">Berabere</option></select></div>)}</div>)}</div>)}
-            {!adminTournaments.length&&<p className="muted">Henüz turnuva oluşturulmadı.</p>}
-          </section>
-        </div>}
+          {selectedTournamentId ? (() => {
+            const t=(adminTournaments||[]).find(item=>item.id===selectedTournamentId);
+            if(!t)return <section className="admin-box"><button className="secondary" onClick={()=>setSelectedTournamentId("")}>← Turnuva listesine dön</button><p className="muted">Turnuva bulunamadı.</p></section>;
+            const prizes=adminEconomy?.settings||{};
+            const prizeKeys=["firstPrize","secondPrize","thirdPrize","fourthPrize","fifthPrize"];
+            const prizeLabels=["1. sıra","2. sıra","3. sıra","4. sıra","5. sıra"];
+            return <div className="tournament-control-page">
+              <div className="tournament-control-heading"><div><button className="secondary" onClick={()=>setSelectedTournamentId("")}>← Turnuvalar</button><span className="eyebrow">TURNUVA KONTROL MERKEZİ</span><h2>{t.name}</h2><p>{t.players?.length||0}/{t.maxPlayers} oyuncu · {t.format==="swiss"?"İsviçre sistemi":t.format==="knockout"?"Eleme":"Herkes birbiriyle"} · {({open:"Kayıt açık",closed:"Kapalı",live:"Devam ediyor",finished:"Tamamlandı"})[t.status]||t.status}</p></div><div className="tournament-control-actions">
+                <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"open"})}>Kayıtları aç</button>
+                <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"closed"})}>Kayıtları kapat</button>
+                <button className="primary" disabled={adminLoading||t.status!=="open"||t.players?.length<2} onClick={()=>adminStartTournament(t)}>Turnuvayı başlat</button>
+                <button className="secondary" disabled={adminLoading||t.status!=="live"} onClick={()=>adminGeneratePairings(t)}>Sonraki turu eşleştir</button>
+                <button className="secondary" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{status:"finished"})}>Turnuvayı bitir</button>
+                <button className="danger-button" disabled={adminLoading} onClick={()=>adminTournamentAction(t,{},true)}>Turnuvayı sil</button>
+              </div></div>
+              <div className="tournament-control-stats"><div><small>Katılımcı</small><b>{t.players?.length||0} / {t.maxPlayers}</b></div><div><small>Tur sayısı</small><b>{t.rounds?.length||0}</b></div><div><small>Durum</small><b>{({open:"Kayıt açık",closed:"Kapalı",live:"Canlı",finished:"Bitti"})[t.status]||t.status}</b></div><div><small>Ödül durumu</small><b>{t.prizesDistributed?"Dağıtıldı":"Bekliyor"}</b></div></div>
+              <section className="admin-box"><div className="admin-box-heading"><div><h3>Ödül dağılımı</h3><small>İlk beş oyuncuya verilecek Coin miktarlarını buradan düzenle.</small></div></div>
+                <div className="tournament-prize-grid">{prizeKeys.map((key,i)=><label key={key}>{prizeLabels[i]}<input type="number" min="0" max="10000000" value={prizes[key]??[3000,2000,1500,1000,750][i]} onChange={e=>setAdminEconomy(current=>({...current,settings:{...(current?.settings||{}),[key]:Number(e.target.value)}}))}/><small>Coin</small></label>)}</div>
+                <div className="tournament-prize-footer"><b>Toplam: {prizeKeys.reduce((sum,key)=>sum+Number(prizes[key]??({firstPrize:3000,secondPrize:2000,thirdPrize:1500,fourthPrize:1000,fifthPrize:750}[key])),0).toLocaleString("tr-TR")} Coin</b><button className="secondary" disabled={!adminEconomy||adminLoading} onClick={saveAdminEconomy}>Ödülleri kaydet</button><button className="primary" disabled={adminLoading||t.prizesDistributed||!(t.rounds||[]).some(r=>(r.pairings||[]).some(p=>p.result))} onClick={()=>adminAwardTournament(t)}>{t.prizesDistributed?"Ödüller dağıtıldı":"Ödülleri dağıt"}</button></div>
+              </section>
+              <section className="admin-box"><div className="admin-box-heading"><div><h3>Katılımcılar</h3><small>Oyuncuları görüntüle veya turnuvadan çıkar.</small></div><b>{t.players?.length||0}</b></div>
+                <div className="tournament-player-list">{(t.players||[]).map(player=><div key={player.id}><span><b>{player.username}</b><small>{player.rating} ELO</small></span><button className="danger-button" disabled={adminLoading} onClick={()=>adminRemoveTournamentPlayer(t,player)}>Oyuncuyu çıkar</button></div>)}{!t.players?.length&&<p className="muted">Henüz katılımcı yok.</p>}</div>
+              </section>
+              <section className="admin-box"><div className="admin-box-heading"><div><h3>Turlar ve maç sonuçları</h3><small>Eşleşmeleri ve maç sonuçlarını bu ekrandan yönet.</small></div><b>{t.rounds?.length||0} tur</b></div>
+                {(t.rounds||[]).map(round=><div className="tournament-round-card" key={round.number}><h4>Tur {round.number}</h4>{(round.pairings||[]).map(pairing=><div className="admin-pairing" key={pairing.id}><span>{pairing.white?.username||"?"} - {pairing.black?.username||"Bay"}</span><select value={pairing.result||"pending"} disabled={adminLoading} onChange={e=>adminPairingResult(t,pairing,e.target.value)}><option value="pending">Sonuç girilmedi</option><option value="white">Beyaz kazandı</option><option value="black">Siyah kazandı</option><option value="draw">Berabere</option></select></div>)}</div>)}
+                {!t.rounds?.length&&<p className="muted">Turnuva başlatıldığında eşleşmeler burada görünecek.</p>}
+              </section>
+              <section className="admin-box"><h3>Final sıralaması</h3>{(t.finalStandings||[]).length?(t.finalStandings||[]).map(p=><div className="admin-list-row" key={p.id}><b>{p.place}. {p.username}</b><small>{p.points} puan</small></div>):<p className="muted">Sonuçlar kaydedilip ödüller dağıtıldığında sıralama burada görünür.</p>}</section>
+            </div>;
+          })() : <>
         {adminTab==="tools"&&<div className="admin-section">
           <section className="admin-box"><h3>Toplu ELO yönetimi</h3><p className="muted">Tüm aktif oyuncuların puanını sabitle, artır veya azalt.</p>
             <div className="admin-form-grid"><label>İşlem<select value={bulkElo.mode} onChange={e=>setBulkElo(v=>({...v,mode:e.target.value}))}><option value="set">Herkesi bu puana ayarla</option><option value="add">Herkese puan ekle</option><option value="subtract">Herkesten puan düş</option></select></label><label>Değer<input type="number" min="0" max="100000" value={bulkElo.value} onChange={e=>setBulkElo(v=>({...v,value:e.target.value}))}/></label></div>
