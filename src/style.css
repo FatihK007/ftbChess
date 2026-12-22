@@ -1523,3 +1523,7 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .tournament-open-link{display:grid;text-align:left;background:none;border:0;color:var(--text);padding:0;cursor:pointer}.tournament-open-link b{font-size:14px}.tournament-open-link small{color:var(--muted);font-size:11px;margin-top:5px}
 @media(max-width:900px){.tournament-control-heading{display:grid}.tournament-control-actions{justify-content:flex-start;max-width:none}.tournament-prize-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.tournament-control-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tournament-prize-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tournament-prize-footer{align-items:stretch}.tournament-prize-footer>*{width:100%}}
+
+.guest-create-button{width:100%;margin-top:14px;padding:13px 16px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font:800 13px Manrope;cursor:pointer;transition:border-color .18s,transform .18s}
+.guest-create-button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.guest-create-button:disabled{opacity:.6;cursor:wait;transform:none}
