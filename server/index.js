@@ -1493,3 +1493,21 @@ initializeDatabase().then(() => {
   console.error("Veritabanı başlatılamadı:", err);
   process.exit(1);
 });
+
+app.post("/api/guest",async(req,res)=>{
+  try{
+    const passwordHash=await bcrypt.hash(crypto.randomBytes(32).toString("hex"),12);
+    const user=await serializeRegistration(async()=>{
+      const db=readDB();db.users=Array.isArray(db.users)?db.users:[];
+      let username="",attempts=0;
+      do{username="Misafir "+(100+crypto.randomInt(0,9900));attempts++;}
+      while(db.users.some(u=>String(u.username||"").toLowerCase()===username.toLowerCase())&&attempts<100);
+      if(db.users.some(u=>String(u.username||"").toLowerCase()===username.toLowerCase()))throw new Error("Misafir adı oluşturulamadı.");
+      const startingRating=Number(db.settings?.startingRating),createdAt=new Date().toISOString();
+      const created={id:crypto.randomUUID(),username,email:"",password:passwordHash,guest:true,rating:Number.isInteger(startingRating)&&startingRating>=100&&startingRating<=2000?startingRating:200,wins:0,losses:0,draws:0,friends:[],friendRequests:[],createdAt,lastLoginAt:createdAt};
+      db.users.push(created);writeDB(db);recordUserActivity("account_created",created,{source:"guest"});return created;
+    });
+    const token=jwt.sign({id:user.id,username:user.username},SECRET,{expiresIn:"30d"});
+    res.json({token,user:safeUser(user)});
+  }catch(error){console.error("Misafir hesabı oluşturma hatası:",error);res.status(500).json({error:"Misafir hesabı oluşturulamadı. Tekrar dene."});}
+});
