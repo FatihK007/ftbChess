@@ -1550,7 +1550,18 @@ function App() {
     setAdminMessage("");
     setPage("admin-login");
   }
-  async function submitAuth(e){
+  async function createGuestAccount(){
+     if(authSubmittingRef.current)return;
+     authSubmittingRef.current=true;setAuthSubmitting(true);setError("");
+     try{
+       const response=await fetch(API+"/api/guest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});
+       const data=await response.json();if(!response.ok)throw new Error(data.error||"Misafir hesabı oluşturulamadı.");
+       localStorage.setItem(TOKEN_KEY,data.token);setToken(data.token);setUser(data.user);setPage("home");
+       setNotice(data.user.username+" adıyla misafir olarak giriş yaptın. Bu hesabın giriş şifresi yok; çıkış yaparsan yeniden misafir hesabı oluşturman gerekir.");
+     }catch(error){setError(error.message);}
+     finally{authSubmittingRef.current=false;setAuthSubmitting(false);}
+   }
+   async function submitAuth(e){
     e.preventDefault();
     if(authSubmittingRef.current) return;
     authSubmittingRef.current=true;
@@ -2446,6 +2457,7 @@ function App() {
             {error&&<div className="auth-error" role="alert">{error}</div>}
             <button type="submit" className="auth-submit" disabled={authSubmitting}>{authSubmitting?(authMode==="login"?"Giriş yapılıyor…":"Hesap oluşturuluyor…"):(authMode==="login"?"Giriş yap":"Ücretsiz hesap oluştur")} <span aria-hidden="true">→</span></button>
           </form>
+          <button type="button" className="guest-create-button" disabled={authSubmitting} onClick={createGuestAccount}>{authSubmitting?"Misafir hesabı hazırlanıyor…":"Misafir olarak devam et"} <span aria-hidden="true">→</span></button>
           <div className="auth-footnote"><span>🔒</span> Şifren güvenli biçimde şifrelenerek saklanır.</div>
         </section>
       </main>}
