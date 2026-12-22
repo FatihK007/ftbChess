@@ -803,7 +803,22 @@ function App() {
             setEngineStatus("ready");
             return;
           }
-          const uci=line.split(/\s+/)[1];
+          let uci=line.split(/\s+/)[1];
+          // Beginner-friendly play: deliberately mix in legal, non-engine moves.
+          // This prevents even Stockfish Skill Level 0 from punishing every mistake.
+          if(pageRef.current==="game"&&uci&&uci!=="(none)"&&uci!=="0000"){
+            const randomChance={easy:0.72,medium:0.38,hard:0.12}[difficultyRef.current]??0.72;
+            if(Math.random()<randomChance){
+              try{
+                const relaxedPosition=new Chess(fen);
+                const legalMoves=relaxedPosition.moves({verbose:true});
+                if(legalMoves.length){
+                  const choice=legalMoves[Math.floor(Math.random()*legalMoves.length)];
+                  uci=choice.from+choice.to+(choice.promotion||"");
+                }
+              }catch{}
+            }
+          }
           if(!uci||uci==="(none)"||uci==="0000"){
             setEngineStatus("ready");
             return;
@@ -1757,10 +1772,10 @@ function App() {
     latestEngineInfoRef.current=null;
     setEngineEvaluation(null);
     const profile={
-      easy:{skill:0,depth:3},
-      medium:{skill:1,depth:5},
-      hard:{skill:3,depth:7}
-    }[difficultyRef.current]||{skill:0,depth:3};
+      easy:{skill:0,depth:1},
+      medium:{skill:0,depth:2},
+      hard:{skill:1,depth:4}
+    }[difficultyRef.current]||{skill:0,depth:1};
     worker.postMessage("setoption name Skill Level value "+profile.skill);
     worker.postMessage("position fen "+fen);
     if(coachPreset)worker.postMessage("go movetime 900");
