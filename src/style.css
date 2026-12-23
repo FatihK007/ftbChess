@@ -1549,3 +1549,17 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 @keyframes bot-face-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @keyframes bot-blink{0%,45%,48%,100%{transform:scaleY(1)}46%,47%{transform:scaleY(.12)}}
 @media(prefers-reduced-motion:reduce){.bot-profile-avatar,.bot-face,.bot-eye{animation:none}}
+
+
+/* NeonFox gets an unmistakable fox silhouette: pointed ears, cream muzzle and nose. */
+.bot-face-fox{border-radius:46% 46% 48% 48%;z-index:1;background:radial-gradient(circle at 35% 25%,#fff3dc 0%,#f6a7e7 20%,#db72ef 65%,#8b3aa8 100%)}
+.bot-face-fox .fox-ear{position:absolute;z-index:-1;top:-15px;width:24px;height:34px;background:linear-gradient(145deg,#f4a1e8,#9d3bb9);border:2px solid #fff0f8;clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:8px 8px 3px 3px}
+.bot-face-fox .fox-ear-left{left:1px;transform:rotate(-17deg)}.bot-face-fox .fox-ear-right{right:1px;transform:rotate(17deg)}
+.bot-face-fox .fox-ear-inner{position:absolute;z-index:2;top:-5px;width:10px;height:17px;background:#ffe0f4;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bot-face-fox .fox-ear-inner-left{left:8px;transform:rotate(-17deg)}.bot-face-fox .fox-ear-inner-right{right:8px;transform:rotate(17deg)}
+.bot-face-fox .fox-muzzle{position:absolute;left:50%;top:34px;width:30px;height:19px;transform:translateX(-50%);border-radius:48% 48% 55% 55%;background:#fff0dc;box-shadow:0 1px 3px #6c315b55}
+.bot-face-fox .bot-eye{z-index:3;top:22px;background:#38213f}.bot-face-fox .bot-brow{z-index:3;top:14px;border-color:#5b285f}
+.bot-face-fox .bot-mouth{z-index:4;top:40px;width:11px;height:6px;border-bottom:2px solid #66314e}
+.bot-face-fox .fox-nose{position:absolute;z-index:5;left:50%;top:35px;width:7px;height:5px;transform:translateX(-50%);background:#54233e;border-radius:50% 50% 65% 65%}
+.bot-face-fox .bot-cheek{z-index:3;top:36px;background:#ff9bba99}
+@media(prefers-reduced-motion:reduce){.bot-face-fox .fox-ear,.bot-face-fox .fox-ear-inner{animation:none}}
