@@ -1680,3 +1680,30 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .bot-face-ghost .bot-mouth{top:42px;width:9px;height:9px;border:2px solid #073b52;border-radius:50%;z-index:4}
 .bot-face-ghost .bot-cheek{display:none}
 @media(prefers-reduced-motion:reduce){.bot-face-horse{transform:none}}
+
+
+/* Character-specific framing makes the five portraits read as different creatures. */
+.bot-profile-avatar{width:92px;height:92px;border-radius:26px;transition:background .25s,border-color .25s}
+.bot-avatar-owl{background:radial-gradient(ellipse at 50% 85%,#26354c,#101a2b 72%);border-color:#a9bdd9}
+.bot-avatar-fox{background:radial-gradient(ellipse at 50% 85%,#6a2c42,#24142e 72%);border-color:#ffb36c}
+.bot-avatar-horse{background:radial-gradient(ellipse at 50% 85%,#17466c,#102237 72%);border-color:#8bc9ff}
+.bot-avatar-king{background:radial-gradient(ellipse at 50% 85%,#332344,#120e1c 72%);border-color:#f3d47b}
+.bot-avatar-ghost{background:radial-gradient(ellipse at 50% 85%,#164f56,#0d222c 72%);border-color:#a4fff1}
+.bot-face-owl{width:58px;height:60px;border-radius:48% 48% 39% 39%;transform:scale(1.02)}
+.bot-face-owl .bot-cheek{display:none}
+.bot-face-owl .bot-brow{display:none}
+.bot-face-fox{width:57px;height:48px;margin-top:12px;border-radius:43% 43% 48% 48%;transform:scale(1.04)}
+.bot-face-fox .bot-cheek{display:block}
+.bot-face-horse{width:47px;height:61px;margin-top:7px;border-radius:42% 42% 28% 28%;transform:rotate(-8deg) scale(1.04)}
+.bot-face-horse .bot-brow{display:none}
+.bot-face-horse .bot-cheek{display:none}
+.bot-face-king{width:59px;height:58px;margin-top:7px;border-radius:30% 30% 38% 38%;transform:scale(1.02)}
+.bot-face-king .bot-cheek{display:none}
+.bot-face-ghost{width:59px;height:66px;margin-top:-2px;border-radius:48% 48% 12% 12%;transform:scale(1.04)}
+.bot-face-ghost .bot-brow{display:none}
+.bot-face-ghost .bot-cheek{display:none}
+.bot-avatar-owl .bot-avatar-glow{border-color:#c5d8f044}
+.bot-avatar-fox .bot-avatar-glow{border-color:#ffb36c66}
+.bot-avatar-horse .bot-avatar-glow{border-color:#8bc9ff55}
+.bot-avatar-king .bot-avatar-glow{border-color:#f3d47b66}
+.bot-avatar-ghost .bot-avatar-glow{border-color:#a4fff166}
