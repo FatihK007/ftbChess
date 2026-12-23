@@ -1527,3 +1527,25 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .guest-create-button{width:100%;margin-top:14px;padding:13px 16px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font:800 13px Manrope;cursor:pointer;transition:border-color .18s,transform .18s}
 .guest-create-button:hover{border-color:var(--accent);transform:translateY(-1px)}
 .guest-create-button:disabled{opacity:.6;cursor:wait;transform:none}
+
+/* Animated AI opponent portraits */
+.bot-persona-card .coach-card-body{grid-template-columns:86px minmax(0,1fr)}
+.bot-profile-avatar{--bot-accent:#8b9bb4;width:82px;height:82px;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:24px;background:radial-gradient(circle at 35% 22%,color-mix(in srgb,var(--bot-accent) 48%,#fff),color-mix(in srgb,var(--bot-accent) 24%,#101827) 68%,#0b1220);border:1px solid color-mix(in srgb,var(--bot-accent) 65%,transparent);box-shadow:0 8px 22px color-mix(in srgb,var(--bot-accent) 20%,transparent),inset 0 1px #ffffff55;animation:bot-avatar-float 3s ease-in-out infinite}
+.bot-face{width:58px;height:58px;position:relative;border-radius:48% 48% 44% 44%;background:radial-gradient(circle at 35% 25%,#fff 0%,color-mix(in srgb,var(--bot-accent) 38%,#fff) 18%,var(--bot-accent) 72%,color-mix(in srgb,var(--bot-accent) 65%,#111827));border:2px solid #ffffffa6;box-shadow:inset -5px -7px 12px #10182755,0 4px 10px #0003;animation:bot-face-breathe 2.5s ease-in-out infinite}
+.bot-eye{position:absolute;top:23px;width:6px;height:9px;border-radius:50%;background:#172033;box-shadow:0 1px 0 #fff9;animation:bot-blink 4.2s infinite}
+.bot-eye-left{left:15px}.bot-eye-right{right:15px}
+.bot-brow{position:absolute;top:16px;width:12px;height:4px;border-top:2px solid #263047;border-radius:50%}
+.bot-brow-left{left:11px;transform:rotate(-8deg)}.bot-brow-right{right:11px;transform:rotate(8deg)}
+.bot-mouth{position:absolute;left:50%;top:39px;width:15px;height:7px;transform:translateX(-50%);border-bottom:3px solid #422535;border-radius:0 0 15px 15px;transition:all .2s ease}
+.bot-cheek{position:absolute;top:36px;width:8px;height:4px;border-radius:50%;background:#ff9a9a88;filter:blur(1px)}.bot-cheek-left{left:6px}.bot-cheek-right{right:6px}
+.bot-mood-happy .bot-mouth{top:36px;height:12px;width:19px;background:#6c263d;border:2px solid #6c263d;border-top:0;border-radius:0 0 18px 18px}
+.bot-mood-happy .bot-eye{height:5px;top:25px;border-radius:8px 8px 2px 2px}
+.bot-mood-angry .bot-brow-left{top:17px;transform:rotate(24deg)}.bot-mood-angry .bot-brow-right{top:17px;transform:rotate(-24deg)}.bot-mood-angry .bot-mouth{top:39px;width:17px;height:5px;border-bottom:0;border-top:3px solid #422535;border-radius:50%}
+.bot-mood-surprised .bot-eye{top:21px;width:8px;height:12px}.bot-mood-surprised .bot-mouth{top:37px;width:9px;height:12px;border:2px solid #422535;border-radius:50%;background:#6c263d}
+.bot-mood-thinking .bot-eye-left{top:24px;transform:translateY(-3px)}.bot-mood-thinking .bot-brow-left{transform:rotate(-20deg)}.bot-mood-thinking .bot-mouth{left:55%;top:40px;width:12px;height:3px;border-bottom:3px solid #422535;border-radius:50%}
+.bot-mood-smug .bot-mouth{left:55%;top:38px;width:17px;height:5px;border-bottom:3px solid #422535;border-radius:0 0 12px 0;transform:rotate(-8deg)}
+.bot-avatar-glow{position:absolute;inset:5px;border:1px solid #ffffff24;border-radius:19px;pointer-events:none}
+@keyframes bot-avatar-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes bot-face-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes bot-blink{0%,45%,48%,100%{transform:scaleY(1)}46%,47%{transform:scaleY(.12)}}
+@media(prefers-reduced-motion:reduce){.bot-profile-avatar,.bot-face,.bot-eye{animation:none}}
