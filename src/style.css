@@ -1587,3 +1587,96 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .bot-face-ghost:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;background:radial-gradient(circle at 8px 0,#6ec9c0 10px,transparent 11px) 0 0/16px 14px repeat-x;z-index:2}
 .bot-face-ghost .bot-eye{z-index:3}
 @media(prefers-reduced-motion:reduce){.bot-face-owl:before,.bot-face-owl:after,.bot-face-horse:before,.bot-face-horse:after{animation:none}}
+
+
+/* Strongly differentiated opponent silhouettes: not five recolors of one face. */
+.bot-profile-avatar{overflow:visible}
+.bot-face-owl{
+  width:54px;height:58px;border-radius:48% 48% 38% 38%;
+  background:linear-gradient(145deg,#d9e3f1 0%,#8194b0 48%,#35445d 100%);
+  box-shadow:inset 0 -10px 0 #25344b,0 4px 10px #0005;
+}
+.bot-face-owl:before,.bot-face-owl:after{
+  content:"";position:absolute;top:-17px;width:25px;height:35px;
+  background:linear-gradient(145deg,#cbd8e9,#536783);
+  clip-path:polygon(50% 0,100% 100%,0 100%);z-index:3;
+}
+.bot-face-owl:before{left:-1px;transform:rotate(-12deg)}
+.bot-face-owl:after{right:-1px;transform:rotate(12deg)}
+.bot-face-owl .bot-eye{top:23px;width:12px;height:13px;border:3px solid #f6d78b;background:#152338}
+.bot-face-owl .bot-mouth{top:39px;width:0;height:0;border:6px solid transparent;border-top:9px solid #e8a13d;border-bottom:0;border-radius:0}
+
+.bot-face-fox{
+  width:57px;height:49px;margin-top:10px;border-radius:45% 45% 48% 48%;
+  background:linear-gradient(145deg,#ffd18a 0%,#f18a36 58%,#a94725 100%);
+}
+.bot-face-fox:before,.bot-face-fox:after{
+  content:"";position:absolute;top:-28px;width:26px;height:42px;
+  background:linear-gradient(145deg,#ffce80,#d95d2d);
+  clip-path:polygon(50% 0,100% 100%,0 100%);z-index:3;
+}
+.bot-face-fox:before{left:0;transform:rotate(-13deg)}
+.bot-face-fox:after{right:0;transform:rotate(13deg)}
+.bot-face-fox .fox-ear,.bot-face-fox .fox-ear-inner{display:none}
+.bot-face-fox .fox-muzzle{top:30px;width:33px;height:19px;background:#fff0d8;z-index:3}
+.bot-face-fox .fox-nose{top:31px;z-index:5}
+.bot-face-fox .bot-eye{z-index:4;top:19px}
+.bot-face-fox .bot-brow{z-index:4;top:12px}
+.bot-face-fox .bot-mouth{z-index:5;top:39px}
+
+.bot-face-horse{
+  width:48px;height:60px;margin-top:4px;border-radius:48% 48% 35% 35%;
+  background:linear-gradient(145deg,#d9eaff,#679dcc 55%,#24466e);
+  transform:rotate(-7deg);
+}
+.bot-face-horse:before{
+  content:"";position:absolute;left:-13px;top:-7px;width:30px;height:48px;
+  background:linear-gradient(160deg,#49a4e9,#16446f);
+  clip-path:polygon(100% 0,75% 35%,100% 48%,65% 100%,20% 75%,0 40%,35% 10%);
+  z-index:3;
+}
+.bot-face-horse:after{
+  content:"";position:absolute;right:1px;top:-16px;width:17px;height:27px;
+  background:#3978aa;clip-path:polygon(50% 0,100% 100%,0 100%);z-index:3;
+}
+.bot-face-horse .bot-eye{top:25px;z-index:4}
+.bot-face-horse .bot-eye-right{right:9px}
+.bot-face-horse .bot-eye-left{left:12px}
+.bot-face-horse .bot-mouth{top:43px;left:58%;width:25px;height:12px;background:#c7d9e8;border:2px solid #24466e;border-radius:30% 50% 50% 30%;z-index:4}
+
+.bot-face-king{
+  width:57px;height:60px;border-radius:42% 42% 30% 30%;
+  background:linear-gradient(145deg,#48405e,#171421 65%,#090812);
+  border:2px solid #b7a1ec;
+  box-shadow:inset 0 -10px 0 #0a0810,0 0 14px #9b83d866;
+}
+.bot-face-king:before{
+  content:"";position:absolute;left:-7px;right:-7px;top:-18px;height:29px;
+  background:linear-gradient(90deg,#8d6725,#ffe18a 48%,#9d702b);
+  clip-path:polygon(0 100%,5% 20%,28% 60%,50% 0,72% 60%,95% 20%,100% 100%);
+  border-bottom:3px solid #ffe9a5;z-index:4;
+}
+.bot-face-king:after{
+  content:"";position:absolute;left:-10px;right:-10px;bottom:-5px;height:20px;
+  background:linear-gradient(90deg,#211a31,#77649e,#211a31);
+  clip-path:polygon(0 100%,12% 0,30% 45%,50% 10%,70% 45%,88% 0,100% 100%);z-index:2;
+}
+.bot-face-king .bot-eye{background:#ff4b54;box-shadow:0 0 8px #ff334f;width:8px;height:6px;top:25px;z-index:5}
+.bot-face-king .bot-brow{border-color:#1b101e;z-index:5}
+.bot-face-king .bot-mouth{z-index:5;border-color:#a94b60}
+
+.bot-face-ghost{
+  width:57px;height:63px;margin-top:-4px;border-radius:48% 48% 12% 12%;
+  background:linear-gradient(145deg,#d9ffff,#72d6d0 55%,#287c82);
+  clip-path:polygon(50% 0,88% 12%,100% 45%,100% 100%,78% 86%,60% 100%,40% 86%,20% 100%,0 86%,0 45%,12% 12%);
+  box-shadow:0 0 18px #6ec9c0aa;
+}
+.bot-face-ghost:before{
+  content:"";position:absolute;inset:7px 8px 9px;border:2px solid #efffff99;
+  border-radius:50% 50% 15% 15%;pointer-events:none;
+}
+.bot-face-ghost:after{display:none}
+.bot-face-ghost .bot-eye{top:25px;width:8px;height:11px;background:#073b52;z-index:4}
+.bot-face-ghost .bot-mouth{top:42px;width:9px;height:9px;border:2px solid #073b52;border-radius:50%;z-index:4}
+.bot-face-ghost .bot-cheek{display:none}
+@media(prefers-reduced-motion:reduce){.bot-face-horse{transform:none}}
