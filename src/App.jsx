@@ -687,7 +687,7 @@ function App() {
       : game.turn()==="b"?"Hamleni inceliyorum... Bir karşılık hazırlıyorum.":"Sıra sende. Acele etme, iyi düşün.";
     const botStyle={
       ShadowPawn:{color:"#8b9bb4",symbol:"♟",tag:"Sessiz ve temkinli"},
-      NeonFox:{color:"#db72ef",symbol:"🦊",tag:"Kurnaz ve hızlı"},
+      NeonFox:{color:"#db72ef",tag:"Kurnaz ve hızlı",species:"fox"},
       KnightX:{color:"#5aa7df",symbol:"♞",tag:"Taktik avcısı"},
       DarkKing:{color:"#9b83d8",symbol:"♚",tag:"Soğukkanlı rakip"},
       Phantom:{color:"#6ec9c0",symbol:"👻",tag:"Gizemli usta"}
@@ -696,7 +696,7 @@ function App() {
       <div className="coach-card-head"><span className="coach-live-dot"></span><span>RAKİP PROFİLİ</span><small>{selectedBot.title}</small></div>
       <div className="coach-card-body">
         <div className={`bot-profile-avatar bot-mood-${game.isCheckmate()?(game.turn()==="b"?"happy":"angry"):game.isDraw()?"surprised":game.isCheck()?"surprised":moves.length===0?"happy":game.turn()==="b"?"thinking":"smug"}`} style={{"--bot-accent":botStyle.color}} role="img" aria-label={selectedBot.name+" animasyonlu karakter profili"}>
-          <div className="bot-face"><i className="bot-eye bot-eye-left"></i><i className="bot-eye bot-eye-right"></i><span className="bot-brow bot-brow-left"></span><span className="bot-brow bot-brow-right"></span><i className="bot-mouth"></i><span className="bot-cheek bot-cheek-left"></span><span className="bot-cheek bot-cheek-right"></span></div><i className="bot-avatar-glow"></i>
+          <div className={"bot-face "+(botStyle.species==="fox"?"bot-face-fox":"")}>{botStyle.species==="fox"&&<><i className="fox-ear fox-ear-left"></i><i className="fox-ear fox-ear-right"></i><i className="fox-ear-inner fox-ear-inner-left"></i><i className="fox-ear-inner fox-ear-inner-right"></i><span className="fox-muzzle"></span></>}<i className="bot-eye bot-eye-left"></i><i className="bot-eye bot-eye-right"></i><span className="bot-brow bot-brow-left"></span><span className="bot-brow bot-brow-right"></span><i className="bot-mouth"></i><span className="bot-cheek bot-cheek-left"></span><span className="bot-cheek bot-cheek-right"></span>{botStyle.species==="fox"&&<i className="fox-nose"></i>}</div><i className="bot-avatar-glow"></i>
         </div>
         <div className="coach-bubble"><span className="coach-bubble-tail"></span><p>{botLine}</p><small className="bot-profile-tag">{botStyle.tag}</small></div>
       </div>
