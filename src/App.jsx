@@ -695,7 +695,9 @@ function App() {
     return <section className={`coach-card bot-persona-card ${coachTalking?"coach-speaking":""}`}>
       <div className="coach-card-head"><span className="coach-live-dot"></span><span>RAKİP PROFİLİ</span><small>{selectedBot.title}</small></div>
       <div className="coach-card-body">
-        <div className="bot-profile-avatar" style={{"--bot-accent":botStyle.color}} role="img" aria-label={selectedBot.name+" profil görseli"}><span>{botStyle.symbol}</span><i></i></div>
+        <div className={`bot-profile-avatar bot-mood-${game.isCheckmate()?(game.turn()==="b"?"happy":"angry"):game.isDraw()?"surprised":game.isCheck()?"surprised":moves.length===0?"happy":game.turn()==="b"?"thinking":"smug"}`} style={{"--bot-accent":botStyle.color}} role="img" aria-label={selectedBot.name+" animasyonlu karakter profili"}>
+          <div className="bot-face"><i className="bot-eye bot-eye-left"></i><i className="bot-eye bot-eye-right"></i><span className="bot-brow bot-brow-left"></span><span className="bot-brow bot-brow-right"></span><i className="bot-mouth"></i><span className="bot-cheek bot-cheek-left"></span><span className="bot-cheek bot-cheek-right"></span></div><i className="bot-avatar-glow"></i>
+        </div>
         <div className="coach-bubble"><span className="coach-bubble-tail"></span><p>{botLine}</p><small className="bot-profile-tag">{botStyle.tag}</small></div>
       </div>
       <div className="coach-chat" ref={coachChatRef} aria-live="polite">
