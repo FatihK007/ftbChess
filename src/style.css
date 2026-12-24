@@ -1774,3 +1774,53 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     min-height: 0;
   }
 }
+
+
+/* Tablet landscape room layout: restore a generous board and balanced columns. */
+@media (min-width: 981px) and (max-height: 1050px) {
+  .room-game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 36%);
+    gap: clamp(14px, 1.8vw, 26px);
+    align-items: center;
+  }
+  .room-board-panel {
+    align-items: stretch;
+    justify-content: center;
+    gap: 5px;
+  }
+  .room-board-panel .room-player-strip {
+    width: 100%;
+    min-height: 48px;
+    max-height: 48px;
+    flex: 0 0 48px;
+  }
+  .room-board-panel .board-with-evaluation {
+    width: 100%;
+    max-width: min(100%, 560px);
+    max-height: none;
+    flex: 0 1 auto;
+    margin: 0 auto;
+  }
+  .room-board-panel .board-and-score {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+  .room-board-panel .board-with-evaluation .chessboard {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 1;
+  }
+  .room-board-panel .material-scoreboard {
+    width: calc(100% - 20px);
+    margin: 5px 0 0 20px;
+  }
+  .room-board-panel .board-footer {
+    padding-top: 4px;
+    font-size: 10px;
+  }
+  .room-game-info {
+    min-width: 0;
+  }
+}
