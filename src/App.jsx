@@ -469,7 +469,7 @@ function App() {
   const [marketBuying,setMarketBuying] = useState(false);
   const [dailyReward,setDailyReward] = useState({canClaim:false,streak:0,nextDay:1,reward:40,rewards:[40,60,80,100,140,180,250],nextClaimAt:null});
   const [dailyRewardLoading,setDailyRewardLoading] = useState(false);
-  const [adminEconomy,setAdminEconomy] = useState({settings:{winReward:150,drawReward:75,lossReward:25,firstPrize:6000,secondPrize:4000,thirdPrize:3000,fourthPrize:2000,fifthPrize:1500,streak3Reward:100,streak5Reward:225,streak10Reward:450,dailyRewards:[40,60,80,100,140,180,250]},products:[],transactions:[],users:[]});
+  const [adminEconomy,setAdminEconomy] = useState({settings:{winReward:250,drawReward:125,lossReward:50,firstPrize:6000,secondPrize:4000,thirdPrize:3000,fourthPrize:2000,fifthPrize:1500,streak3Reward:100,streak5Reward:225,streak10Reward:450,dailyRewards:[40,60,80,100,140,180,250]},products:[],transactions:[],users:[]});
   const [economyGrant,setEconomyGrant] = useState({userId:"",amount:1000});
   const [newMarketProduct,setNewMarketProduct] = useState({name:"",category:"avatar",description:"",price:1000,icon:"♟"});
   const [newsItems,setNewsItems]=useState([]);
