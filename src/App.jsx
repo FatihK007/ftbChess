@@ -413,7 +413,7 @@ function App() {
   const movesRef = useRef(moves);
   movesRef.current=moves;
   const [difficulty,setDifficulty] = useState("easy");
-  const [selectedBot,setSelectedBot] = useState({name:"ShadowPawn",title:"Yeni başlayan",level:"easy",emoji:"♟"});
+  const [selectedBot,setSelectedBot] = useState({name:"Piyon Ali",title:"Yeni başlayan",level:"easy",emoji:"♟"});
   const [engineStatus,setEngineStatus] = useState("loading");
   const [engineEvaluation,setEngineEvaluation] = useState(null);
   const stockfishRef = useRef(null);
@@ -681,7 +681,7 @@ function App() {
   }
   function coachPanel(){
     const botStyle={
-      ShadowPawn:{color:"#8b9bb4",tag:"Sessiz ve temkinli",species:"owl",voice:"owl"},
+      "Piyon Ali":{color:"#8b9bb4",tag:"Neşeli ve öğrenmeye açık",species:"owl",voice:"owl"},
       NeonFox:{color:"#db72ef",tag:"Kurnaz ve hızlı",species:"fox",voice:"fox"},
       KnightX:{color:"#5aa7df",tag:"Taktik avcısı",species:"horse",voice:"horse"},
       DarkKing:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"},
@@ -692,64 +692,64 @@ function App() {
     const castled=lastMove==="O-O"||lastMove==="O-O-O";
     const reactions={
       owl:{
-        intro:["Ben ShadowPawn. Önce sakin olalım, sonra güzel hamleler buluruz.","Sessizce geldim. Bakalım tahtada neler olacak."],
-        thinking:["Hmm... Hamleni dikkatle inceliyorum.","Biraz düşüneyim. Acele eden hata yapar."],
-        turn:["Güzel, şimdi taşlarıma bir bakayım.","Sıra bende. Sessizliğim seni yanıltmasın."],
-        capture:["Bir taş eksildi. Tahtayı yeniden hesaplamalıyım.","Bunu fark ettim. Şimdi planımı değiştireceğim."],
-        check:["Şah! Bakalım bu baskıya nasıl karşılık vereceksin."],
-        underCheck:["Şah tehdidi altındayım. Sakin kalıp savunmalıyım."],
-        loss:["Bir taşımı kaybettim. Planımı yeniden kurmalıyım."],
-        win:["Şah mat! Sessiz oynadım ama sonucu aldım."],
-        lose:["Bu kez beni mat ettin. Güzel gördün, tebrikler."],
-        draw:["Berabere. Bazen en iyi hamle dengeyi korumaktır.","Tahta sustu. İki taraf da birbirine üstünlük kuramadı."]
+        intro:["Ben Piyon Ali! Büyük ustalar gibi doğmadım ama her oyunda biraz daha öğreniyorum. ♟","Selam! Tahtada sakin sakin ilerleyelim, olur mu?","Piyon Ali hazır. Bakalım bugün hangi hamleleri keşfedeceğiz?","Benim planım basit: dikkatli oyna, fırsatı görünce değerlendir!","İlk hamle senden gelsin. Ben de gözümü dört açayım."],
+        thinking:["Şu kareye gitsem mi? Biraz daha düşünsem iyi olacak.","Piyonlar küçük olabilir ama bazen bütün oyunu onlar değiştirir.","Bir planım var... Sanırım. Bir dakika, tekrar bakayım!","Önce şahımı güvende tutmalıyım. Sonra saldırırız.","Bu hamlenin devamında neler olabilir, tek tek hesaplıyorum.","Merkez boş kalmış gibi. Oraya yerleşmek mantıklı olabilir.","Hemen atlamayayım; acele eden piyon duvara toslayabilir.","Acaba değiş tokuş yapmak mı daha iyi, yoksa beklemek mi?"],
+        turn:["Sıra bende! Küçük ama kararlı bir hamle yapacağım.","Bir adım ileri. Her büyük yolculuk böyle başlar.","Atımı geliştireyim; o da biraz hava alsın.","Şimdilik sağlam duruşumu koruyorum.","Bu hamleyle taşlarımı oyuna katabilirim.","Piyon Ali düşünüyor... Piyon Ali karar verdi!"],
+        capture:["Bir taş aldım! Küçük zaferimi kutlayabilirim. ♟","Bu taşı almak iyi oldu, şimdi tahtada biraz daha rahatım.","Yakalandın! Piyonlar da bazen sürpriz yapar.","Taş değişimi benim işime yarayacak gibi görünüyor.","Bir fırsat gördüm ve değerlendirdim. Güzel!"],
+        check:["Şah! Dikkat et, kralın biraz huzursuz görünüyor.","Şah çektim! Kaçış karelerini kontrol etmeyi unutma.","Kralını rahatsız ettim. Bakalım nasıl savunacaksın?","Şah tehdidi var! Şimdi dikkatli bir cevap bulmalısın.","Şah! Bu hamleyi önceden fark etmiş miydin?"],
+        underCheck:["Eyvah, şahım tehdit altında! Önce onu kurtarmalıyım.","Şah çekildi. Panik yok Piyon Ali, güvenli kare bulacağız.","Bu baskıyı savuşturmanın bir yolunu arıyorum.","Önce şah güvenliği. Saldırıya sonra devam ederiz.","Tehlikeyi gördüm! Şahımı koruyacak hamleyi seçiyorum."],
+        loss:["Bir taşımı kaybettim. Canım sıkıldı ama oyun bitmedi.","Bu değişim pek iyi olmadı. Daha dikkatli olacağım.","Piyon Ali hata yaptı... Şimdi telafi zamanı.","Taşımı aldın. Ben de konumumu yeniden düzenleyeceğim.","Bir eksik kaldım ama mücadeleyi bırakmam!"],
+        win:["Şah mat! Bugün Piyon Ali'nin günü! ♟","Başardım! Şahına kaçacak kare bırakmadım.","Oyun bitti, mat ettim! Güzel mücadeleydi.","Planım işe yaradı. Şah mat!","Tahtadaki son hamle benim oldu. Kazandım!"],
+        lose:["Beni mat ettin. Tebrikler, gerçekten güzel oynadın!","Bu oyunda senden öğreneceklerim var. Rövanş isterim.","Şahım düştü... Bir dahaki sefere daha dikkatli olacağım.","Kazandın! Ama Piyon Ali pes etmeyi hemen öğrenmez.","Güzel oyundu. Bu kez zafer senin."],
+        draw:["Berabere kaldık. Bence ikimiz de iyi direndik.","Ne kazanan var ne kaybeden. Güzel bir mücadeleydi.","Tahta dengede kaldı. Rövanşta sonucu belirleriz.","Bazen eşitlik de iyi sonuçtur. El sıkışalım!","Bu oyun berabere bitti. Bir maç daha oynayalım!"]
       },
       fox:{
-        intro:["NeonFox sahnede! Hızlı düşün, ben fırsatları kaçırmam. 🦊","Kulaklarım açık, gözüm taşlarında. Başlayalım!"],
-        thinking:["Hah, burada küçük bir fırsat kokusu alıyorum...","Bir açık mı bıraktın, yoksa bana mı öyle geliyor?"],
-        turn:["Sıra bende! Bakalım hangi tuzağı kuracağım.","Pati gibi hızlı bir hamle geliyor. 🦊"],
-        capture:["Bir taşını kaptım! Fırsat görünce beklemem.","Bu taşı almayı kaçıracağımı mı sandın?"],
-        check:["Şah! Kaçış yolunu bulabilecek misin?"],
-        underCheck:["Hop! Şah tehdidi. Bu tuzaktan sıyrılmam gerek."],
-        loss:["Patiyi kaptırdım! Bu hamleni unutmayacağım. 🦊"],
-        win:["Hehe! Tilki tuzağı işe yaradı. Şah mat!"],
-        lose:["Bu tur tuzağıma düşmedin. Rövanşta görüşürüz!"],
-        draw:["Berabere mi? Bir dahaki sefere daha kurnaz olacağım.","Bu kez patileri boş döndü. Rövanşta daha hızlı olacağım! 🦊"]
+        intro:["NeonFox sahnede! Fırsatları kokusundan tanırım. 🦊","Kulaklarım dik, gözlerim tahtada. Av başlasın!","Tilki zekâsı ve hızlı patiler hazır. İlk hamleni görelim.","Beni hafife alma; sessizce yaklaşır, fırsatı kaparım.","NeonFox geldi! Tuzakları fark edebilecek misin?"],
+        thinking:["Hmm, burada küçük bir açık var gibi... Biraz yaklaşayım.","Hamleni gördüm ama asıl merak ettiğim sonraki hamlen. 🦊","Bir tuzak kurmak için doğru anı kolluyorum.","Bu konumun kokusu fırsat kokuyor. Yanılıyor muyum?","Hızlı olmak güzel ama akıllı olmak daha güzel.","Şu taşı savunmasız bıraktın sanki. Notumu aldım.","Bir hamle öne geçmek için hangi yolu kullanabilirim?","Patilerimi oynatmadan önce bütün kaçış yollarını hesaplıyorum."],
+        turn:["Sıra tilkide! Şimdi küçük bir sürpriz yapacağım.","Hop, bir hamleyle bütün plan değişebilir. 🦊","Pati izlerimi takip et, bakalım yetişebilecek misin?","Şimdi hızlanma zamanı. Hamlem geliyor!","Sessizce ilerliyorum; gözünü tahtadan ayırma.","Bir tilki hamlesi: beklenmedik ama hesaplı!"],
+        capture:["Şıp diye aldım! Fırsat önümden geçerken kaçırmam. 🦊","Bu taşı avladım. Sıradaki hedefimi seçiyorum.","Patiyi uzattım ve taşı kaptım!","Açık verdin, ben de değerlendirdim. Tilki kuralı!","Bir taş daha koleksiyonuma katıldı. Teşekkürler!"],
+        check:["Şah! Tilki tuzağının kapısı kapandı mı dersin?","Kralını köşeye sıkıştırıyorum. Kaçış planın hazır mı?","Şah çektim! Hadi bakalım, patik nerede?","Bir şah tehdidi bıraktım. Bakalım nasıl sıyrılacaksın?","Şah! Bu hamleyle seni biraz telaşlandırdım mı?"],
+        underCheck:["Hop! Bana şah çekildi. Bu tuzaktan sıyrılmalıyım.","Tilki köşeye sıkışmaz; bir kaçış yolu bulurum.","Şahım tehlikede. Hızlı ama dikkatli düşünmeliyim.","Bu kez av ben oldum. Şimdi kurtulma zamanı!","Sakin ol NeonFox, her kapanın bir çıkışı olabilir."],
+        loss:["Patiyi kaptırdım! Bu hamleni unutmayacağım. 🦊","Bir taşım gitti. Demek ki gözümü daha iyi açmalıyım.","Güzel tuzakmış! Bu kez beni yakaladın.","Avcıyken av oldum. Planımı değiştirme vakti.","Bu kayıp canımı sıktı ama oyunun sonu değil."],
+        win:["Hehe! Tilki tuzağı işe yaradı. Şah mat!","Şah mat! Patilerim bugün çok hızlıydı. 🦊","Av tamamlandı. NeonFox kazandı!","Kaçış yolunu kapattım. Güzel oyundu!","Tilki zekâsı kazandı. Rövanşta görüşürüz!"],
+        lose:["Bu kez tuzağıma düşmedin. İyi oynadın!","Beni yakaladın! Tilki bile bazen faka basar. 🦊","Rövanş istiyorum. Bir dahaki sefere izimi kaybettireceğim.","Güzel savunma. Bütün açıklarımı kapattın.","Bu av senin oldu. Tebrikler!"],
+        draw:["Berabere mi? Tilki bugün izini kaybettirdi demek.","Bu kez patiler boş döndü. Rövanşta görüşürüz! 🦊","Dengede kaldık. Bir sonraki oyunda daha kurnaz olacağım.","Ne av var ne kaçış. Güzel bir eşitlik.","Berabere bitti. Tilki yeni planını şimdiden kuruyor."]
       },
       horse:{
-        intro:["KnightX hazır. Açılışını görelim, sonra taktikleri konuşuruz.","At hamlesi gibi beklenmedik bir başlangıç yapalım."],
-        thinking:["Varyantları hesaplıyorum. Birkaç hamle sonrasını görüyorum.","Bu konumda taktik bir ayrıntı var. İnceliyorum."],
-        turn:["Merkez kontrolü önemli. Hamlemi yapıyorum.","Atlarımı oyuna sokmanın zamanı geldi."],
-        capture:["Taş kazancı cebimde. Şimdi devamını hesaplıyorum.","Taktik fırsatı değerlendirdim."],
-        check:["Şah! Bu hamle bir sonraki taktiğin başlangıcı olabilir."],
-        underCheck:["Şah altındayım. Önce güvenli kareleri hesaplamalıyım."],
-        loss:["Taş kaybı. Konumsal telafi arıyorum."],
-        win:["Şah mat. Kombinasyon tamamlandı."],
-        lose:["İyi savundun. Bu taktiği senden beklemiyordum."],
-        draw:["Dengeli oyun. İki taraf da fırsat vermedi.","Hesapladığım varyantların hepsi eşitlendi. Güzel mücadele."]
+        intro:["KnightX hazır. Açılışını görelim, sonra taktikleri konuşuruz.","At hamlesi gibi beklenmedik bir başlangıç yapalım.","KnightX tahtada. Her hamlenin bir karşılığı var.","Önce merkez kontrolü, sonra taktik fırsatlar. Başlayalım.","Hazırım. Bakalım hesaplamalarım mı, sezgilerin mi kazanacak?"],
+        thinking:["Varyantları hesaplıyorum. Birkaç hamle sonrasını görüyorum.","Bu konumda taktik bir ayrıntı var. İnceliyorum.","Merkezdeki gerilimi çözmeden karar vermeyeceğim.","Aday hamleleri karşılaştırıyorum; en verimlisini seçeceğim.","Taş etkinliği ve şah güvenliği arasında denge kurmalıyım.","Bu değişimin oyun sonuna etkisini hesaplıyorum.","Bir tempo kazanabilirsem inisiyatifi ele alabilirim.","Konumun kritik noktası şu kare gibi görünüyor."],
+        turn:["Merkez kontrolü önemli. Hamlemi yapıyorum.","Atlarımı oyuna sokmanın zamanı geldi.","Gelişimimi tamamlayıp baskıyı artırıyorum.","Bu hamle hem savunma hem saldırı fikri taşıyor.","Taktik fırsat oluştu. Değerlendiriyorum.","Planı uygulama zamanı. Hamle tahtada."],
+        capture:["Taş kazancı cebimde. Şimdi devamını hesaplıyorum.","Taktik fırsatı değerlendirdim.","Bu değişim materyal dengesini lehime çevirdi.","Savunmasız taşı hedefledim ve aldım.","Kazançlı değişim. Şimdi konumsal üstünlüğü büyütmeliyim."],
+        check:["Şah! Bu hamle bir sonraki taktiğin başlangıcı olabilir.","Şah çekerek rakibin seçeneklerini daraltıyorum.","Kralın güvenliğini test ediyorum. Şah!","Bu şah tehdidiyle tempoyu ele alıyorum.","Şah! Savunma hamlelerini dikkatle seç."],
+        underCheck:["Şah altındayım. Önce güvenli kareleri hesaplamalıyım.","Tehdidi analiz ettim. En sağlam savunmayı arıyorum.","Şah güvenliği öncelik. Karşı oyunu sonra kurarım.","Bu kontrolü savuşturmak için birkaç aday hamlem var.","Önce tehdidi etkisizleştir, sonra dengeyi geri al."],
+        loss:["Taş kaybı. Konumsal telafi arıyorum.","Materyal geriye düştüm; aktivite kazanmalıyım.","Bu değişim hesabımda yoktu. Yeniden değerlendirme yapıyorum.","Bir taş eksildi. Karşılığında hangi kareleri kazanabilirim?","Hata yaptım. Şimdi en iyi savunma planını bulmalıyım."],
+        win:["Şah mat. Kombinasyon tamamlandı.","Hesapladığım varyant sonuca ulaştı. Mat!","Taktik plan kusursuz işledi. Kazandım.","Şah mat! Konumsal üstünlüğü sonuca çevirdim.","Oyun bitti. Analiz masasında görüşürüz."],
+        lose:["İyi savundun. Bu taktiği senden beklemiyordum.","Hesabımın dışında bir kaynak buldun. Tebrikler.","Bu kez sen daha doğru hesapladın.","Güzel oyun. Kritik anda doğru hamleyi seçtin.","Mat oldum. Rövanşta varyantları daha dikkatli inceleyeceğim."],
+        draw:["Dengeli oyun. İki taraf da fırsat vermedi.","Hesapladığım varyantların hepsi eşitlendi. Güzel mücadele.","Materyal ve konum dengede kaldı.","Zorlanmış bir eşitlik değil, hak edilmiş bir beraberlik.","Analiz sonucu: denge bozulmadı. Berabere."]
       },
       king:{
-        intro:["DarkKing tahtaya çıktı. Hata yapma lüksün yok.","Tahtada her karenin bir bedeli var. Başlayalım."],
-        thinking:["Hamleni gördüm. Şimdi en güçlü karşılığı seçiyorum.","Konumu tartıyorum. Gereksiz bir hamle yapmam."],
-        turn:["Planım hazır. Hamlemi izle.","Baskıyı artırmanın zamanı geldi."],
-        capture:["Taş kaybın planını bozacak. Devam edelim.","Bir taş daha eksildi. Baskım sürüyor."],
-        check:["ŞAH! Savunmanı görmek istiyorum."],
-        underCheck:["Şah tehdidi. Savunmamı delmene izin vermeyeceğim."],
-        loss:["Bir taşımı aldın. Bunun bedelini hesaplayacağız."],
-        win:["Şah mat. Tahtanın kontrolü bende."],
-        lose:["Bu kez üstün geldin. Tahtayı iyi okudun."],
-        draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz.","Tahtada üstünlük kuramadık. Bir sonraki oyunda sonuç farklı olacak."]
+        intro:["DarkKing tahtaya çıktı. Hata yapma lüksün yok.","Tahtada her karenin bir bedeli var. Başlayalım.","Ben DarkKing. Burada merhamet değil, doğru hamle konuşur.","Krallığımın sınırları bu 64 kare. Meydan okumayı kabul ettim.","Tahtaya hükmetmek için geldim. İlk hamleni yap."],
+        thinking:["Hamleni gördüm. Şimdi en güçlü karşılığı seçiyorum.","Konumu tartıyorum. Gereksiz bir hamle yapmam.","Zayıf karelerini belirledim. Sırası gelince kullanacağım.","Savunmanı ölçüyorum. Bir gedik bulmam yeterli.","Her taşın görevi var. Planımın dışına çıkmayacağım.","Rakibin tehdidini küçümsemem. Önce onu etkisizleştireceğim.","Baskıyı hangi kanattan artıracağımı seçiyorum.","Bir hata beklemiyorum; kendim fırsat yaratacağım."],
+        turn:["Planım hazır. Hamlemi izle.","Baskıyı artırmanın zamanı geldi.","Taşlarım yerini alıyor. Merkez benim olacak.","Kontrolü ele alıyorum. Hamle geliyor.","Savunma hattını daraltıyorum.","Tahtada otorite kurmanın vakti geldi."],
+        capture:["Taş kaybın planını bozacak. Devam edelim.","Bir taş daha eksildi. Baskım sürüyor.","Zayıf noktanı buldum ve değerlendirdim.","Bu taş artık benim. Denge değişiyor.","Materyal üstünlüğü benim lehime. Baskıyı bırakmam."],
+        check:["ŞAH! Savunmanı görmek istiyorum.","Kralını tehdit ediyorum. Çıkış yolunu bul.","Şah! Tahtadaki alanın daralıyor.","Bu şah bir uyarı değil, yaklaşan baskının habercisi.","Şah! Savunmanı kusursuz kurmalısın."],
+        underCheck:["Şah tehdidi. Savunmamı delmene izin vermeyeceğim.","Kralımı koruyacağım. Bu baskı beni durduramaz.","Tehdidi gördüm. Önce güvenliği sağlayacağım.","Şahım tehdit altında; karşı hamlemi hazırlıyorum.","Bu saldırıyı savuşturup yeniden kontrolü alacağım."],
+        loss:["Bir taşımı aldın. Bunun bedelini hesaplayacağız.","Kayıp yaşadım ama tahtadaki kontrol mücadelesi sürüyor.","Bu taşın bedelini konumsal baskıyla ödetebilirim.","Bir açığımı kullandın. Savunmamı güçlendiriyorum.","Kayıp kabul edildi. Şimdi karşılık verme zamanı."],
+        win:["Şah mat. Tahtanın kontrolü bende.","Krallık sona erdi. Şah mat!","Planım kusursuz işledi. Kazanan DarkKing.","Son hamle. Sonuç kesin: mat.","Tahtaya hükmettim. Oyun bitti."],
+        lose:["Bu kez üstün geldin. Tahtayı iyi okudun.","Krallığımı devirdin. Hakkını verdin.","Savunmamı aştın. Bu zaferi hak ettin.","DarkKing yenildi. Ama bu son karşılaşma değil.","İyi oynadın. Bir sonraki maçta daha sert döneceğim."],
+        draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz.","Tahtada üstünlük kuramadık. Bir sonraki maçta sonuç farklı olacak.","İki taraf da geri adım atmadı. Eşitlik kabul edildi.","Bu kez krallık sınırları değişmedi. Berabere.","Denge bozulmadı. Rövanşta yeniden karşılaşacağız."]
       },
       ghost:{
-        intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın."],
-        thinking:["Bir sonraki hamleni sezmek zor değil...","Sessizlik. Tahtadaki ihtimalleri dinliyorum."],
-        turn:["Gölgeden bir hamle geliyor...","Hamlemi fark ettiğinde iş işten geçmiş olabilir."],
-        capture:["Bir taş sessizce kayboldu...","Tahtada eksilen taşlar, büyüyen sırlar demek."],
-        check:["Şah... Kaçacak kareler sandığın kadar güvenli değil."],
-        underCheck:["Şah... Gölgelerden bir kaçış yolu bulmalıyım."],
-        loss:["Bir taşım sessizce kayboldu... Bunu beklemiyordum."],
-        win:["Şah mat... Oyun gölgelerin içinde sona erdi."],
-        lose:["Bu kez beni gölgelerden çıkardın. İyi oynadın."],
-        draw:["Berabere... Bazen en büyük sır sonuçsuzluktur.","Son hamle de sessizliğe karıştı. Bu oyun dengede bitti..."]
+        intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın.","Sessizlik çöktü. Phantom tahtaya geldi...","Gölgenin içinden geldim. Hamlelerini izliyorum.","Bu oyunda her taşın bir sırrı var. Başlayalım."],
+        thinking:["Bir sonraki hamleni sezmek zor değil...","Sessizlik. Tahtadaki ihtimalleri dinliyorum.","Görünmeyen tehditleri arıyorum. Her kare bir ipucu.","Bir hamle yapmadan önce sessizliği dinlemeliyim.","Planın gölgede saklı olabilir; onu ortaya çıkaracağım.","Tahtada henüz görünmeyen bir yol arıyorum.","İhtimaller birbirine karışıyor. En sessiz olanı seçeceğim.","Bazen beklemek, en güçlü hamledir..."],
+        turn:["Gölgeden bir hamle geliyor...","Hamlemi fark ettiğinde iş işten geçmiş olabilir.","Sessizce ilerliyorum. Tahtada iz bırakmam.","Bir taş yer değiştirdi; gerisini zaman gösterecek.","Karanlıkta yolumu buldum. Hamle yapıyorum.","Gölge hareket etti... Sıra bende."],
+        capture:["Bir taş sessizce kayboldu...","Tahtada eksilen taşlar, büyüyen sırlar demek.","Taşını aldım. Gürültü çıkarmaya gerek yok.","Bir gölge uzandı ve taşını aldı...","Fark etmeden bir taş eksildi. Sessiz oyun böyle oynanır."],
+        check:["Şah... Kaçacak kareler sandığın kadar güvenli değil.","Kralının üzerine gölge düştü. Şah!","Şah. Sessizlik artık bozuldu...","Kaçış yollarını gölgeler kapatıyor. Şah!","Şah... Sonraki hamleni dikkatle seç."],
+        underCheck:["Şah... Gölgelerden bir kaçış yolu bulmalıyım.","Tehdit yaklaştı. Sessiz bir çıkış arıyorum.","Şahım tehlikede. Karanlıkta güvenli kare arıyorum.","Bu kez gölge benim üzerimde. Savunmalıyım.","Tehdidi savuşturacağım; henüz kaybolmadım."],
+        loss:["Bir taşım sessizce kayboldu... Bunu beklemiyordum.","Gölgeden bir parça eksildi. Planım değişiyor.","Taşımı aldın. Dikkatli gözlerin varmış.","Bir kayıp... Ama oyunun son perdesi değil.","Sessizliğim bozuldu. Yeni bir yol bulmalıyım."],
+        win:["Şah mat... Oyun gölgelerin içinde sona erdi.","Son ışık söndü. Phantom kazandı...","Mat. Bütün yollar sessizliğe çıktı.","Oyun bitti. Gölge tahtayı ele geçirdi.","Şah mat... Beni artık göremezsin."],
+        lose:["Bu kez beni gölgelerden çıkardın. İyi oynadın.","Sırrımı çözdün. Bu zafer senin.","Gölge dağıldı... Güzel bir oyundu.","Beni bulmayı başardın. Tebrikler.","Bu perde senin zaferinle kapandı."],
+        draw:["Berabere... Bazen en büyük sır sonuçsuzluktur.","Son hamle de sessizliğe karıştı. Bu oyun dengede bitti...","Ne ışık kazandı ne gölge. Berabere.","Tahta sustu. Sonuç iki taraf için de belirsiz kaldı.","Gölge geri çekiliyor. Bu kez eşitlik."]
       }
     };
     const voice=reactions[botStyle.voice]||reactions.owl;
