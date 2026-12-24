@@ -1726,3 +1726,51 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .bot-pawn-body{position:relative;width:42px;height:20px;margin-top:-1px;background:linear-gradient(110deg,#8999af,#f1f5fb 48%,#9baac0);clip-path:polygon(30% 0,70% 0,78% 43%,100% 100%,0 100%,22% 43%);border-radius:4px}
 .bot-pawn-body:after{content:"";position:absolute;bottom:0;left:-5px;width:52px;height:6px;background:linear-gradient(90deg,#78889d,#f1f5fb 50%,#8494aa);border-radius:50%}
 .bot-avatar-pawn .bot-avatar-glow{border-color:#c7d0dc66}
+
+
+/* Tablet landscape: fit the complete online match inside the real visible viewport. */
+@media (min-width: 981px) and (max-height: 1050px) {
+  body:has(.room-game-layout) .app-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body:has(.room-game-layout) .main-content {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body:has(.room-game-layout) .page {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .room-game-layout {
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
+    min-height: 0;
+    padding: 6px 0;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 36%);
+    gap: clamp(12px, 1.6vw, 24px);
+  }
+  .room-board-panel {
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  .room-board-panel .board-with-evaluation,
+  .room-board-panel .board-and-score {
+    max-height: calc(100dvh - 350px);
+  }
+  .room-board-panel .board-with-evaluation .chessboard {
+    width: min(100%, calc(100dvh - 350px));
+    max-height: calc(100dvh - 350px);
+  }
+  .room-game-info {
+    height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 24px);
+    min-height: 0;
+  }
+}
