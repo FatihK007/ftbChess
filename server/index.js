@@ -21,7 +21,7 @@ const defaultSettings = () => ({
   profileEnabled:true, showOnlinePlayers:true, maxPublicRooms:100, welcomeMessage:""
 });
 const defaultAnalytics = () => ({ pageViews:0, uniqueVisitors:0, visitorIds:[], daily:{} });
-const defaultEconomy = () => ({ winReward:150, drawReward:75, lossReward:25, firstPrize:6000, secondPrize:4000, thirdPrize:3000, fourthPrize:2000, fifthPrize:1500, streak3Reward:100, streak5Reward:225, streak10Reward:450, dailyRewards:[40,60,80,100,140,180,250] });
+const defaultEconomy = () => ({ winReward:250, drawReward:125, lossReward:50, firstPrize:6000, secondPrize:4000, thirdPrize:3000, fourthPrize:2000, fifthPrize:1500, streak3Reward:100, streak5Reward:225, streak10Reward:450, dailyRewards:[40,60,80,100,140,180,250] });
 const defaultMarket = () => [
   {id:"avatar-gold-knight",name:"Altın At",category:"avatar",description:"Altın renkli, özel çizilmiş satranç atı SVG görseli. Profilinde ve maçlarda görünür.",price:900,icon:"🐴",preview:"gold",active:true},
   {id:"avatar-royal-king",name:"Kraliyet Şahı",category:"avatar",description:"Kraliyet moru tonlarında şah SVG görseli. Profilinde ve maçlarda görünür.",price:1350,icon:"👑",preview:"royal",active:true},
@@ -94,6 +94,7 @@ function ensureEconomyData(db){
   if(!db.rewardBalanceMigrationV1){db.economy={...db.economy,...defaultEconomy()};db.rewardBalanceMigrationV1=true;changed=true;}
   if(!db.tournamentPrizeMigrationV2){const previous={firstPrize:1200,secondPrize:800,thirdPrize:500,fourthPrize:300,fifthPrize:200};for(const [key,value] of Object.entries(previous))if(Number(db.economy[key])===value)db.economy[key]=defaultEconomy()[key];db.tournamentPrizeMigrationV2=true;changed=true;}
   if(!db.rewardBoostMigrationV3){const previous={winReward:80,drawReward:40,lossReward:10,firstPrize:3000,secondPrize:2000,thirdPrize:1500,fourthPrize:1000,fifthPrize:750};for(const [key,value] of Object.entries(previous))if(Number(db.economy[key])===value)db.economy[key]=defaultEconomy()[key];db.rewardBoostMigrationV3=true;changed=true;}
+  if(!db.matchRewardBoostMigrationV4){const previous={winReward:150,drawReward:75,lossReward:25};for(const [key,value] of Object.entries(previous))if(Number(db.economy[key])===value)db.economy[key]=defaultEconomy()[key];db.matchRewardBoostMigrationV4=true;changed=true;}
   if(!Array.isArray(db.economy.dailyRewards)||db.economy.dailyRewards.length!==7){db.economy.dailyRewards=defaultEconomy().dailyRewards;changed=true;}
   if(!Array.isArray(db.coinTransactions)){db.coinTransactions=[];changed=true;}
   for(const user of db.users||[]){
