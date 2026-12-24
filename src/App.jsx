@@ -681,7 +681,7 @@ function App() {
   }
   function coachPanel(){
     const botStyle={
-      "Piyon Ali":{color:"#8b9bb4",tag:"Neşeli ve öğrenmeye açık",species:"owl",voice:"owl"},
+      "Piyon Ali":{color:"#c7d0dc",tag:"Piyon Ali",species:"pawn",voice:"owl"},
       NeonFox:{color:"#db72ef",tag:"Kurnaz ve hızlı",species:"fox",voice:"fox"},
       KnightX:{color:"#5aa7df",tag:"Taktik avcısı",species:"horse",voice:"horse"},
       DarkKing:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"},
@@ -776,7 +776,7 @@ function App() {
       <div className="coach-card-head"><span className="coach-live-dot"></span><span>RAKİP PROFİLİ</span><small>{selectedBot.title}</small></div>
       <div className="coach-card-body">
         <div className={`bot-profile-avatar bot-avatar-${botStyle.species} bot-mood-${game.isCheckmate()?(game.turn()==="b"?"happy":"angry"):game.isDraw()?"surprised":game.isCheck()?"surprised":moves.length===0?"happy":game.turn()==="b"?"thinking":"smug"}`} style={{"--bot-accent":botStyle.color}} role="img" aria-label={selectedBot.name+" animasyonlu karakter profili"}>
-          <div className={"bot-face "+(botStyle.species?"bot-face-"+botStyle.species:"")}>{botStyle.species==="fox"&&<><i className="fox-ear fox-ear-left"></i><i className="fox-ear fox-ear-right"></i><i className="fox-ear-inner fox-ear-inner-left"></i><i className="fox-ear-inner fox-ear-inner-right"></i><span className="fox-muzzle"></span></>}<i className="bot-eye bot-eye-left"></i><i className="bot-eye bot-eye-right"></i><span className="bot-brow bot-brow-left"></span><span className="bot-brow bot-brow-right"></span><i className="bot-mouth"></i><span className="bot-cheek bot-cheek-left"></span><span className="bot-cheek bot-cheek-right"></span>{botStyle.species==="fox"&&<i className="fox-nose"></i>}</div><i className="bot-avatar-glow"></i>
+          {botStyle.species==="pawn"?<span className="bot-pawn-symbol" aria-hidden="true">♟</span>:<div className={"bot-face "+(botStyle.species?"bot-face-"+botStyle.species:"")}>{botStyle.species==="fox"&&<><i className="fox-ear fox-ear-left"></i><i className="fox-ear fox-ear-right"></i><i className="fox-ear-inner fox-ear-inner-left"></i><i className="fox-ear-inner fox-ear-inner-right"></i><span className="fox-muzzle"></span></>}<i className="bot-eye bot-eye-left"></i><i className="bot-eye bot-eye-right"></i><span className="bot-brow bot-brow-left"></span><span className="bot-brow bot-brow-right"></span><i className="bot-mouth"></i><span className="bot-cheek bot-cheek-left"></span><span className="bot-cheek bot-cheek-right"></span>{botStyle.species==="fox"&&<i className="fox-nose"></i>}</div>}<i className="bot-avatar-glow"></i>
         </div>
         <div className="coach-bubble"><span className="coach-bubble-tail"></span><p>{botLine}</p><small className="bot-profile-tag">{botStyle.tag}</small></div>
       </div>
