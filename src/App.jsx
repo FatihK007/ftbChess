@@ -756,7 +756,12 @@ function App() {
     const choose=(items,kind)=>{
       const key=selectedBot.name+":"+kind+":"+game.fen();
       if(!Object.prototype.hasOwnProperty.call(botReactionCacheRef.current,key)){
-        botReactionCacheRef.current[key]=Math.floor(Math.random()*items.length);
+        const previousKey=selectedBot.name+":"+kind+":last";
+        const previous=botReactionCacheRef.current[previousKey];
+        let next=Math.floor(Math.random()*items.length);
+        if(items.length>1&&next===previous) next=(next+1+Math.floor(Math.random()*(items.length-1)))%items.length;
+        botReactionCacheRef.current[key]=next;
+        botReactionCacheRef.current[previousKey]=next;
       }
       return items[botReactionCacheRef.current[key]];
     };
