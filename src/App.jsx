@@ -692,7 +692,7 @@ function App() {
     const castled=lastMove==="O-O"||lastMove==="O-O-O";
     const reactions={
       owl:{
-        intro:["Ben ShadowPawn. Önce sakin olalım, sonra güzel hamleler buluruz.","Sessizce geldim. Bakalım tahtada neler olacak.","Tahta hazır. Önce rakibimi tanıyayım."],
+        intro:["Ben ShadowPawn. Önce sakin olalım, sonra güzel hamleler buluruz.","Sessizce geldim. Bakalım tahtada neler olacak."],
         thinking:["Hmm... Hamleni dikkatle inceliyorum.","Biraz düşüneyim. Acele eden hata yapar."],
         turn:["Güzel, şimdi taşlarıma bir bakayım.","Sıra bende. Sessizliğim seni yanıltmasın."],
         capture:["Bir taş eksildi. Tahtayı yeniden hesaplamalıyım.","Bunu fark ettim. Şimdi planımı değiştireceğim."],
@@ -704,7 +704,7 @@ function App() {
         draw:["Berabere. Bazen en iyi hamle dengeyi korumaktır."]
       },
       fox:{
-        intro:["NeonFox sahnede! Hızlı düşün, ben fırsatları kaçırmam. 🦊","Kulaklarım açık, gözüm taşlarında. Başlayalım!","Hazır mısın? Ben çoktan üç hamle sonrasını kokladım. 🦊"],
+        intro:["NeonFox sahnede! Hızlı düşün, ben fırsatları kaçırmam. 🦊","Kulaklarım açık, gözüm taşlarında. Başlayalım!"],
         thinking:["Hah, burada küçük bir fırsat kokusu alıyorum...","Bir açık mı bıraktın, yoksa bana mı öyle geliyor?"],
         turn:["Sıra bende! Bakalım hangi tuzağı kuracağım.","Pati gibi hızlı bir hamle geliyor. 🦊"],
         capture:["Bir taşını kaptım! Fırsat görünce beklemem.","Bu taşı almayı kaçıracağımı mı sandın?"],
@@ -716,7 +716,7 @@ function App() {
         draw:["Berabere mi? Bir dahaki sefere daha kurnaz olacağım."]
       },
       horse:{
-        intro:["KnightX hazır. Açılışını görelim, sonra taktikleri konuşuruz.","At hamlesi gibi beklenmedik bir başlangıç yapalım.","Açılış başladı. Merkez mücadelesini kaçırma."],
+        intro:["KnightX hazır. Açılışını görelim, sonra taktikleri konuşuruz.","At hamlesi gibi beklenmedik bir başlangıç yapalım."],
         thinking:["Varyantları hesaplıyorum. Birkaç hamle sonrasını görüyorum.","Bu konumda taktik bir ayrıntı var. İnceliyorum."],
         turn:["Merkez kontrolü önemli. Hamlemi yapıyorum.","Atlarımı oyuna sokmanın zamanı geldi."],
         capture:["Taş kazancı cebimde. Şimdi devamını hesaplıyorum.","Taktik fırsatı değerlendirdim."],
@@ -728,7 +728,7 @@ function App() {
         draw:["Dengeli oyun. İki taraf da fırsat vermedi."]
       },
       king:{
-        intro:["DarkKing tahtaya çıktı. Hata yapma lüksün yok.","Tahtada her karenin bir bedeli var. Başlayalım.","Kurallar basit: hata yapma, fırsat verme."],
+        intro:["DarkKing tahtaya çıktı. Hata yapma lüksün yok.","Tahtada her karenin bir bedeli var. Başlayalım."],
         thinking:["Hamleni gördüm. Şimdi en güçlü karşılığı seçiyorum.","Konumu tartıyorum. Gereksiz bir hamle yapmam."],
         turn:["Planım hazır. Hamlemi izle.","Baskıyı artırmanın zamanı geldi."],
         capture:["Taş kaybın planını bozacak. Devam edelim.","Bir taş daha eksildi. Baskım sürüyor."],
@@ -740,7 +740,7 @@ function App() {
         draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz."]
       },
       ghost:{
-        intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın.","Tahtanın sessizliği birazdan bozulacak..."],
+        intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın."],
         thinking:["Bir sonraki hamleni sezmek zor değil...","Sessizlik. Tahtadaki ihtimalleri dinliyorum."],
         turn:["Gölgeden bir hamle geliyor...","Hamlemi fark ettiğinde iş işten geçmiş olabilir."],
         capture:["Bir taş sessizce kayboldu...","Tahtada eksilen taşlar, büyüyen sırlar demek."],
