@@ -695,7 +695,9 @@ function App() {
         thinking:["Hmm... Hamleni dikkatle inceliyorum.","Biraz düşüneyim. Acele eden hata yapar."],
         turn:["Güzel, şimdi taşlarıma bir bakayım.","Sıra bende. Sessizliğim seni yanıltmasın."],
         capture:["Bir taş eksildi. Tahtayı yeniden hesaplamalıyım.","Bunu fark ettim. Şimdi planımı değiştireceğim."],
-        check:["Şah tehdidi mi? Sakin kal, bir çıkış yolu bulurum."],
+        check:["Şah! Bakalım bu baskıya nasıl karşılık vereceksin."],
+        underCheck:["Şah tehdidi altındayım. Sakin kalıp savunmalıyım."],
+        loss:["Bir taşımı kaybettim. Planımı yeniden kurmalıyım."],
         win:["Şah mat! Sessiz oynadım ama sonucu aldım."],
         lose:["Bu kez beni mat ettin. Güzel gördün, tebrikler."],
         draw:["Berabere. Bazen en iyi hamle dengeyi korumaktır."]
@@ -706,6 +708,8 @@ function App() {
         turn:["Sıra bende! Bakalım hangi tuzağı kuracağım.","Pati gibi hızlı bir hamle geliyor. 🦊"],
         capture:["Bir taşını kaptım! Fırsat görünce beklemem.","Bu taşı almayı kaçıracağımı mı sandın?"],
         check:["Şah! Kaçış yolunu bulabilecek misin?"],
+        underCheck:["Hop! Şah tehdidi. Bu tuzaktan sıyrılmam gerek."],
+        loss:["Patiyi kaptırdım! Bu hamleni unutmayacağım. 🦊"],
         win:["Hehe! Tilki tuzağı işe yaradı. Şah mat!"],
         lose:["Bu tur tuzağıma düşmedin. Rövanşta görüşürüz!"],
         draw:["Berabere mi? Bir dahaki sefere daha kurnaz olacağım."]
@@ -716,6 +720,8 @@ function App() {
         turn:["Merkez kontrolü önemli. Hamlemi yapıyorum.","Atlarımı oyuna sokmanın zamanı geldi."],
         capture:["Taş kazancı cebimde. Şimdi devamını hesaplıyorum.","Taktik fırsatı değerlendirdim."],
         check:["Şah! Bu hamle bir sonraki taktiğin başlangıcı olabilir."],
+        underCheck:["Şah altındayım. Önce güvenli kareleri hesaplamalıyım."],
+        loss:["Taş kaybı. Konumsal telafi arıyorum."],
         win:["Şah mat. Kombinasyon tamamlandı."],
         lose:["İyi savundun. Bu taktiği senden beklemiyordum."],
         draw:["Dengeli oyun. İki taraf da fırsat vermedi."]
@@ -726,6 +732,8 @@ function App() {
         turn:["Planım hazır. Hamlemi izle.","Baskıyı artırmanın zamanı geldi."],
         capture:["Taş kaybın planını bozacak. Devam edelim.","Bir taş daha eksildi. Baskım sürüyor."],
         check:["ŞAH! Savunmanı görmek istiyorum."],
+        underCheck:["Şah tehdidi. Savunmamı delmene izin vermeyeceğim."],
+        loss:["Bir taşımı aldın. Bunun bedelini hesaplayacağız."],
         win:["Şah mat. Tahtanın kontrolü bende."],
         lose:["Bu kez üstün geldin. Tahtayı iyi okudun."],
         draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz."]
@@ -736,6 +744,8 @@ function App() {
         turn:["Gölgeden bir hamle geliyor...","Hamlemi fark ettiğinde iş işten geçmiş olabilir."],
         capture:["Bir taş sessizce kayboldu...","Tahtada eksilen taşlar, büyüyen sırlar demek."],
         check:["Şah... Kaçacak kareler sandığın kadar güvenli değil."],
+        underCheck:["Şah... Gölgelerden bir kaçış yolu bulmalıyım."],
+        loss:["Bir taşım sessizce kayboldu... Bunu beklemiyordum."],
         win:["Şah mat... Oyun gölgelerin içinde sona erdi."],
         lose:["Bu kez beni gölgelerden çıkardın. İyi oynadın."],
         draw:["Berabere... Bazen en büyük sır sonuçsuzluktur."]
@@ -746,9 +756,9 @@ function App() {
     const botLine=game.isCheckmate()
       ? choose(game.turn()==="b"?voice.lose:voice.win)
       : game.isDraw()?choose(voice.draw)
-      : game.isCheck()?choose(voice.check)
+      : game.isCheck()?(game.turn()==="w"?choose(voice.check):choose(voice.underCheck))
       : moves.length===0?choose(voice.intro)
-      : game.turn()==="b"?(captured?choose(voice.capture):choose(voice.thinking))
+      : game.turn()==="b"?(captured?choose(voice.loss):choose(voice.thinking))
       : (captured?choose(voice.capture):choose(voice.turn));
     return <section className={`coach-card bot-persona-card ${coachTalking?"coach-speaking":""}`}>
       <div className="coach-card-head"><span className="coach-live-dot"></span><span>RAKİP PROFİLİ</span><small>{selectedBot.title}</small></div>
