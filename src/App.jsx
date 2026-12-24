@@ -701,7 +701,7 @@ function App() {
         loss:["Bir taşımı kaybettim. Planımı yeniden kurmalıyım."],
         win:["Şah mat! Sessiz oynadım ama sonucu aldım."],
         lose:["Bu kez beni mat ettin. Güzel gördün, tebrikler."],
-        draw:["Berabere. Bazen en iyi hamle dengeyi korumaktır."]
+        draw:["Berabere. Bazen en iyi hamle dengeyi korumaktır.","Tahta sustu. İki taraf da birbirine üstünlük kuramadı."]
       },
       fox:{
         intro:["NeonFox sahnede! Hızlı düşün, ben fırsatları kaçırmam. 🦊","Kulaklarım açık, gözüm taşlarında. Başlayalım!"],
@@ -713,7 +713,7 @@ function App() {
         loss:["Patiyi kaptırdım! Bu hamleni unutmayacağım. 🦊"],
         win:["Hehe! Tilki tuzağı işe yaradı. Şah mat!"],
         lose:["Bu tur tuzağıma düşmedin. Rövanşta görüşürüz!"],
-        draw:["Berabere mi? Bir dahaki sefere daha kurnaz olacağım."]
+        draw:["Berabere mi? Bir dahaki sefere daha kurnaz olacağım.","Bu kez patileri boş döndü. Rövanşta daha hızlı olacağım! 🦊"]
       },
       horse:{
         intro:["KnightX hazır. Açılışını görelim, sonra taktikleri konuşuruz.","At hamlesi gibi beklenmedik bir başlangıç yapalım."],
@@ -725,7 +725,7 @@ function App() {
         loss:["Taş kaybı. Konumsal telafi arıyorum."],
         win:["Şah mat. Kombinasyon tamamlandı."],
         lose:["İyi savundun. Bu taktiği senden beklemiyordum."],
-        draw:["Dengeli oyun. İki taraf da fırsat vermedi."]
+        draw:["Dengeli oyun. İki taraf da fırsat vermedi.","Hesapladığım varyantların hepsi eşitlendi. Güzel mücadele."]
       },
       king:{
         intro:["DarkKing tahtaya çıktı. Hata yapma lüksün yok.","Tahtada her karenin bir bedeli var. Başlayalım."],
@@ -737,7 +737,7 @@ function App() {
         loss:["Bir taşımı aldın. Bunun bedelini hesaplayacağız."],
         win:["Şah mat. Tahtanın kontrolü bende."],
         lose:["Bu kez üstün geldin. Tahtayı iyi okudun."],
-        draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz."]
+        draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz.","Tahtada üstünlük kuramadık. Bir sonraki oyunda sonuç farklı olacak."]
       },
       ghost:{
         intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın."],
@@ -749,7 +749,7 @@ function App() {
         loss:["Bir taşım sessizce kayboldu... Bunu beklemiyordum."],
         win:["Şah mat... Oyun gölgelerin içinde sona erdi."],
         lose:["Bu kez beni gölgelerden çıkardın. İyi oynadın."],
-        draw:["Berabere... Bazen en büyük sır sonuçsuzluktur."]
+        draw:["Berabere... Bazen en büyük sır sonuçsuzluktur.","Son hamle de sessizliğe karıştı. Bu oyun dengede bitti..."]
       }
     };
     const voice=reactions[botStyle.voice]||reactions.owl;
