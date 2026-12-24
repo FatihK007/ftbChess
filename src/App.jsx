@@ -394,7 +394,7 @@ function App() {
   const [board,setBoard] = useState(new Chess().fen());
   const [pieceFlight,setPieceFlight] = useState(null);
   const flightSequenceRef = useRef(0);
-  const [coachMessage,setCoachMessage] = useState("Ben Stockfish.");
+  const [coachMessage,setCoachMessage] = useState("Rakibin hazır.");
   const [coachTalking,setCoachTalking] = useState(false);
   const [coachChat,setCoachChat] = useState([]);
   const coachChatRef = useRef(null);
@@ -679,19 +679,77 @@ function App() {
     startStockfishSearch(currentFen,true,preset,requestId);
   }
   function coachPanel(){
-    const botLine=game.isCheckmate()
-      ? (game.turn()==="b"?"Mat! Bu kez beni geçtin. Rövanş ister misin?":"Şah mat! Güzel oynadın, bu oyunu ben aldım.")
-      : game.isDraw()?"Berabere kaldık. Bir sonraki maçta sonucu değiştirelim."
-      : game.isCheck()?(game.turn()==="w"?"Şah! Bakalım bu baskıdan nasıl çıkacaksın.":"Şah çekildi. Dikkatli ol, her hamle önemli.")
-      : moves.length===0?selectedBot.name+" hazır. Tahtada konuşacağız!"
-      : game.turn()==="b"?"Hamleni inceliyorum... Bir karşılık hazırlıyorum.":"Sıra sende. Acele etme, iyi düşün.";
     const botStyle={
-      ShadowPawn:{color:"#8b9bb4",tag:"Sessiz ve temkinli",species:"owl"},
-      NeonFox:{color:"#db72ef",tag:"Kurnaz ve hızlı",species:"fox"},
-      KnightX:{color:"#5aa7df",tag:"Taktik avcısı",species:"horse"},
-      DarkKing:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king"},
-      Phantom:{color:"#6ec9c0",tag:"Gizemli usta",species:"ghost"}
-    }[selectedBot.name]||{color:"#8b9bb4",symbol:"♟",tag:"Yapay zekâ rakibi"};
+      ShadowPawn:{color:"#8b9bb4",tag:"Sessiz ve temkinli",species:"owl",voice:"owl"},
+      NeonFox:{color:"#db72ef",tag:"Kurnaz ve hızlı",species:"fox",voice:"fox"},
+      KnightX:{color:"#5aa7df",tag:"Taktik avcısı",species:"horse",voice:"horse"},
+      DarkKing:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"},
+      Phantom:{color:"#6ec9c0",tag:"Gizemli usta",species:"ghost",voice:"ghost"}
+    }[selectedBot.name]||{color:"#8b9bb4",tag:"Yapay zekâ rakibi",species:"owl",voice:"owl"};
+    const lastMove=moves[moves.length-1]||"";
+    const captured=lastMove.includes("x");
+    const castled=lastMove==="O-O"||lastMove==="O-O-O";
+    const reactions={
+      owl:{
+        intro:["Ben ShadowPawn. Önce sakin olalım, sonra güzel hamleler buluruz.","Sessizce geldim. Bakalım tahtada neler olacak."],
+        thinking:["Hmm... Hamleni dikkatle inceliyorum.","Biraz düşüneyim. Acele eden hata yapar."],
+        turn:["Güzel, şimdi taşlarıma bir bakayım.","Sıra bende. Sessizliğim seni yanıltmasın."],
+        capture:["Bir taş eksildi. Tahtayı yeniden hesaplamalıyım.","Bunu fark ettim. Şimdi planımı değiştireceğim."],
+        check:["Şah tehdidi mi? Sakin kal, bir çıkış yolu bulurum."],
+        win:["Şah mat! Sessiz oynadım ama sonucu aldım."],
+        lose:["Bu kez beni mat ettin. Güzel gördün, tebrikler."],
+        draw:["Berabere. Bazen en iyi hamle dengeyi korumaktır."]
+      },
+      fox:{
+        intro:["NeonFox sahnede! Hızlı düşün, ben fırsatları kaçırmam. 🦊","Kulaklarım açık, gözüm taşlarında. Başlayalım!"],
+        thinking:["Hah, burada küçük bir fırsat kokusu alıyorum...","Bir açık mı bıraktın, yoksa bana mı öyle geliyor?"],
+        turn:["Sıra bende! Bakalım hangi tuzağı kuracağım.","Pati gibi hızlı bir hamle geliyor. 🦊"],
+        capture:["Bir taşını kaptım! Fırsat görünce beklemem.","Bu taşı almayı kaçıracağımı mı sandın?"],
+        check:["Şah! Kaçış yolunu bulabilecek misin?"],
+        win:["Hehe! Tilki tuzağı işe yaradı. Şah mat!"],
+        lose:["Bu tur tuzağıma düşmedin. Rövanşta görüşürüz!"],
+        draw:["Berabere mi? Bir dahaki sefere daha kurnaz olacağım."]
+      },
+      horse:{
+        intro:["KnightX hazır. Açılışını görelim, sonra taktikleri konuşuruz.","At hamlesi gibi beklenmedik bir başlangıç yapalım."],
+        thinking:["Varyantları hesaplıyorum. Birkaç hamle sonrasını görüyorum.","Bu konumda taktik bir ayrıntı var. İnceliyorum."],
+        turn:["Merkez kontrolü önemli. Hamlemi yapıyorum.","Atlarımı oyuna sokmanın zamanı geldi."],
+        capture:["Taş kazancı cebimde. Şimdi devamını hesaplıyorum.","Taktik fırsatı değerlendirdim."],
+        check:["Şah! Bu hamle bir sonraki taktiğin başlangıcı olabilir."],
+        win:["Şah mat. Kombinasyon tamamlandı."],
+        lose:["İyi savundun. Bu taktiği senden beklemiyordum."],
+        draw:["Dengeli oyun. İki taraf da fırsat vermedi."]
+      },
+      king:{
+        intro:["DarkKing tahtaya çıktı. Hata yapma lüksün yok.","Tahtada her karenin bir bedeli var. Başlayalım."],
+        thinking:["Hamleni gördüm. Şimdi en güçlü karşılığı seçiyorum.","Konumu tartıyorum. Gereksiz bir hamle yapmam."],
+        turn:["Planım hazır. Hamlemi izle.","Baskıyı artırmanın zamanı geldi."],
+        capture:["Taş kaybın planını bozacak. Devam edelim.","Bir taş daha eksildi. Baskım sürüyor."],
+        check:["ŞAH! Savunmanı görmek istiyorum."],
+        win:["Şah mat. Tahtanın kontrolü bende."],
+        lose:["Bu kez üstün geldin. Tahtayı iyi okudun."],
+        draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz."]
+      },
+      ghost:{
+        intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın."],
+        thinking:["Bir sonraki hamleni sezmek zor değil...","Sessizlik. Tahtadaki ihtimalleri dinliyorum."],
+        turn:["Gölgeden bir hamle geliyor...","Hamlemi fark ettiğinde iş işten geçmiş olabilir."],
+        capture:["Bir taş sessizce kayboldu...","Tahtada eksilen taşlar, büyüyen sırlar demek."],
+        check:["Şah... Kaçacak kareler sandığın kadar güvenli değil."],
+        win:["Şah mat... Oyun gölgelerin içinde sona erdi."],
+        lose:["Bu kez beni gölgelerden çıkardın. İyi oynadın."],
+        draw:["Berabere... Bazen en büyük sır sonuçsuzluktur."]
+      }
+    };
+    const voice=reactions[botStyle.voice]||reactions.owl;
+    const choose=items=>items[(Math.max(0,moves.length)+(captured?1:0)+(castled?2:0))%items.length];
+    const botLine=game.isCheckmate()
+      ? choose(game.turn()==="b"?voice.lose:voice.win)
+      : game.isDraw()?choose(voice.draw)
+      : game.isCheck()?choose(voice.check)
+      : moves.length===0?choose(voice.intro)
+      : game.turn()==="b"?(captured?choose(voice.capture):choose(voice.thinking))
+      : (captured?choose(voice.capture):choose(voice.turn));
     return <section className={`coach-card bot-persona-card ${coachTalking?"coach-speaking":""}`}>
       <div className="coach-card-head"><span className="coach-live-dot"></span><span>RAKİP PROFİLİ</span><small>{selectedBot.title}</small></div>
       <div className="coach-card-body">
@@ -702,7 +760,7 @@ function App() {
       </div>
       <div className="coach-chat" ref={coachChatRef} aria-live="polite">
         {coachChat.map((item,index)=><div key={index} className={`coach-chat-message ${item.role}`}><b>{item.role==="assistant"?selectedBot.name:"Sen"}</b><p>{item.content}</p></div>)}
-        {coachBusy&&<div className="coach-chat-message assistant"><b>{selectedBot.name}</b><p>Hamleni değerlendiriyorum...</p></div>}
+        {coachBusy&&<div className="coach-chat-message assistant"><b>{selectedBot.name}</b><p>{selectedBot.name==="NeonFox"?"Fırsat kolluyorum...":selectedBot.name==="KnightX"?"Taktikleri hesaplıyorum...":selectedBot.name==="DarkKing"?"En güçlü karşılığı seçiyorum...":selectedBot.name==="Phantom"?"Konumu gölgelerden okuyorum...":"Sessizce düşünüyorum..."}</p></div>}
       </div>
       {coachError&&<p className="coach-error">{coachError}</p>}
       <button type="button" className="coach-analyze-button" onClick={()=>runCoachPreset("review")} disabled={coachBusy||game.isGameOver()}>{coachBusy?"Düşünüyor…":selectedBot.name+" ne düşünüyor? ♟"}</button>
