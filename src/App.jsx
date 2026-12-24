@@ -398,6 +398,7 @@ function App() {
   const [coachTalking,setCoachTalking] = useState(false);
   const [coachChat,setCoachChat] = useState([]);
   const coachChatRef = useRef(null);
+  const botReactionCacheRef = useRef({});
   const roomChatRef = useRef(null);
   const moveHistoryRef = useRef(null);
   const [coachBusy,setCoachBusy] = useState(false);
@@ -691,7 +692,7 @@ function App() {
     const castled=lastMove==="O-O"||lastMove==="O-O-O";
     const reactions={
       owl:{
-        intro:["Ben ShadowPawn. Önce sakin olalım, sonra güzel hamleler buluruz.","Sessizce geldim. Bakalım tahtada neler olacak."],
+        intro:["Ben ShadowPawn. Önce sakin olalım, sonra güzel hamleler buluruz.","Sessizce geldim. Bakalım tahtada neler olacak.","Tahta hazır. Önce rakibimi tanıyayım."],
         thinking:["Hmm... Hamleni dikkatle inceliyorum.","Biraz düşüneyim. Acele eden hata yapar."],
         turn:["Güzel, şimdi taşlarıma bir bakayım.","Sıra bende. Sessizliğim seni yanıltmasın."],
         capture:["Bir taş eksildi. Tahtayı yeniden hesaplamalıyım.","Bunu fark ettim. Şimdi planımı değiştireceğim."],
@@ -703,7 +704,7 @@ function App() {
         draw:["Berabere. Bazen en iyi hamle dengeyi korumaktır."]
       },
       fox:{
-        intro:["NeonFox sahnede! Hızlı düşün, ben fırsatları kaçırmam. 🦊","Kulaklarım açık, gözüm taşlarında. Başlayalım!"],
+        intro:["NeonFox sahnede! Hızlı düşün, ben fırsatları kaçırmam. 🦊","Kulaklarım açık, gözüm taşlarında. Başlayalım!","Hazır mısın? Ben çoktan üç hamle sonrasını kokladım. 🦊"],
         thinking:["Hah, burada küçük bir fırsat kokusu alıyorum...","Bir açık mı bıraktın, yoksa bana mı öyle geliyor?"],
         turn:["Sıra bende! Bakalım hangi tuzağı kuracağım.","Pati gibi hızlı bir hamle geliyor. 🦊"],
         capture:["Bir taşını kaptım! Fırsat görünce beklemem.","Bu taşı almayı kaçıracağımı mı sandın?"],
@@ -715,7 +716,7 @@ function App() {
         draw:["Berabere mi? Bir dahaki sefere daha kurnaz olacağım."]
       },
       horse:{
-        intro:["KnightX hazır. Açılışını görelim, sonra taktikleri konuşuruz.","At hamlesi gibi beklenmedik bir başlangıç yapalım."],
+        intro:["KnightX hazır. Açılışını görelim, sonra taktikleri konuşuruz.","At hamlesi gibi beklenmedik bir başlangıç yapalım.","Açılış başladı. Merkez mücadelesini kaçırma."],
         thinking:["Varyantları hesaplıyorum. Birkaç hamle sonrasını görüyorum.","Bu konumda taktik bir ayrıntı var. İnceliyorum."],
         turn:["Merkez kontrolü önemli. Hamlemi yapıyorum.","Atlarımı oyuna sokmanın zamanı geldi."],
         capture:["Taş kazancı cebimde. Şimdi devamını hesaplıyorum.","Taktik fırsatı değerlendirdim."],
@@ -727,7 +728,7 @@ function App() {
         draw:["Dengeli oyun. İki taraf da fırsat vermedi."]
       },
       king:{
-        intro:["DarkKing tahtaya çıktı. Hata yapma lüksün yok.","Tahtada her karenin bir bedeli var. Başlayalım."],
+        intro:["DarkKing tahtaya çıktı. Hata yapma lüksün yok.","Tahtada her karenin bir bedeli var. Başlayalım.","Kurallar basit: hata yapma, fırsat verme."],
         thinking:["Hamleni gördüm. Şimdi en güçlü karşılığı seçiyorum.","Konumu tartıyorum. Gereksiz bir hamle yapmam."],
         turn:["Planım hazır. Hamlemi izle.","Baskıyı artırmanın zamanı geldi."],
         capture:["Taş kaybın planını bozacak. Devam edelim.","Bir taş daha eksildi. Baskım sürüyor."],
@@ -739,7 +740,7 @@ function App() {
         draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz."]
       },
       ghost:{
-        intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın."],
+        intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın.","Tahtanın sessizliği birazdan bozulacak..."],
         thinking:["Bir sonraki hamleni sezmek zor değil...","Sessizlik. Tahtadaki ihtimalleri dinliyorum."],
         turn:["Gölgeden bir hamle geliyor...","Hamlemi fark ettiğinde iş işten geçmiş olabilir."],
         capture:["Bir taş sessizce kayboldu...","Tahtada eksilen taşlar, büyüyen sırlar demek."],
@@ -752,14 +753,20 @@ function App() {
       }
     };
     const voice=reactions[botStyle.voice]||reactions.owl;
-    const choose=items=>items[(Math.max(0,moves.length)+(captured?1:0)+(castled?2:0))%items.length];
+    const choose=(items,kind)=>{
+      const key=selectedBot.name+":"+kind+":"+game.fen();
+      if(!Object.prototype.hasOwnProperty.call(botReactionCacheRef.current,key)){
+        botReactionCacheRef.current[key]=Math.floor(Math.random()*items.length);
+      }
+      return items[botReactionCacheRef.current[key]];
+    };
     const botLine=game.isCheckmate()
-      ? choose(game.turn()==="b"?voice.lose:voice.win)
-      : game.isDraw()?choose(voice.draw)
-      : game.isCheck()?(game.turn()==="w"?choose(voice.check):choose(voice.underCheck))
-      : moves.length===0?choose(voice.intro)
-      : game.turn()==="b"?(captured?choose(voice.loss):choose(voice.thinking))
-      : (captured?choose(voice.capture):choose(voice.turn));
+      ? choose(game.turn()==="b"?voice.lose:voice.win,"result")
+      : game.isDraw()?choose(voice.draw,"draw")
+      : game.isCheck()?(game.turn()==="w"?choose(voice.check,"check"):choose(voice.underCheck,"under-check"))
+      : moves.length===0?choose(voice.intro,"intro")
+      : game.turn()==="b"?(captured?choose(voice.loss,"lost-piece"):choose(voice.thinking,"thinking"))
+      : (captured?choose(voice.capture,"capture"):choose(voice.turn,"your-turn"));
     return <section className={`coach-card bot-persona-card ${coachTalking?"coach-speaking":""}`}>
       <div className="coach-card-head"><span className="coach-live-dot"></span><span>RAKİP PROFİLİ</span><small>{selectedBot.title}</small></div>
       <div className="coach-card-body">
@@ -2063,6 +2070,7 @@ function App() {
     await joinRoomByCode(invite.roomCode);
   }
   function startPractice(bot){
+    botReactionCacheRef.current={};
     if(bot){setSelectedBot(bot);setDifficulty(bot.level);}
     cancelStockfishSearch();
     setBoard(new Chess().fen());
