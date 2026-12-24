@@ -1713,3 +1713,16 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 .bot-avatar-pawn{background:radial-gradient(circle at 50% 35%,#344255,#111a28 78%);border-color:#c7d0dc}
 .bot-pawn-symbol{display:grid;place-items:center;width:100%;height:100%;font-family:Georgia,serif;font-size:54px;line-height:1;color:#e5edf7;text-shadow:0 3px 0 #8291a5,0 8px 18px #0009;animation:bot-face-breathe 2.8s ease-in-out infinite}
 .bot-avatar-pawn .bot-avatar-glow{border-color:#c7d0dc55}
+
+
+/* Piyon Ali: a friendly pawn-shaped character with its own animated face. */
+.bot-avatar-pawn{background:radial-gradient(circle at 50% 35%,#35445a,#111a28 78%);border-color:#c7d0dc}
+.bot-pawn-face{position:relative;width:62px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;filter:drop-shadow(0 5px 5px #0006);animation:bot-face-breathe 2.8s ease-in-out infinite}
+.bot-pawn-head{position:relative;z-index:2;width:34px;height:34px;margin-top:1px;border-radius:50%;background:radial-gradient(circle at 34% 24%,#fff,#e5edf7 48%,#aab9cc 100%);border:2px solid #fff;box-shadow:inset -3px -4px 7px #66758a55}
+.bot-pawn-eye{position:absolute;top:12px;width:4px;height:6px;border-radius:50%;background:#172235;box-shadow:0 0 0 1px #fff8}
+.bot-pawn-eye.left{left:9px}.bot-pawn-eye.right{right:9px}
+.bot-pawn-smile{position:absolute;left:50%;top:19px;width:12px;height:7px;transform:translateX(-50%);border-bottom:2px solid #7b4050;border-radius:0 0 12px 12px}
+.bot-pawn-neck{z-index:1;width:19px;height:8px;margin-top:-1px;background:linear-gradient(90deg,#8494aa,#f1f5fb 48%,#9aa9bd);border-radius:2px}
+.bot-pawn-body{position:relative;width:42px;height:20px;margin-top:-1px;background:linear-gradient(110deg,#8999af,#f1f5fb 48%,#9baac0);clip-path:polygon(30% 0,70% 0,78% 43%,100% 100%,0 100%,22% 43%);border-radius:4px}
+.bot-pawn-body:after{content:"";position:absolute;bottom:0;left:-5px;width:52px;height:6px;background:linear-gradient(90deg,#78889d,#f1f5fb 50%,#8494aa);border-radius:50%}
+.bot-avatar-pawn .bot-avatar-glow{border-color:#c7d0dc66}
