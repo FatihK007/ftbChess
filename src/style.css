@@ -2838,6 +2838,27 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     text-align: left !important;
     margin-left: 0 !important;
   }
+  /* Keep the lower player row directly under the board, not across the whole left column. */
+  .room-board-panel > .room-own-strip {
+    width: min(100%, 620px) !important;
+    max-width: 620px !important;
+    justify-self: start !important;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+    padding-left: 8px !important;
+    box-sizing: border-box !important;
+  }
+  .room-board-panel > .room-own-strip .player-row,
+  .room-board-panel > .room-own-strip .match-player-row {
+    width: calc(100% - 92px) !important;
+    max-width: calc(100% - 92px) !important;
+    flex: 1 1 0 !important;
+    margin: 0 !important;
+  }
+  .room-board-panel > .room-own-strip .room-clock {
+    margin-left: auto !important;
+    flex: 0 0 84px !important;
+  }
   .room-board-panel .room-player-strip .match-avatar {
     width: 34px !important;
     height: 34px !important;
