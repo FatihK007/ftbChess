@@ -1381,3 +1381,53 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     font-size: 12px !important;
   }
 }
+
+/* Ensure the local player's own identity strip is a visible, reserved bottom grid row. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  .room-board-panel {
+    grid-template-rows: 56px minmax(0, 1fr) auto 66px !important;
+    grid-auto-flow: row !important;
+    align-content: stretch !important;
+    overflow: visible !important;
+    padding-bottom: 6px !important;
+  }
+  .room-board-panel > .room-opponent-strip {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    visibility: visible !important;
+  }
+  .room-board-panel > .board-with-evaluation {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 230px) !important;
+  }
+  .room-board-panel > .material-scoreboard {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    align-self: center !important;
+  }
+  .room-board-panel > .room-own-strip {
+    grid-column: 1 !important;
+    grid-row: 4 !important;
+    display: flex !important;
+    visibility: visible !important;
+    position: relative !important;
+    align-self: end !important;
+    justify-self: center !important;
+    width: min(100%, 640px) !important;
+    height: 66px !important;
+    min-height: 66px !important;
+    max-height: 66px !important;
+    margin: 0 auto !important;
+    z-index: 5 !important;
+    overflow: visible !important;
+  }
+  .room-board-panel > .room-own-strip .player-row,
+  .room-board-panel > .room-own-strip .match-player-copy,
+  .room-board-panel > .room-own-strip .match-player-name {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
