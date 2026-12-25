@@ -2009,6 +2009,14 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     margin: 0 !important;
     overflow: hidden !important;
   }
+  /* Keep the game panel close to the board on wide tablet/desktop screens. */
+  @media (min-width: 1400px) {
+    .room-game-layout {
+      grid-template-columns: minmax(0, min(56vw, 760px)) minmax(330px, min(31vw, 410px)) !important;
+      justify-content: start !important;
+      gap: 20px !important;
+    }
+  }
   .room-board-panel {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
