@@ -1898,3 +1898,27 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   }
   .room-board-panel > .board-footer { display: none !important; }
 }
+
+/* Enlarge the chessboard on tablet landscape while keeping both player strips visible. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  .room-board-panel > .board-with-evaluation {
+    width: min(100%, 68dvh, 620px) !important;
+    max-width: min(100%, 68dvh, 620px) !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    justify-self: center !important;
+    align-self: center !important;
+  }
+  .room-board-panel > .board-with-evaluation .board-and-score {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .room-board-panel > .board-with-evaluation .chessboard {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+}
