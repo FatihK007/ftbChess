@@ -2413,3 +2413,111 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     max-width: 760px !important;
   }
 }
+
+/* Chess.com-style online room: large square board, compact player bars, fixed move panel. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  body:has(.room-game-layout) .main-content { padding: 8px 14px !important; }
+  .room-game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(390px, 430px) !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+  .room-board-panel {
+    grid-template-rows: 46px minmax(0, 1fr) auto 46px !important;
+    gap: 5px !important;
+    justify-items: center !important;
+    align-content: stretch !important;
+  }
+  .room-board-panel > .room-opponent-strip,
+  .room-board-panel > .room-own-strip {
+    width: min(100%, 760px) !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    padding: 2px 8px !important;
+    gap: 8px !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+  .room-board-panel > .board-with-evaluation {
+    width: min(100%, calc(100dvh - 165px), 760px) !important;
+    max-width: min(100%, calc(100dvh - 165px), 760px) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    flex: 0 1 auto !important;
+    align-self: center !important;
+    margin: 0 auto !important;
+  }
+  .room-board-panel > .board-with-evaluation .board-and-score,
+  .room-board-panel > .board-with-evaluation .chessboard {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  .room-board-panel .room-player-strip .player-row,
+  .room-board-panel .room-player-strip .match-player-row {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    gap: 8px !important;
+  }
+  .room-board-panel .room-player-strip .match-avatar {
+    width: 38px !important; height: 38px !important; flex: 0 0 38px !important;
+  }
+  .room-board-panel .room-player-strip .match-player-copy {
+    display: flex !important; flex-direction: column !important;
+    justify-content: center !important; gap: 1px !important;
+    min-width: 0 !important; overflow: hidden !important;
+  }
+  .room-board-panel .room-player-strip .match-player-name {
+    display: flex !important; flex-wrap: nowrap !important;
+    min-width: 0 !important; white-space: nowrap !important;
+    overflow: hidden !important; line-height: 1.15 !important;
+  }
+  .room-board-panel .room-player-strip .match-player-name>b {
+    display: block !important; min-width: 0 !important; max-width: 100% !important;
+    overflow: hidden !important; white-space: nowrap !important;
+    text-overflow: ellipsis !important; overflow-wrap: normal !important;
+    font-size: 14px !important;
+  }
+  .room-board-panel .room-player-strip .match-player-copy>small {
+    display: block !important; white-space: nowrap !important;
+    overflow: hidden !important; text-overflow: ellipsis !important;
+    font-size: 11px !important;
+  }
+  .room-board-panel .room-player-strip .match-player-cosmetics,
+  .room-board-panel .room-player-strip .match-membership-badge { display: none !important; }
+  .room-board-panel .room-player-strip .online-dot { display: none !important; }
+  .room-board-panel .room-player-strip .room-clock {
+    flex: 0 0 88px !important; min-width: 88px !important;
+    padding: 4px 8px !important; margin-left: auto !important;
+    text-align: center !important; border-radius: 6px !important;
+  }
+  .room-board-panel .room-player-strip .room-clock strong { font-size: 22px !important; }
+  .room-board-panel > .material-scoreboard {
+    width: min(100%, 760px) !important;
+    max-width: 760px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+  .room-board-panel .board-footer { display: none !important; }
+  .room-game-info {
+    width: 100% !important; min-width: 0 !important;
+    height: 100% !important; max-height: 100% !important;
+    padding: 0 !important; overflow: hidden !important;
+    border-radius: 12px !important;
+  }
+  .room-game-info .room-side-nav { flex: 0 0 54px !important; height: 54px !important; }
+  .room-game-info .room-move-list {
+    flex: 1 1 auto !important; min-height: 0 !important;
+    max-height: none !important; overflow: auto !important;
+    padding: 16px 18px !important;
+  }
+}
