@@ -2932,3 +2932,166 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   }
 }
 
+
+
+/* Device-aware online room layout: size the board from the available viewport, not a fixed desktop assumption. */
+html[data-device="tablet"] body:has(.room-game-layout) { overflow: auto !important; }
+html[data-device="tablet"] body:has(.room-game-layout) .main-content {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 10px 12px !important;
+}
+html[data-device="tablet"] body:has(.room-game-layout) .topbar {
+  min-height: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px !important;
+}
+html[data-device="tablet"] body:has(.room-game-layout) .topbar .eyebrow { display: none !important; }
+html[data-device="tablet"] body:has(.room-game-layout) .page {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html[data-device="tablet"] .room-game-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 31%) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  align-items: start !important;
+}
+html[data-device="tablet"] .room-board-panel {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, auto) auto !important;
+  gap: 8px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  justify-items: center !important;
+  align-content: start !important;
+}
+html[data-device="tablet"] .room-board-panel > .room-opponent-strip,
+html[data-device="tablet"] .room-board-panel > .room-own-strip {
+  width: min(100%, 760px) !important;
+  max-width: 760px !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+html[data-device="tablet"] .room-board-panel > .board-with-evaluation {
+  grid-row: 2 !important;
+  width: min(100%, calc(100dvh - 150px), 760px) !important;
+  max-width: min(100%, calc(100dvh - 150px), 760px) !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+  justify-self: center !important;
+  align-self: start !important;
+}
+html[data-device="tablet"] .room-board-panel > .board-with-evaluation .board-and-score,
+html[data-device="tablet"] .room-board-panel > .board-with-evaluation .chessboard {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+}
+html[data-device="tablet"] .room-board-panel > .room-own-strip { grid-row: 3 !important; }
+html[data-device="tablet"] .room-game-info {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: min( calc(100dvh - 90px), 760px) !important;
+  min-width: 0 !important;
+  min-height: 420px !important;
+  max-height: 760px !important;
+  overflow: hidden !important;
+}
+html[data-device="tablet"] .room-game-info .room-move-list,
+html[data-device="tablet"] .room-game-info .chat-box {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: auto !important;
+}
+html[data-device="tablet"] .room-game-info .room-bottom-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+}
+html[data-device="tablet"] .room-game-info .room-bottom-actions button {
+  min-width: 0 !important;
+  white-space: normal !important;
+}
+
+/* Tablet portrait: board first, controls underneath, no squeezed side-by-side columns. */
+@media (orientation: portrait) {
+  html[data-device="tablet"] .room-game-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+  html[data-device="tablet"] .room-board-panel > .board-with-evaluation {
+    width: min(100%, calc(100vw - 300px), 680px) !important;
+    max-width: min(100%, calc(100vw - 300px), 680px) !important;
+  }
+  html[data-device="tablet"] .room-game-info {
+    height: 520px !important;
+    min-height: 420px !important;
+    max-height: 520px !important;
+  }
+}
+
+/* Phones use a single-column, scrollable game screen. */
+html[data-device="phone"] body:has(.room-game-layout) { overflow: auto !important; }
+html[data-device="phone"] body:has(.room-game-layout) .main-content {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding: 8px !important;
+}
+html[data-device="phone"] body:has(.room-game-layout) .page {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html[data-device="phone"] .room-game-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html[data-device="phone"] .room-board-panel {
+  display: grid !important;
+  grid-template-rows: auto auto auto !important;
+  gap: 6px !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+html[data-device="phone"] .room-board-panel > .board-with-evaluation {
+  width: min(100%, calc(100vw - 28px)) !important;
+  max-width: min(100%, calc(100vw - 28px)) !important;
+  margin: 0 auto !important;
+}
+html[data-device="phone"] .room-game-info {
+  width: 100% !important;
+  height: 480px !important;
+  min-height: 400px !important;
+  max-height: 480px !important;
+}
+html[data-device="phone"] .room-game-info .room-bottom-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
