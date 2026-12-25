@@ -343,6 +343,31 @@ const PRACTICE_EXERCISES = [
   {id:"k-4",category:"Şah",icon:"♔",level:"İleri",title:"Kısa rok yap",description:"Şahını e1 karesinden g1'e götürerek kısa rok yap. Kale de f1 karesine geçecek.",fen:"k7/8/8/8/8/8/8/4K2R w K - 0 1",from:"e1",to:"g1",success:"Harika! Kısa rok yaptın; şah g1'e, kale f1'e geçti."}
 ];
 function App() {
+  useEffect(()=>{
+    const detectDevice=()=>{
+      const ua=navigator.userAgent||"";
+      const platform=navigator.platform||"";
+      const touchPoints=navigator.maxTouchPoints||0;
+      const isIPad=/iPad/i.test(ua)||(platform==="MacIntel"&&touchPoints>1);
+      const isAndroid=/Android/i.test(ua);
+      const isAndroidPhone=isAndroid&&/Mobile/i.test(ua);
+      const isAndroidTablet=isAndroid&&!isAndroidPhone;
+      const isIPhone=/iPhone|iPod/i.test(ua);
+      const minSide=Math.min(window.screen.width||window.innerWidth,window.screen.height||window.innerHeight);
+      const maxSide=Math.max(window.screen.width||window.innerWidth,window.screen.height||window.innerHeight);
+      const touchTablet=touchPoints>1&&minSide>=600&&maxSide>=900;
+      const device=isIPad||isAndroidTablet||(!isIPhone&&!isAndroidPhone&&touchTablet)?"tablet":(isIPhone||isAndroidPhone||/Mobile/i.test(ua)?"phone":"desktop");
+      document.documentElement.dataset.device=device;
+      document.documentElement.dataset.orientation=window.innerWidth>=window.innerHeight?"landscape":"portrait";
+    };
+    detectDevice();
+    window.addEventListener("resize",detectDevice,{passive:true});
+    window.addEventListener("orientationchange",detectDevice,{passive:true});
+    return ()=>{
+      window.removeEventListener("resize",detectDevice);
+      window.removeEventListener("orientationchange",detectDevice);
+    };
+  },[]);
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
   const [user,setUser] = useState(null);
   const [page,setPage] = useState(()=>{const pathname=window.location.pathname.replace(/\/+$/,"");if(pathname==="/yavuz")return sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login";return localStorage.getItem(TOKEN_KEY)?"home":"auth";});
