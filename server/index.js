@@ -1380,6 +1380,7 @@ io.on("connection",socket=>{
         if(room.clock?.running) room.clock.turnStartedAt=now;
         return;
       }
+      room.drawOfferBy=null;
       room.fen=chess.fen();room.moves.push(move.san);
       if(chess.isGameOver()){
         room.status="finished";
@@ -1392,6 +1393,31 @@ io.on("connection",socket=>{
     }catch{
       if(room.clock?.running) room.clock.turnStartedAt=now;
       socket.emit("game:error","Geçersiz hamle.");
+    }
+  });
+  socket.on("game:draw-offer",({code}={})=>{
+    const room=activeRooms.get(String(code||"").toUpperCase());
+    if(!room||room.status!=="playing"||room.resultSaved)return;
+    const isHost=room.host.id===socket.user.id,isGuest=room.guest?.id===socket.user.id;
+    if((!isHost&&!isGuest)||room.drawOfferBy)return;
+    room.drawOfferBy=socket.user.id;
+    socket.to(room.code).emit("room:draw-offer",{code:room.code,from:socket.user.id,fromUsername:socket.user.username});
+    socket.emit("room:draw-response",{message:"Beraberlik teklifin rakibine gönderildi."});
+  });
+  socket.on("game:draw-response",({code,accept}={})=>{
+    const room=activeRooms.get(String(code||"").toUpperCase());
+    if(!room||room.status!=="playing"||room.resultSaved||!room.drawOfferBy||room.drawOfferBy===socket.user.id)return;
+    const isHost=room.host.id===socket.user.id,isGuest=room.guest?.id===socket.user.id;
+    if(!isHost&&!isGuest)return;
+    const offerer=room.drawOfferBy;
+    room.drawOfferBy=null;
+    if(accept){
+      room.status="finished";
+      if(room.clock){room.clock.running=false;room.clock.turnStartedAt=null;}
+      updateResult(room,new Chess(room.fen));
+      io.to(room.code).emit("room:update",roomView(room));
+    }else{
+      io.to(room.code).emit("room:draw-response",{message:"Beraberlik teklifi reddedildi."});
     }
   });
   socket.on("game:resign",({code}={})=>{
