@@ -2922,3 +2922,36 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     flex-basis: 40px !important;
   }
 }
+
+
+/* Matte Staunton-like presentation: remove the glossy/neon treatment on every set. */
+.chessboard .white-piece,
+.chessboard .black-piece,
+.chessboard.pieces-crystal .white-piece,
+.chessboard.pieces-crystal .black-piece,
+.chessboard.pieces-royal .white-piece,
+.chessboard.pieces-royal .black-piece,
+.chessboard.pieces-obsidian .white-piece,
+.chessboard.pieces-obsidian .black-piece,
+.chessboard.pieces-silver .white-piece,
+.chessboard.pieces-silver .black-piece,
+.chessboard.theme-neon .white-piece,
+.chessboard.theme-neon .black-piece {
+  filter: none !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.chessboard .white-piece { color: #fff !important; }
+.chessboard .black-piece { color: #252525 !important; }
+.chessboard.pieces-crystal .white-piece,
+.chessboard.pieces-royal .white-piece,
+.chessboard.pieces-obsidian .white-piece,
+.chessboard.pieces-silver .white-piece,
+.chessboard.theme-neon .white-piece { color: #fff !important; }
+.chessboard.pieces-crystal .black-piece,
+.chessboard.pieces-royal .black-piece,
+.chessboard.pieces-obsidian .black-piece,
+.chessboard.pieces-silver .black-piece,
+.chessboard.theme-neon .black-piece { color: #252525 !important; }
+.chessboard .square:hover > .white-piece,
+.chessboard .square:hover > .black-piece { filter:none !important; transform:scale(1.12) !important; }
