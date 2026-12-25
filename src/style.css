@@ -2005,3 +2005,13 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     font-size: 22px;
   }
 }
+
+/* Keep both online player names fully visible beside the clocks */
+.room-player-strip{gap:8px;}
+.room-player-strip .player-row{flex:1 1 0;min-width:0;max-width:none;}
+.room-player-strip .match-player-copy{flex:1 1 auto;min-width:0;max-width:none;overflow:visible;}
+.room-player-strip .match-player-name{display:flex;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%;overflow:visible;}
+.room-player-strip .match-player-name>b{display:block;flex:1 1 100%;min-width:0;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;}
+.room-player-strip .match-membership-badge{margin-top:1px;}
+.room-player-strip .room-clock{flex:0 0 94px;min-width:94px;padding:8px 7px;}
+@media(max-width:480px){.room-player-strip .match-avatar{width:40px;height:40px;flex-basis:40px}.room-player-strip .room-clock{flex-basis:78px;min-width:78px}.room-player-strip .room-clock strong{font-size:20px}}
