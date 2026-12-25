@@ -1524,3 +1524,89 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     overflow: visible !important;
   }
 }
+
+/* Polished tablet landscape finish: remove the hidden extra grid row and balance proportions. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  .room-board-panel {
+    grid-template-rows: 54px minmax(0,1fr) auto 68px !important;
+    grid-auto-rows: 0 !important;
+    gap: 5px !important;
+    padding: 3px 0 5px !important;
+    overflow: hidden !important;
+  }
+  .room-board-panel > .board-footer { display: none !important; }
+  .room-board-panel > .room-opponent-strip { grid-row: 1 !important; }
+  .room-board-panel > .board-with-evaluation {
+    grid-row: 2 !important;
+    width: min(100%, 70dvh, 560px) !important;
+    max-width: min(100%, 70dvh, 560px) !important;
+    min-height: 0 !important;
+    align-self: center !important;
+    justify-self: center !important;
+  }
+  .room-board-panel > .material-scoreboard {
+    grid-row: 3 !important;
+    width: min(100%, 560px) !important;
+    margin: 0 auto !important;
+    padding: 2px 0 !important;
+  }
+  .room-board-panel > .room-own-strip {
+    grid-row: 4 !important;
+    width: min(100%, 560px) !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+    margin: 0 auto !important;
+    align-self: center !important;
+    display: flex !important;
+    visibility: visible !important;
+    overflow: visible !important;
+  }
+  .room-board-panel .room-player-strip .player-row { gap: 8px !important; }
+  .room-board-panel .room-player-strip .match-avatar {
+    width: 40px !important; height: 40px !important; flex-basis: 40px !important;
+  }
+  .room-board-panel .room-player-strip .match-player-name>b {
+    font-size: 13px !important; line-height: 1.15 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .room-board-panel .room-player-strip .room-clock {
+    flex-basis: 88px !important; min-width: 88px !important;
+    padding: 5px 7px !important;
+  }
+  .room-game-info {
+    border-radius: 16px !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
+    background: #0e192b !important;
+  }
+  .room-game-info .room-side-nav {
+    height: 56px !important; min-height: 56px !important; flex-basis: 56px !important;
+    padding: 0 8px !important; gap: 4px !important;
+    border-bottom: 1px solid rgba(255,255,255,.09) !important;
+  }
+  .room-game-info .room-side-nav button {
+    border-radius: 9px 9px 0 0 !important;
+    font-size: 13px !important; font-weight: 650 !important;
+  }
+  .room-game-info .room-move-list {
+    padding: 14px 13px !important; gap: 12px !important;
+    background: transparent !important;
+  }
+  .room-game-info .room-replay-head { padding: 2px 1px 5px !important; }
+  .room-game-info .room-replay-controls { gap: 8px !important; flex-basis: 44px !important; }
+  .room-game-info .room-replay-controls button {
+    height: 44px !important; border-radius: 10px !important;
+    font-size: 14px !important;
+  }
+  .room-game-info .room-move-grid button {
+    min-height: 38px !important; border: 1px solid rgba(255,255,255,.06) !important;
+    background: rgba(255,255,255,.035) !important;
+  }
+  .room-game-info .room-bottom-actions {
+    padding: 10px 12px 12px !important; gap: 9px !important;
+    border-top: 1px solid rgba(255,255,255,.08) !important;
+  }
+  .room-game-info .room-bottom-actions button {
+    min-height: 42px !important; border-radius: 10px !important;
+  }
+}
