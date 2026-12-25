@@ -1945,3 +1945,28 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     aspect-ratio: 1 / 1 !important;
   }
 }
+
+/* Give the board column more of the tablet's landscape width. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  .room-game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px) !important;
+    gap: 18px !important;
+    justify-content: stretch !important;
+    width: 100% !important;
+  }
+  .room-board-panel {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .room-board-panel > .board-with-evaluation {
+    width: min(100%, 76dvh, 700px) !important;
+    max-width: min(100%, 76dvh, 700px) !important;
+  }
+  .room-board-panel > .board-with-evaluation .board-and-score,
+  .room-board-panel > .board-with-evaluation .chessboard {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
