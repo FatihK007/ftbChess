@@ -1309,7 +1309,10 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   }
   .room-board-panel .room-player-strip .room-clock strong { font-size: 21px !important; }
 
+  /* Bring the move panel closer to the board without shrinking either panel. */
   .room-game-info {
+    position: relative !important;
+    left: clamp(-260px, -16vw, -120px) !important;
     display: flex !important; flex-direction: column !important;
     width: 100% !important; height: 100% !important;
     min-width: 0 !important; min-height: 0 !important;
