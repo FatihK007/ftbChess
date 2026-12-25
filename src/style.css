@@ -2267,3 +2267,55 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     box-sizing: border-box !important;
   }
 }
+
+/* Room screen cleanup: remove decorative heading and prevent board/score/player overlap. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  body:has(.room-game-layout) .topbar .eyebrow { display: none !important; }
+  body:has(.room-game-layout) .topbar { flex-basis: 54px !important; height: 54px !important; min-height: 54px !important; }
+  body:has(.room-game-layout) .topbar h1 { margin: 0 !important; padding: 0 !important; line-height: 1.15 !important; font-size: 21px !important; }
+  body:has(.room-game-layout) .main-content { padding-top: 4px !important; }
+  .room-game-layout { gap: 14px !important; padding-top: 4px !important; }
+  .room-board-panel {
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 4px 8px !important;
+  }
+  .room-board-panel > .room-opponent-strip,
+  .room-board-panel > .room-own-strip {
+    flex: 0 0 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+  }
+  .room-board-panel > .board-with-evaluation {
+    flex: 0 1 auto !important;
+    width: min(100%, calc(100dvh - 390px), 620px) !important;
+    max-width: min(100%, calc(100dvh - 390px), 620px) !important;
+    max-height: calc(100dvh - 390px) !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .room-board-panel > .board-with-evaluation .board-and-score {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 0 !important;
+  }
+  .room-board-panel > .board-with-evaluation .chessboard {
+    display: grid !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  .room-board-panel > .material-scoreboard {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    width: min(100%, 620px) !important;
+    margin: 0 auto !important;
+    padding: 1px 0 !important;
+    z-index: 1 !important;
+  }
+  .room-board-panel > .material-scoreboard .material-score { padding: 3px 6px !important; }
+  .room-board-panel > .material-scoreboard .material-difference,
+  .room-board-panel > .material-scoreboard .material-legend { line-height: 1.05 !important; }
+}
