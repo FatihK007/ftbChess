@@ -511,6 +511,19 @@ function App() {
 
   useEffect(()=>{ document.documentElement.dataset.theme=theme; localStorage.setItem("ftbchess_theme",theme); },[theme]);
   useEffect(()=>{
+    const root=document.documentElement;
+    const detectDevice=()=>{
+      const width=window.innerWidth;
+      const coarse=window.matchMedia("(pointer: coarse)").matches;
+      root.dataset.device=width<=700?"phone":width<=1100||((coarse)&&width<=1280)?"tablet":"desktop";
+      root.dataset.orientation=window.matchMedia("(orientation: portrait)").matches?"portrait":"landscape";
+    };
+    detectDevice();
+    window.addEventListener("resize",detectDevice);
+    window.addEventListener("orientationchange",detectDevice);
+    return ()=>{window.removeEventListener("resize",detectDevice);window.removeEventListener("orientationchange",detectDevice);};
+  },[]);
+  useEffect(()=>{
     if(page!=="room"||room?.status!=="playing"||!room?.clock?.running) return;
     const timer=window.setInterval(()=>setClockNow(Date.now()),250);
     return ()=>window.clearInterval(timer);
