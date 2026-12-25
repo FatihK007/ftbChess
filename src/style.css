@@ -1243,7 +1243,7 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   }
   .room-board-panel {
     display: grid !important;
-    grid-template-rows: 58px minmax(0, 1fr) auto 58px 16px !important;
+    grid-template-rows: 64px minmax(0, 1fr) auto 64px 16px !important;
     justify-items: stretch !important;
     align-items: center !important;
     width: 100% !important;
@@ -1260,9 +1260,9 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   .room-board-panel .room-player-strip {
     display: flex !important;
     width: min(100%, 680px) !important;
-    height: 58px !important;
-    min-height: 58px !important;
-    max-height: 58px !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
     flex: none !important;
     margin: 0 auto !important;
     padding: 3px 4px !important;
@@ -1309,8 +1309,8 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   .room-board-panel .board-with-evaluation {
     grid-row: 2 !important;
     display: flex !important;
-    width: min(100%, 68dvh, 620px) !important;
-    max-width: min(100%, 68dvh, 620px) !important;
+    width: min(100%, 620px, calc(100dvh - 230px)) !important;
+    max-width: min(100%, 620px, calc(100dvh - 230px)) !important;
     min-width: 0 !important;
     max-height: none !important;
     height: auto !important;
@@ -1363,4 +1363,30 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   }
   .room-game-info .room-side-nav { height: 50px !important; flex: 0 0 50px !important; }
   .room-game-info .room-bottom-actions { flex: 0 0 auto !important; padding: 8px !important; }
+}
+
+/* Player identity rows must have room for full usernames and badges. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  .room-board-panel .room-player-strip .player-row {
+    max-width: none !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  .room-board-panel .room-player-strip .match-player-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+  .room-board-panel .room-player-strip .match-player-name>b {
+    display: block !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.2 !important;
+  }
+  .room-board-panel .room-player-strip .match-player-copy>small {
+    white-space: normal !important;
+  }
 }
