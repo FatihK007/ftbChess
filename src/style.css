@@ -2568,3 +2568,142 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
   .room-board-panel .room-player-strip .match-player-cosmetics,
   .room-board-panel .room-player-strip .match-membership-badge { display: none !important; }
 }
+
+/* Reference-matched room geometry: player rows must never overlap the board. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  .room-game-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(390px, 430px) !important;
+    gap: 18px !important;
+    height: calc(100dvh - 16px) !important;
+    max-height: calc(100dvh - 16px) !important;
+    align-items: stretch !important;
+  }
+  .room-board-panel {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 48px minmax(0, 1fr) 48px !important;
+    justify-items: center !important;
+    align-items: center !important;
+    align-content: stretch !important;
+    gap: 5px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .room-board-panel > .room-opponent-strip { grid-row: 1 !important; }
+  .room-board-panel > .board-with-evaluation {
+    grid-row: 2 !important;
+    width: min(100%, calc(100dvh - 150px), 760px) !important;
+    max-width: min(100%, calc(100dvh - 150px), 760px) !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    flex: none !important;
+    align-self: center !important;
+    justify-self: center !important;
+    margin: 0 auto !important;
+  }
+  .room-board-panel > .board-with-evaluation .board-and-score {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+  }
+  .room-board-panel > .board-with-evaluation .chessboard {
+    display: grid !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  .room-board-panel > .room-own-strip { grid-row: 3 !important; }
+  .room-board-panel > .room-opponent-strip,
+  .room-board-panel > .room-own-strip {
+    display: flex !important;
+    align-items: center !important;
+    width: min(100%, 760px) !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    margin: 0 auto !important;
+    padding: 0 8px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .room-board-panel .room-player-strip .player-row {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    gap: 9px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .room-board-panel .room-player-strip .match-avatar {
+    width: 38px !important;
+    height: 38px !important;
+    flex: 0 0 38px !important;
+  }
+  .room-board-panel .room-player-strip .match-player-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .room-board-panel .room-player-strip .match-player-name {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+  .room-board-panel .room-player-strip .match-player-name>b {
+    display: block !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    overflow-wrap: normal !important;
+  }
+  .room-board-panel .room-player-strip .match-player-copy>small {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .room-board-panel .room-player-strip .match-player-cosmetics,
+  .room-board-panel .room-player-strip .match-membership-badge,
+  .room-board-panel .room-player-strip .online-dot { display: none !important; }
+  .room-board-panel .room-player-strip .room-clock {
+    flex: 0 0 88px !important;
+    min-width: 88px !important;
+    margin-left: auto !important;
+    padding: 4px 8px !important;
+    text-align: center !important;
+  }
+  .room-board-panel .room-player-strip .room-clock strong { font-size: 22px !important; }
+  .room-board-panel > .material-scoreboard,
+  .room-board-panel > .board-footer { display: none !important; }
+  .room-game-info {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    align-self: stretch !important;
+  }
+  .room-game-info .room-move-list {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+}
