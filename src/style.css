@@ -1850,3 +1850,51 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     margin: 2px auto 0 !important;
   }
 }
+
+/* Keep both player rows inside the visible match area; reserve the bottom row explicitly. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  .room-game-layout {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: visible !important;
+    align-items: stretch !important;
+  }
+  .room-board-panel {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: 48px minmax(0,1fr) auto 48px 0 !important;
+    align-content: stretch !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    gap: 4px !important;
+    overflow: visible !important;
+  }
+  .room-board-panel > .room-opponent-strip { grid-row: 1 !important; }
+  .room-board-panel > .board-with-evaluation {
+    grid-row: 2 !important;
+    width: min(100%, 54dvh, 560px) !important;
+    max-width: min(100%, 54dvh, 560px) !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    align-self: center !important;
+    justify-self: center !important;
+  }
+  .room-board-panel > .material-scoreboard { grid-row: 3 !important; }
+  .room-board-panel > .room-own-strip {
+    grid-row: 4 !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 2 !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    align-self: center !important;
+  }
+  .room-board-panel > .board-footer { display: none !important; }
+}
