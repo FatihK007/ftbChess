@@ -1051,6 +1051,11 @@ function App() {
         const move={from:r.lastMoveFrom,to:r.lastMoveTo,piece:r.lastMovePiece,color:r.lastMoveColor,promotion:r.lastMovePromotion||undefined,san:r.lastMove||""};
         animatePieceMove(move);
       }
+      const roomPositionChanged=!!(previousRoom?.fen&&r.fen&&previousRoom.fen!==r.fen);
+      if(roomPositionChanged){
+        setRoomPlanArrows([]);
+        roomPlanDragRef.current=null;
+      }
       roomRef.current=r;
       setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
       if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);
