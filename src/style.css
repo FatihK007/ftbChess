@@ -2824,6 +2824,20 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     border: 0 !important;
     background: transparent !important;
   }
+  .room-board-panel > .room-own-strip .player-row,
+  .room-board-panel > .room-own-strip .match-player-row {
+    justify-content: flex-start !important;
+    align-items: center !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    text-align: left !important;
+  }
+  .room-board-panel > .room-own-strip .match-player-copy {
+    align-items: flex-start !important;
+    justify-content: center !important;
+    text-align: left !important;
+    margin-left: 0 !important;
+  }
   .room-board-panel .room-player-strip .match-avatar {
     width: 34px !important;
     height: 34px !important;
