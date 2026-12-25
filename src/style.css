@@ -1203,190 +1203,112 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
 
 
 
-/* One coherent tablet-landscape layout: fit the viewport and keep a large centered board. */
+/* Tablet landscape: compact player bars + large square board, all inside the visible app viewport. */
 @media (min-width: 981px) and (max-height: 1100px) {
-  body:has(.room-game-layout) {
-    overflow: hidden !important;
-  }
-  body:has(.room-game-layout) .sidebar {
-    width: 200px !important;
-  }
+  body:has(.room-game-layout) { overflow: hidden !important; }
+  body:has(.room-game-layout) .sidebar { width: 200px !important; }
   body:has(.room-game-layout) .main-content {
     margin-left: 200px !important;
     width: calc(100% - 200px) !important;
     max-width: none !important;
     height: 100dvh !important;
     min-height: 0 !important;
-    padding: 10px 14px !important;
+    padding: 8px 14px !important;
     overflow: hidden !important;
   }
   body:has(.room-game-layout) .page {
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
+    width: 100% !important; height: 100% !important; min-height: 0 !important;
+    padding: 0 !important; overflow: hidden !important;
   }
   .room-game-layout {
     display: grid !important;
-    width: 100% !important;
-    max-width: none !important;
-    height: calc(100dvh - 20px) !important;
-    min-height: 0 !important;
-    max-height: calc(100dvh - 20px) !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    grid-template-columns: minmax(0, 1fr) minmax(290px, 320px) !important;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 320px) !important;
     gap: 14px !important;
-    align-items: center !important;
+    width: 100% !important; max-width: none !important;
+    height: calc(100dvh - 16px) !important;
+    min-height: 0 !important; max-height: calc(100dvh - 16px) !important;
+    margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+    align-items: stretch !important;
   }
   .room-board-panel {
     display: grid !important;
-    grid-template-rows: 64px minmax(0, 1fr) auto 64px 16px !important;
-    justify-items: stretch !important;
-    align-items: center !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    max-height: 100% !important;
-    gap: 4px !important;
-    padding: 0 !important;
-    overflow: hidden !important;
+    grid-template-rows: 48px minmax(0, 1fr) auto 48px 0px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-items: center !important; align-items: center !important;
+    gap: 3px !important;
+    width: 100% !important; height: 100% !important;
+    min-width: 0 !important; min-height: 0 !important; max-height: 100% !important;
+    padding: 0 !important; overflow: hidden !important;
   }
   .room-board-panel .room-opponent-strip { grid-row: 1 !important; }
+  .room-board-panel .board-with-evaluation {
+    grid-row: 2 !important;
+    width: min(100%, calc(100dvh - 132px), 680px) !important;
+    max-width: min(100%, calc(100dvh - 132px), 680px) !important;
+    min-width: 0 !important; min-height: 0 !important;
+    height: auto !important; max-height: none !important;
+    flex: none !important; justify-self: center !important; align-self: center !important;
+    margin: 0 auto !important; gap: 6px !important;
+  }
+  .room-board-panel .board-and-score {
+    flex: 1 1 0 !important; width: 100% !important; min-width: 0 !important;
+    max-height: none !important; overflow: visible !important;
+  }
+  .room-board-panel .board-with-evaluation .chessboard {
+    width: 100% !important; height: auto !important; max-width: none !important;
+    max-height: none !important; aspect-ratio: 1 / 1 !important;
+  }
+  .room-board-panel .evaluation-bar { flex: 0 0 7px !important; width: 7px !important; }
+  .room-board-panel .evaluation-caption { padding-top: 1px !important; font-size: 8px !important; }
+  .room-board-panel .material-scoreboard {
+    grid-row: 3 !important; width: min(100%, 680px) !important;
+    margin: 0 auto !important; padding: 0 !important; gap: 2px !important;
+  }
+  .room-board-panel .material-score { padding: 2px 5px !important; }
+  .room-board-panel .material-difference { font-size: 9px !important; line-height: 1 !important; }
+  .room-board-panel .material-legend { display: none !important; }
   .room-board-panel .room-own-strip { grid-row: 4 !important; }
+  .room-board-panel .board-footer { display: none !important; }
   .room-board-panel .room-player-strip {
-    display: flex !important;
+    display: flex !important; align-items: center !important;
     width: min(100%, 680px) !important;
-    height: 64px !important;
-    min-height: 64px !important;
-    max-height: 64px !important;
-    flex: none !important;
-    margin: 0 auto !important;
-    padding: 3px 4px !important;
-    gap: 8px !important;
+    height: 48px !important; min-height: 48px !important; max-height: 48px !important;
+    margin: 0 auto !important; padding: 1px 4px !important; gap: 6px !important;
     overflow: visible !important;
   }
   .room-board-panel .room-player-strip .player-row {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    padding: 2px 0 !important;
+    display: flex !important; flex: 1 1 0 !important;
+    min-width: 0 !important; max-width: none !important; padding: 0 !important;
   }
   .room-board-panel .room-player-strip .match-avatar {
-    width: 42px !important;
-    height: 42px !important;
-    flex: 0 0 42px !important;
+    width: 36px !important; height: 36px !important; flex: 0 0 36px !important;
   }
   .room-board-panel .room-player-strip .match-player-copy {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    max-width: none !important;
+    flex: 1 1 auto !important; min-width: 0 !important; max-width: none !important;
     overflow: visible !important;
   }
   .room-board-panel .room-player-strip .match-player-name {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    min-width: 0 !important;
-    white-space: normal !important;
-    overflow: visible !important;
+    display: flex !important; flex-wrap: wrap !important;
+    min-width: 0 !important; max-width: 100% !important;
+    white-space: normal !important; overflow: visible !important; line-height: 1.1 !important;
   }
   .room-board-panel .room-player-strip .match-player-name>b {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    overflow-wrap: anywhere !important;
-    font-size: 13px !important;
+    display: block !important; min-width: 0 !important; max-width: 100% !important;
+    white-space: normal !important; overflow: visible !important;
+    text-overflow: clip !important; overflow-wrap: anywhere !important;
+    word-break: break-word !important; font-size: 12px !important;
   }
+  .room-board-panel .room-player-strip .match-membership-badge { font-size: 9px !important; }
   .room-board-panel .room-player-strip .room-clock {
-    flex: 0 0 96px !important;
-    min-width: 96px !important;
-    padding: 5px 6px !important;
+    flex: 0 0 82px !important; min-width: 82px !important;
+    padding: 3px 5px !important; text-align: center !important;
   }
-  .room-board-panel .room-player-strip .room-clock strong { font-size: 21px !important; }
-  .room-board-panel .board-with-evaluation {
-    grid-row: 2 !important;
-    display: flex !important;
-    width: min(100%, 620px, calc(100dvh - 230px)) !important;
-    max-width: min(100%, 620px, calc(100dvh - 230px)) !important;
-    min-width: 0 !important;
-    max-height: none !important;
-    height: auto !important;
-    flex: none !important;
-    justify-self: center !important;
-    align-self: center !important;
-    margin: 0 auto !important;
-    gap: 7px !important;
-  }
-  .room-board-panel .board-and-score {
-    flex: 1 1 0 !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-  .room-board-panel .board-with-evaluation .chessboard {
-    width: 100% !important;
-    max-width: none !important;
-    height: auto !important;
-    max-height: none !important;
-    aspect-ratio: 1 / 1 !important;
-  }
-  .room-board-panel .evaluation-bar { flex: 0 0 8px !important; width: 8px !important; }
-  .room-board-panel .evaluation-caption { padding-top: 2px !important; font-size: 9px !important; }
-  .room-board-panel .material-scoreboard {
-    grid-row: 3 !important;
-    width: min(100%, 680px) !important;
-    margin: 0 auto !important;
-    padding: 1px 0 !important;
-    gap: 2px !important;
-  }
-  .room-board-panel .material-score { padding: 3px 6px !important; }
-  .room-board-panel .material-difference { font-size: 10px !important; line-height: 1 !important; }
-  .room-board-panel .material-legend { font-size: 8px !important; line-height: 1 !important; }
-  .room-board-panel .board-footer {
-    grid-row: 5 !important;
-    width: min(100%, 680px) !important;
-    padding: 0 !important;
-    margin: 0 auto !important;
-    font-size: 9px !important;
-  }
+  .room-board-panel .room-player-strip .room-clock strong { font-size: 19px !important; }
   .room-game-info {
-    width: 100% !important;
-    height: calc(100dvh - 24px) !important;
-    min-height: 0 !important;
-    max-height: calc(100dvh - 24px) !important;
-    overflow: hidden !important;
-    align-self: center !important;
+    width: 100% !important; height: calc(100dvh - 16px) !important;
+    min-height: 0 !important; max-height: calc(100dvh - 16px) !important;
+    overflow: hidden !important; align-self: stretch !important;
   }
-  .room-game-info .room-side-nav { height: 50px !important; flex: 0 0 50px !important; }
-  .room-game-info .room-bottom-actions { flex: 0 0 auto !important; padding: 8px !important; }
-}
-
-/* Player identity rows must have room for full usernames and badges. */
-@media (min-width: 981px) and (max-height: 1100px) {
-  .room-board-panel .room-player-strip .player-row {
-    max-width: none !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-  }
-  .room-board-panel .room-player-strip .match-player-copy {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    min-width: 0 !important;
-    overflow: visible !important;
-  }
-  .room-board-panel .room-player-strip .match-player-name>b {
-    display: block !important;
-    max-width: 100% !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-    line-height: 1.2 !important;
-  }
-  .room-board-panel .room-player-strip .match-player-copy>small {
-    white-space: normal !important;
-  }
+  .room-game-info .room-side-nav { height: 48px !important; flex: 0 0 48px !important; }
+  .room-game-info .room-bottom-actions { flex: 0 0 auto !important; padding: 7px !important; }
 }
