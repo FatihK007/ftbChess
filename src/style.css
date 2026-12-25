@@ -2884,3 +2884,41 @@ body:has(.room-game-layout) .topbar h1{font-size:18px}
     white-space: nowrap !important;
   }
 }
+
+
+/* Larger, bolder chess pieces across every board theme and piece pack. */
+.chessboard .square > .white-piece,
+.chessboard .square > .black-piece {
+  display: block !important;
+  font-family: "DejaVu Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", serif !important;
+  font-size: clamp(38px, 8.2vh, 82px) !important;
+  font-weight: 900 !important;
+  line-height: .98 !important;
+  transform: scale(1.12) !important;
+  transform-origin: center !important;
+  -webkit-text-stroke: .45px currentColor;
+  paint-order: stroke fill;
+}
+.chessboard .square:hover > .white-piece,
+.chessboard .square:hover > .black-piece {
+  transform: scale(1.16) translateY(-1px) !important;
+}
+.chessboard .square {
+  display: grid !important;
+  place-items: center !important;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  .room-board-panel > .board-with-evaluation {
+    width: min(100%, calc(100dvh - 145px), 760px) !important;
+    max-width: min(100%, calc(100dvh - 145px), 760px) !important;
+    margin-left: 4px !important;
+  }
+  .room-board-panel > .board-with-evaluation .chessboard {
+    width: 100% !important;
+  }
+  .room-board-panel .room-player-strip .match-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    flex-basis: 40px !important;
+  }
+}
