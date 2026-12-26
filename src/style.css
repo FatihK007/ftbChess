@@ -3671,3 +3671,34 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 .bot-mood-smug .bot-pawn-smile{left:39%;width:28%;height:12%;transform:rotate(-9deg);border-radius:0 0 12px 0}
 @keyframes bot-pawn-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.bot-pawn-face,.bot-pawn-eye{animation:none}}
+
+
+/* Tablet landscape fix: keep the room panel in its grid column, never overlay the board. */
+@media (min-width: 981px) and (max-height: 1100px) {
+  body:has(.room-game-layout) .room-game-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 350px) !important;
+    column-gap: clamp(12px, 1.5vw, 24px) !important;
+    justify-content: stretch !important;
+    align-items: stretch !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  body:has(.room-game-layout) .room-game-info {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    grid-column: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 350px !important;
+    justify-self: stretch !important;
+    margin: 0 !important;
+  }
+  body:has(.room-game-layout) .room-board-panel {
+    grid-column: 1 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
