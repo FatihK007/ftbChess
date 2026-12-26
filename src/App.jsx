@@ -631,7 +631,7 @@ function App() {
         try{
           const copy=new Chess(fen);
           const move=copy.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});
-          if(move) bestMove=move.san;
+          if(move) bestMove=formatChessMove(move.san);
         }catch{}
       }
     }
@@ -647,7 +647,7 @@ function App() {
       try{
         const move=position.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});
         if(!move) break;
-        movesOut.push(move.san);
+        movesOut.push(formatChessMove(move.san));
       }catch{break;}
     }
     return movesOut;
@@ -686,11 +686,11 @@ function App() {
     const central=legal.find(move=>["e4","d4","e5","d5","Nf3","Nc3","Nf6","Nc6"].includes(move.san));
     const candidate=checking[0]||captures[0]||central||legal[0];
     const balanceText=Math.abs(balance)<1?"Taş dengesi eşit.":balance>0?"Beyaz yaklaşık "+balance+" puan önde.":"Siyah yaklaşık "+Math.abs(balance)+" puan önde.";
-    if(position.isCheck())return "Öncelik şah tehdidinden çıkmak. "+legal.length+" yasal savunma hamlesi var. "+(candidate?"İlk incelenecek seçenek: "+candidate.san+". ":"")+balanceText+" Stockfish daha derin hesabı sürdürüyor.";
-    if(preset==="threat")return (checking.length?"Rakibin şahına karşı kontrol edilebilecek "+checking.length+" şah hamlesi var. ":"Şu anda doğrudan şah tehdidi yok. ")+(captures.length?"Dikkat çeken taş alma: "+captures[0].san+". ":"") + balanceText;
+    if(position.isCheck())return "Öncelik şah tehdidinden çıkmak. "+legal.length+" yasal savunma hamlesi var. "+(candidate?"İlk incelenecek seçenek: "+formatChessMove(candidate.san)+". ":"")+balanceText+" Stockfish daha derin hesabı sürdürüyor.";
+    if(preset==="threat")return (checking.length?"Rakibin şahına karşı kontrol edilebilecek "+checking.length+" şah hamlesi var. ":"Şu anda doğrudan şah tehdidi yok. ")+(captures.length?"Dikkat çeken taş alma: "+formatChessMove(captures[0].san)+". ":"") + balanceText;
     if(preset==="best")return "Hızlı ilk bakış: "+(candidate?candidate.san:"yasal hamle bulunamadı")+". "+(checking.length?"Bu konumda şah tehdidi de oluşturulabiliyor. ":"") + balanceText;
-    if(preset==="plan")return "Önce taş güvenliğini ve merkez kareleri kontrol et. "+(candidate?"İncelenecek ilk hamle: "+candidate.san+". ":"")+balanceText;
-    return "İlk değerlendirme: "+balanceText+" "+(candidate?"İncelenecek hamle: "+candidate.san+". ":"")+"Bu hızlı ön bakış; Stockfish'in hesabı birazdan bunu netleştirecek.";
+    if(preset==="plan")return "Önce taş güvenliğini ve merkez kareleri kontrol et. "+(candidate?"İncelenecek ilk hamle: "+formatChessMove(candidate.san)+". ":"")+balanceText;
+    return "İlk değerlendirme: "+balanceText+" "+(candidate?"İncelenecek hamle: "+formatChessMove(candidate.san)+". ":"")+"Bu hızlı ön bakış; Stockfish'in hesabı birazdan bunu netleştirecek.";
   }
   function updateCoachReply(requestId,answer){
     setCoachMessage(answer);
