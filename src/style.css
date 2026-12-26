@@ -3460,3 +3460,94 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
   .auth-field input{min-height:42px}
   .auth-footnote{margin-top:12px;padding-top:10px}
 }
+
+
+/* Bot persona portraits: keep every character's face visible at tablet sizes. */
+.bot-persona-card{min-width:0;overflow:visible}
+.bot-card-head,.coach-card-head{min-width:0}
+.bot-profile-avatar{
+  position:relative!important;display:grid!important;place-items:center!important;
+  width:clamp(68px,8vw,104px)!important;height:clamp(68px,8vw,104px)!important;
+  min-width:68px!important;min-height:68px!important;flex:0 0 auto!important;
+  border-radius:22px!important;overflow:visible!important;
+  background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--bot-accent) 34%,#27354b),#101a2a 72%)!important;
+  border:1px solid color-mix(in srgb,var(--bot-accent) 58%,#526078)!important;
+  box-shadow:inset 0 1px 0 #ffffff25,0 8px 20px #0005!important;
+}
+.bot-face{position:relative;width:66%;height:66%;border-radius:48% 48% 43% 43%;background:linear-gradient(145deg,color-mix(in srgb,var(--bot-accent) 72%,#fff),var(--bot-accent) 58%,#27354a);border:2px solid color-mix(in srgb,var(--bot-accent) 80%,#fff);box-shadow:inset 0 -7px 10px #0005,0 4px 8px #0006}
+.bot-eye{position:absolute;top:39%;width:9px;height:11px;border-radius:50%;background:#101827;box-shadow:0 0 0 2px #ffffffb0}
+.bot-eye-left{left:25%}.bot-eye-right{right:25%}
+.bot-brow{position:absolute;top:27%;width:17px;height:4px;border-radius:8px;background:#172033}
+.bot-brow-left{left:17%;transform:rotate(-10deg)}.bot-brow-right{right:17%;transform:rotate(10deg)}
+.bot-mouth{position:absolute;left:40%;top:61%;width:20%;height:9px;border-bottom:3px solid #172033;border-radius:0 0 12px 12px}
+.bot-cheek{position:absolute;top:57%;width:10px;height:6px;border-radius:50%;background:#f18c9b99}
+.bot-cheek-left{left:12%}.bot-cheek-right{right:12%}
+.bot-avatar-glow{position:absolute;inset:-5px;border-radius:25px;border:1px solid color-mix(in srgb,var(--bot-accent) 28%,transparent);pointer-events:none}
+.bot-avatar-fox .bot-face{border-radius:42% 42% 48% 48%;background:linear-gradient(145deg,#ffc27a,#d86c37 62%,#743a32)}
+.fox-ear{position:absolute;top:-22%;width:32%;height:42%;background:#d8793e;border:2px solid #ffd0a1;z-index:-1;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.fox-ear-left{left:4%;transform:rotate(-12deg)}.fox-ear-right{right:4%;transform:rotate(12deg)}
+.fox-ear-inner{position:absolute;top:-12%;width:15%;height:25%;background:#ffb5a3;z-index:1;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.fox-ear-inner-left{left:13%}.fox-ear-inner-right{right:13%}
+.fox-muzzle{position:absolute;left:29%;bottom:10%;width:42%;height:27%;border-radius:45%;background:#ffe1bd}
+.fox-nose{position:absolute;left:46%;bottom:25%;width:8px;height:6px;border-radius:50%;background:#38232b;z-index:2}
+.bot-avatar-horse .bot-face{border-radius:48% 48% 36% 36%;background:linear-gradient(145deg,#a8c6e6,#47769d 65%,#24364c)}
+.bot-avatar-king .bot-face{border-radius:40% 40% 45% 45%;background:linear-gradient(145deg,#d9c5ff,#8062b4 65%,#35254d)}
+.bot-avatar-king .bot-face:before{content:"";position:absolute;left:35%;top:-28%;width:30%;height:34%;background:#d7c18a;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bot-avatar-ghost .bot-face{border-radius:48% 48% 35% 35%;background:linear-gradient(145deg,#b6f4e8,#4b9e9a 65%,#214c59)}
+.bot-avatar-ghost .bot-face:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#d9fff01c}
+.bot-pawn-face{position:relative;width:68%;height:78%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:drop-shadow(0 4px 4px #0008)}
+.bot-pawn-head{position:relative;width:54%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#fff,#c5d0df 62%,#75849a);border:2px solid #edf3fa;display:block;z-index:2}
+.bot-pawn-neck{width:31%;height:13%;background:linear-gradient(90deg,#aab8c9,#f3f6fa,#8190a4);margin-top:-2px}
+.bot-pawn-body{width:82%;height:42%;border-radius:45% 45% 18% 18%;background:linear-gradient(100deg,#8292a8,#f2f5fa 45%,#75859a);border:2px solid #e7edf5}
+.bot-pawn-eye{position:absolute;top:38%;width:4px;height:6px;border-radius:50%;background:#182235}
+.bot-pawn-eye.left{left:27%}.bot-pawn-eye.right{right:27%}
+.bot-pawn-smile{position:absolute;left:34%;top:56%;width:32%;height:16%;border-bottom:2px solid #182235;border-radius:0 0 10px 10px}
+.coach-card-body{grid-template-columns:clamp(68px,8vw,104px) minmax(0,1fr)!important;gap:12px!important;align-items:center!important}
+.coach-bubble{min-width:0}
+.coach-bubble p{overflow-wrap:anywhere}
+@media(max-width:1100px){
+  .bot-profile-avatar{width:76px!important;height:76px!important}
+  .coach-card-body{grid-template-columns:76px minmax(0,1fr)!important}
+}
+@media(max-width:700px){
+  .bot-profile-avatar{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important}
+  .coach-card-body{grid-template-columns:68px minmax(0,1fr)!important;gap:9px!important}
+  .coach-bubble{padding:10px!important}
+  .coach-bubble p{font-size:12px!important}
+}
+
+/* Tablet online room: fit board and controls side-by-side without covering the clock/tabs. */
+@media (min-width:701px) and (max-width:1200px) {
+  html[data-device="tablet"] body:has(.room-game-layout) .main-content{
+    padding-left:10px!important;padding-right:10px!important;
+  }
+  html[data-device="tablet"] .room-game-layout{
+    grid-template-columns:minmax(0,1fr) minmax(270px,34%)!important;
+    gap:10px!important;align-items:start!important;overflow:visible!important;
+  }
+  html[data-device="tablet"] .room-board-panel{
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:flex-start!important;gap:7px!important;height:auto!important;
+    min-height:0!important;overflow:visible!important;padding:7px!important;
+  }
+  html[data-device="tablet"] .room-board-panel>.board-with-evaluation{
+    width:min(100%,calc(100dvh - 220px))!important;max-width:100%!important;
+    height:auto!important;margin:0 auto!important;
+  }
+  html[data-device="tablet"] .room-board-panel>.room-opponent-strip,
+  html[data-device="tablet"] .room-board-panel>.room-own-strip{
+    width:100%!important;max-width:100%!important;height:auto!important;
+    min-height:42px!important;max-height:none!important;margin:0!important;
+  }
+  html[data-device="tablet"] .room-game-info{
+    height:auto!important;min-height:min(72dvh,720px)!important;max-height:none!important;
+    overflow:visible!important;display:flex!important;flex-direction:column!important;
+  }
+  html[data-device="tablet"] .room-game-info .room-side-nav{flex:0 0 auto!important}
+  html[data-device="tablet"] .room-game-info .room-bottom-actions{margin-top:auto!important}
+}
+@media (orientation:landscape) and (min-width:701px) and (max-width:1200px){
+  html[data-device="tablet"] .room-board-panel>.board-with-evaluation{
+    width:min(100%,calc(100dvh - 245px))!important;
+  }
+}
