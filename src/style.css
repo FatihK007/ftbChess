@@ -3462,39 +3462,160 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 }
 
 
-/* Bot persona portraits: keep every character's face visible at tablet sizes. */
-.bot-persona-card{min-width:0;overflow:visible}
-.bot-card-head,.coach-card-head{min-width:0}
-.bot-profile-avatar{
-  position:relative!important;display:grid!important;place-items:center!important;
-  width:clamp(68px,8vw,104px)!important;height:clamp(68px,8vw,104px)!important;
-  min-width:68px!important;min-height:68px!important;flex:0 0 auto!important;
-  border-radius:22px!important;overflow:visible!important;
-  background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--bot-accent) 34%,#27354b),#101a2a 72%)!important;
-  border:1px solid color-mix(in srgb,var(--bot-accent) 58%,#526078)!important;
-  box-shadow:inset 0 1px 0 #ffffff25,0 8px 20px #0005!important;
+/* Animated AI opponent portraits */
+.bot-persona-card .coach-card-body{grid-template-columns:86px minmax(0,1fr)}
+.bot-profile-avatar{--bot-accent:#8b9bb4;width:82px;height:82px;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:24px;background:radial-gradient(circle at 35% 22%,color-mix(in srgb,var(--bot-accent) 48%,#fff),color-mix(in srgb,var(--bot-accent) 24%,#101827) 68%,#0b1220);border:1px solid color-mix(in srgb,var(--bot-accent) 65%,transparent);box-shadow:0 8px 22px color-mix(in srgb,var(--bot-accent) 20%,transparent),inset 0 1px #ffffff55;animation:bot-avatar-float 3s ease-in-out infinite}
+.bot-face{width:58px;height:58px;position:relative;border-radius:48% 48% 44% 44%;background:radial-gradient(circle at 35% 25%,#fff 0%,color-mix(in srgb,var(--bot-accent) 38%,#fff) 18%,var(--bot-accent) 72%,color-mix(in srgb,var(--bot-accent) 65%,#111827));border:2px solid #ffffffa6;box-shadow:inset -5px -7px 12px #10182755,0 4px 10px #0003;animation:bot-face-breathe 2.5s ease-in-out infinite}
+.bot-eye{position:absolute;top:23px;width:6px;height:9px;border-radius:50%;background:#172033;box-shadow:0 1px 0 #fff9;animation:bot-blink 4.2s infinite}
+.bot-eye-left{left:15px}.bot-eye-right{right:15px}
+.bot-brow{position:absolute;top:16px;width:12px;height:4px;border-top:2px solid #263047;border-radius:50%}
+.bot-brow-left{left:11px;transform:rotate(-8deg)}.bot-brow-right{right:11px;transform:rotate(8deg)}
+.bot-mouth{position:absolute;left:50%;top:39px;width:15px;height:7px;transform:translateX(-50%);border-bottom:3px solid #422535;border-radius:0 0 15px 15px;transition:all .2s ease}
+.bot-cheek{position:absolute;top:36px;width:8px;height:4px;border-radius:50%;background:#ff9a9a88;filter:blur(1px)}.bot-cheek-left{left:6px}.bot-cheek-right{right:6px}
+.bot-mood-happy .bot-mouth{top:36px;height:12px;width:19px;background:#6c263d;border:2px solid #6c263d;border-top:0;border-radius:0 0 18px 18px}
+.bot-mood-happy .bot-eye{height:5px;top:25px;border-radius:8px 8px 2px 2px}
+.bot-mood-angry .bot-brow-left{top:17px;transform:rotate(24deg)}.bot-mood-angry .bot-brow-right{top:17px;transform:rotate(-24deg)}.bot-mood-angry .bot-mouth{top:39px;width:17px;height:5px;border-bottom:0;border-top:3px solid #422535;border-radius:50%}
+.bot-mood-surprised .bot-eye{top:21px;width:8px;height:12px}.bot-mood-surprised .bot-mouth{top:37px;width:9px;height:12px;border:2px solid #422535;border-radius:50%;background:#6c263d}
+.bot-mood-thinking .bot-eye-left{top:24px;transform:translateY(-3px)}.bot-mood-thinking .bot-brow-left{transform:rotate(-20deg)}.bot-mood-thinking .bot-mouth{left:55%;top:40px;width:12px;height:3px;border-bottom:3px solid #422535;border-radius:50%}
+.bot-mood-smug .bot-mouth{left:55%;top:38px;width:17px;height:5px;border-bottom:3px solid #422535;border-radius:0 0 12px 0;transform:rotate(-8deg)}
+.bot-avatar-glow{position:absolute;inset:5px;border:1px solid #ffffff24;border-radius:19px;pointer-events:none}
+@keyframes bot-avatar-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes bot-face-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes bot-blink{0%,45%,48%,100%{transform:scaleY(1)}46%,47%{transform:scaleY(.12)}}
+@media(prefers-reduced-motion:reduce){.bot-profile-avatar,.bot-face,.bot-eye{animation:none}}
+
+
+/* NeonFox gets an unmistakable fox silhouette: pointed ears, cream muzzle and nose. */
+.bot-face-fox{border-radius:46% 46% 48% 48%;z-index:1;background:radial-gradient(circle at 35% 25%,#fff3dc 0%,#f6a7e7 20%,#db72ef 65%,#8b3aa8 100%)}
+.bot-face-fox .fox-ear{position:absolute;z-index:-1;top:-15px;width:24px;height:34px;background:linear-gradient(145deg,#f4a1e8,#9d3bb9);border:2px solid #fff0f8;clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:8px 8px 3px 3px}
+.bot-face-fox .fox-ear-left{left:1px;transform:rotate(-17deg)}.bot-face-fox .fox-ear-right{right:1px;transform:rotate(17deg)}
+.bot-face-fox .fox-ear-inner{position:absolute;z-index:2;top:-5px;width:10px;height:17px;background:#ffe0f4;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bot-face-fox .fox-ear-inner-left{left:8px;transform:rotate(-17deg)}.bot-face-fox .fox-ear-inner-right{right:8px;transform:rotate(17deg)}
+.bot-face-fox .fox-muzzle{position:absolute;left:50%;top:34px;width:30px;height:19px;transform:translateX(-50%);border-radius:48% 48% 55% 55%;background:#fff0dc;box-shadow:0 1px 3px #6c315b55}
+.bot-face-fox .bot-eye{z-index:3;top:22px;background:#38213f}.bot-face-fox .bot-brow{z-index:3;top:14px;border-color:#5b285f}
+.bot-face-fox .bot-mouth{z-index:4;top:40px;width:11px;height:6px;border-bottom:2px solid #66314e}
+.bot-face-fox .fox-nose{position:absolute;z-index:5;left:50%;top:35px;width:7px;height:5px;transform:translateX(-50%);background:#54233e;border-radius:50% 50% 65% 65%}
+.bot-face-fox .bot-cheek{z-index:3;top:36px;background:#ff9bba99}
+@media(prefers-reduced-motion:reduce){.bot-face-fox .fox-ear,.bot-face-fox .fox-ear-inner{animation:none}}
+
+
+/* Distinct silhouettes for every AI opponent. */
+.bot-profile-avatar{overflow:visible}
+.bot-face{z-index:1}
+.bot-face-fox .fox-ear{z-index:2;top:-24px;width:25px;height:39px}
+.bot-face-fox .fox-ear-inner{z-index:3;top:-12px}
+.bot-face-fox .fox-muzzle{z-index:2}
+.bot-face-fox .bot-eye,.bot-face-fox .bot-brow,.bot-face-fox .fox-nose,.bot-face-fox .bot-mouth{z-index:4}
+.bot-face-owl{border-radius:48% 48% 42% 42%;background:radial-gradient(circle at 35% 25%,#e9f2ff,#899bb5 48%,#35465f 100%)}
+.bot-face-owl:before,.bot-face-owl:after{content:"";position:absolute;top:-8px;width:21px;height:25px;background:#aebbd0;border:2px solid #e8effa;clip-path:polygon(50% 0,100% 100%,0 100%);z-index:2}
+.bot-face-owl:before{left:2px;transform:rotate(-15deg)}.bot-face-owl:after{right:2px;transform:rotate(15deg)}
+.bot-face-owl .bot-eye{width:10px;height:12px;top:22px;background:#172033;border:2px solid #f7d98a}
+.bot-face-owl .bot-mouth{top:39px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid #e5a34c;border-bottom:0;border-radius:0}
+.bot-face-horse{border-radius:46% 46% 42% 42%;background:linear-gradient(135deg,#b9dfff,#4c91c7 65%,#244e79)}
+.bot-face-horse:before,.bot-face-horse:after{content:"";position:absolute;top:-12px;width:14px;height:27px;background:#4c91c7;border:2px solid #d9efff;clip-path:polygon(50% 0,100% 100%,0 100%);z-index:2}
+.bot-face-horse:before{left:7px;transform:rotate(-20deg)}.bot-face-horse:after{right:7px;transform:rotate(20deg)}
+.bot-face-horse .bot-mouth{top:37px;width:25px;height:14px;background:#d5a6a0;border:2px solid #573d50;border-radius:40% 40% 55% 55%}
+.bot-face-king{border-radius:44% 44% 48% 48%;background:radial-gradient(circle at 35% 20%,#eee5ff,#9b83d8 55%,#514078)}
+.bot-face-king:before{content:"";position:absolute;left:5px;right:5px;top:-15px;height:27px;background:linear-gradient(90deg,#e8c86b,#fff0a8,#b88c35);clip-path:polygon(0 100%,0 28%,22% 58%,50% 0,78% 58%,100% 28%,100% 100%);border:1px solid #fff0b0;z-index:3}
+.bot-face-ghost{border-radius:48% 48% 35% 35%;background:radial-gradient(circle at 35% 20%,#e6fffc,#6ec9c0 55%,#347f7b);box-shadow:inset 0 -8px 0 #d7fffa55}
+.bot-face-ghost:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;background:radial-gradient(circle at 8px 0,#6ec9c0 10px,transparent 11px) 0 0/16px 14px repeat-x;z-index:2}
+.bot-face-ghost .bot-eye{z-index:3}
+@media(prefers-reduced-motion:reduce){.bot-face-owl:before,.bot-face-owl:after,.bot-face-horse:before,.bot-face-horse:after{animation:none}}
+
+
+/* Strongly differentiated opponent silhouettes: not five recolors of one face. */
+.bot-profile-avatar{overflow:visible}
+.bot-face-owl{
+  width:54px;height:58px;border-radius:48% 48% 38% 38%;
+  background:linear-gradient(145deg,#d9e3f1 0%,#8194b0 48%,#35445d 100%);
+  box-shadow:inset 0 -10px 0 #25344b,0 4px 10px #0005;
 }
-.bot-face{position:relative;width:66%;height:66%;border-radius:48% 48% 43% 43%;background:linear-gradient(145deg,color-mix(in srgb,var(--bot-accent) 72%,#fff),var(--bot-accent) 58%,#27354a);border:2px solid color-mix(in srgb,var(--bot-accent) 80%,#fff);box-shadow:inset 0 -7px 10px #0005,0 4px 8px #0006}
-.bot-eye{position:absolute;top:39%;width:9px;height:11px;border-radius:50%;background:#101827;box-shadow:0 0 0 2px #ffffffb0}
-.bot-eye-left{left:25%}.bot-eye-right{right:25%}
-.bot-brow{position:absolute;top:27%;width:17px;height:4px;border-radius:8px;background:#172033}
-.bot-brow-left{left:17%;transform:rotate(-10deg)}.bot-brow-right{right:17%;transform:rotate(10deg)}
-.bot-mouth{position:absolute;left:40%;top:61%;width:20%;height:9px;border-bottom:3px solid #172033;border-radius:0 0 12px 12px}
-.bot-cheek{position:absolute;top:57%;width:10px;height:6px;border-radius:50%;background:#f18c9b99}
-.bot-cheek-left{left:12%}.bot-cheek-right{right:12%}
-.bot-avatar-glow{position:absolute;inset:-5px;border-radius:25px;border:1px solid color-mix(in srgb,var(--bot-accent) 28%,transparent);pointer-events:none}
-.bot-avatar-fox .bot-face{border-radius:42% 42% 48% 48%;background:linear-gradient(145deg,#ffc27a,#d86c37 62%,#743a32)}
-.fox-ear{position:absolute;top:-22%;width:32%;height:42%;background:#d8793e;border:2px solid #ffd0a1;z-index:-1;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.fox-ear-left{left:4%;transform:rotate(-12deg)}.fox-ear-right{right:4%;transform:rotate(12deg)}
-.fox-ear-inner{position:absolute;top:-12%;width:15%;height:25%;background:#ffb5a3;z-index:1;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.fox-ear-inner-left{left:13%}.fox-ear-inner-right{right:13%}
-.fox-muzzle{position:absolute;left:29%;bottom:10%;width:42%;height:27%;border-radius:45%;background:#ffe1bd}
-.fox-nose{position:absolute;left:46%;bottom:25%;width:8px;height:6px;border-radius:50%;background:#38232b;z-index:2}
-.bot-avatar-horse .bot-face{border-radius:48% 48% 36% 36%;background:linear-gradient(145deg,#a8c6e6,#47769d 65%,#24364c)}
-.bot-avatar-king .bot-face{border-radius:40% 40% 45% 45%;background:linear-gradient(145deg,#d9c5ff,#8062b4 65%,#35254d)}
-.bot-avatar-king .bot-face:before{content:"";position:absolute;left:35%;top:-28%;width:30%;height:34%;background:#d7c18a;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.bot-avatar-ghost .bot-face{border-radius:48% 48% 35% 35%;background:linear-gradient(145deg,#b6f4e8,#4b9e9a 65%,#214c59)}
-.bot-avatar-ghost .bot-face:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#d9fff01c}
+.bot-face-owl:before,.bot-face-owl:after{
+  content:"";position:absolute;top:-17px;width:25px;height:35px;
+  background:linear-gradient(145deg,#cbd8e9,#536783);
+  clip-path:polygon(50% 0,100% 100%,0 100%);z-index:3;
+}
+.bot-face-owl:before{left:-1px;transform:rotate(-12deg)}
+.bot-face-owl:after{right:-1px;transform:rotate(12deg)}
+.bot-face-owl .bot-eye{top:23px;width:12px;height:13px;border:3px solid #f6d78b;background:#152338}
+.bot-face-owl .bot-mouth{top:39px;width:0;height:0;border:6px solid transparent;border-top:9px solid #e8a13d;border-bottom:0;border-radius:0}
+
+.bot-face-fox{
+  width:57px;height:49px;margin-top:10px;border-radius:45% 45% 48% 48%;
+  background:linear-gradient(145deg,#ffd18a 0%,#f18a36 58%,#a94725 100%);
+}
+.bot-face-fox:before,.bot-face-fox:after{
+  content:"";position:absolute;top:-28px;width:26px;height:42px;
+  background:linear-gradient(145deg,#ffce80,#d95d2d);
+  clip-path:polygon(50% 0,100% 100%,0 100%);z-index:3;
+}
+.bot-face-fox:before{left:0;transform:rotate(-13deg)}
+.bot-face-fox:after{right:0;transform:rotate(13deg)}
+.bot-face-fox .fox-ear,.bot-face-fox .fox-ear-inner{display:none}
+.bot-face-fox .fox-muzzle{top:30px;width:33px;height:19px;background:#fff0d8;z-index:3}
+.bot-face-fox .fox-nose{top:31px;z-index:5}
+.bot-face-fox .bot-eye{z-index:4;top:19px}
+.bot-face-fox .bot-brow{z-index:4;top:12px}
+.bot-face-fox .bot-mouth{z-index:5;top:39px}
+
+.bot-face-horse{
+  width:48px;height:60px;margin-top:4px;border-radius:48% 48% 35% 35%;
+  background:linear-gradient(145deg,#d9eaff,#679dcc 55%,#24466e);
+  transform:rotate(-7deg);
+}
+.bot-face-horse:before{
+  content:"";position:absolute;left:-13px;top:-7px;width:30px;height:48px;
+  background:linear-gradient(160deg,#49a4e9,#16446f);
+  clip-path:polygon(100% 0,75% 35%,100% 48%,65% 100%,20% 75%,0 40%,35% 10%);
+  z-index:3;
+}
+.bot-face-horse:after{
+  content:"";position:absolute;right:1px;top:-16px;width:17px;height:27px;
+  background:#3978aa;clip-path:polygon(50% 0,100% 100%,0 100%);z-index:3;
+}
+.bot-face-horse .bot-eye{top:25px;z-index:4}
+.bot-face-horse .bot-eye-right{right:9px}
+.bot-face-horse .bot-eye-left{left:12px}
+.bot-face-horse .bot-mouth{top:43px;left:58%;width:25px;height:12px;background:#c7d9e8;border:2px solid #24466e;border-radius:30% 50% 50% 30%;z-index:4}
+
+.bot-face-king{
+  width:57px;height:60px;border-radius:42% 42% 30% 30%;
+  background:linear-gradient(145deg,#48405e,#171421 65%,#090812);
+  border:2px solid #b7a1ec;
+  box-shadow:inset 0 -10px 0 #0a0810,0 0 14px #9b83d866;
+}
+.bot-face-king:before{
+  content:"";position:absolute;left:-7px;right:-7px;top:-18px;height:29px;
+  background:linear-gradient(90deg,#8d6725,#ffe18a 48%,#9d702b);
+  clip-path:polygon(0 100%,5% 20%,28% 60%,50% 0,72% 60%,95% 20%,100% 100%);
+  border-bottom:3px solid #ffe9a5;z-index:4;
+}
+.bot-face-king:after{
+  content:"";position:absolute;left:-10px;right:-10px;bottom:-5px;height:20px;
+  background:linear-gradient(90deg,#211a31,#77649e,#211a31);
+  clip-path:polygon(0 100%,12% 0,30% 45%,50% 10%,70% 45%,88% 0,100% 100%);z-index:2;
+}
+.bot-face-king .bot-eye{background:#ff4b54;box-shadow:0 0 8px #ff334f;width:8px;height:6px;top:25px;z-index:5}
+.bot-face-king .bot-brow{border-color:#1b101e;z-index:5}
+.bot-face-king .bot-mouth{z-index:5;border-color:#a94b60}
+
+.bot-face-ghost{
+  width:57px;height:63px;margin-top:-4px;border-radius:48% 48% 12% 12%;
+  background:linear-gradient(145deg,#d9ffff,#72d6d0 55%,#287c82);
+  clip-path:polygon(50% 0,88% 12%,100% 45%,100% 100%,78% 86%,60% 100%,40% 86%,20% 100%,0 86%,0 45%,12% 12%);
+  box-shadow:0 0 18px #6ec9c0aa;
+}
+.bot-face-ghost:before{
+  content:"";position:absolute;inset:7px 8px 9px;border:2px solid #efffff99;
+  border-radius:50% 50% 15% 15%;pointer-events:none;
+}
+.bot-face-ghost:after{display:none}
+.bot-face-ghost .bot-eye{top:25px;width:8px;height:11px;background:#073b52;z-index:4}
+.bot-face-ghost .bot-mouth{top:42px;width:9px;height:9px;border:2px solid #073b52;border-radius:50%;z-index:4}
+.bot-face-ghost .bot-cheek{display:none}
+@media(prefers-reduced-motion:reduce){.bot-face-horse{transform:none}}
+
+/* Piyon Ali'nin özgün piyon avatarı */
 .bot-pawn-face{position:relative;width:68%;height:78%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:drop-shadow(0 4px 4px #0008)}
 .bot-pawn-head{position:relative;width:54%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#fff,#c5d0df 62%,#75849a);border:2px solid #edf3fa;display:block;z-index:2}
 .bot-pawn-neck{width:31%;height:13%;background:linear-gradient(90deg,#aab8c9,#f3f6fa,#8190a4);margin-top:-2px}
@@ -3502,19 +3623,7 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 .bot-pawn-eye{position:absolute;top:38%;width:4px;height:6px;border-radius:50%;background:#182235}
 .bot-pawn-eye.left{left:27%}.bot-pawn-eye.right{right:27%}
 .bot-pawn-smile{position:absolute;left:34%;top:56%;width:32%;height:16%;border-bottom:2px solid #182235;border-radius:0 0 10px 10px}
-.coach-card-body{grid-template-columns:clamp(68px,8vw,104px) minmax(0,1fr)!important;gap:12px!important;align-items:center!important}
-.coach-bubble{min-width:0}
-.coach-bubble p{overflow-wrap:anywhere}
-@media(max-width:1100px){
-  .bot-profile-avatar{width:76px!important;height:76px!important}
-  .coach-card-body{grid-template-columns:76px minmax(0,1fr)!important}
-}
-@media(max-width:700px){
-  .bot-profile-avatar{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important}
-  .coach-card-body{grid-template-columns:68px minmax(0,1fr)!important;gap:9px!important}
-  .coach-bubble{padding:10px!important}
-  .coach-bubble p{font-size:12px!important}
-}
+
 
 /* Tablet online room: fit board and controls side-by-side without covering the clock/tabs. */
 @media (min-width:701px) and (max-width:1200px) {
