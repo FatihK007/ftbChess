@@ -550,7 +550,7 @@ function App() {
   },[]);
   useEffect(()=>{
     if(page!=="room"||room?.status!=="playing"||!room?.clock?.running) return;
-    const timer=window.setInterval(()=>setClockNow(Date.now()),250);
+    const timer=window.setInterval(()=>setClockNow(Date.now()),1000);
     return ()=>window.clearInterval(timer);
   },[page,room?.status,room?.clock?.running,room?.clock?.turnStartedAt]);
   useEffect(()=>{
