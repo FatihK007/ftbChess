@@ -3551,3 +3551,52 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
     width:min(100%,calc(100dvh - 245px))!important;
   }
 }
+
+
+/* Tablet and compact desktop corrections for bot portraits and online rooms. */
+@media (min-width:701px) and (max-width:1200px){
+  .main-content{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+  .room-game-layout{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    grid-template-columns:minmax(0,1fr) minmax(245px,31%)!important;
+    gap:12px!important;justify-content:stretch!important;align-items:start!important;
+    box-sizing:border-box!important;padding:14px 0!important;
+  }
+  .room-board-panel{min-width:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}
+  .room-board-panel .board-with-evaluation{width:min(100%,calc(100dvh - 190px))!important;max-width:100%!important}
+  .room-game-info{min-width:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}
+}
+@media (min-width:701px) and (max-width:900px){
+  .room-game-layout{grid-template-columns:minmax(0,1fr) minmax(218px,30%)!important;gap:8px!important}
+  .room-game-info{padding:10px!important}
+  .room-game-info .room-bottom-actions{display:grid!important;grid-template-columns:1fr!important}
+}
+@media(max-width:1200px){
+  .bot-persona-card{width:100%;min-width:0!important;overflow:visible!important}
+  .bot-persona-card .coach-card-body{
+    display:grid!important;grid-template-columns:clamp(76px,12vw,100px) minmax(0,1fr)!important;
+    align-items:center!important;gap:12px!important;min-width:0!important;
+  }
+  .bot-persona-card .bot-profile-avatar{
+    display:grid!important;place-items:center!important;position:relative!important;
+    width:clamp(76px,12vw,100px)!important;height:clamp(76px,12vw,100px)!important;
+    min-width:76px!important;min-height:76px!important;max-width:none!important;
+    flex:0 0 auto!important;overflow:visible!important;isolation:isolate!important;
+  }
+  .bot-persona-card .bot-face{
+    display:block!important;position:relative!important;width:74%!important;height:74%!important;
+    min-width:0!important;min-height:0!important;visibility:visible!important;opacity:1!important;
+    z-index:2!important;
+  }
+  .bot-persona-card .bot-pawn-face{
+    display:block!important;position:relative!important;width:78%!important;height:82%!important;
+    visibility:visible!important;opacity:1!important;z-index:2!important;
+  }
+  .bot-persona-card .bot-face>*,
+  .bot-persona-card .bot-pawn-face>*{visibility:visible!important;opacity:1!important}
+  .bot-persona-card .bot-avatar-glow{z-index:1!important}
+}
+@media(max-width:700px){
+  .bot-persona-card .coach-card-body{grid-template-columns:76px minmax(0,1fr)!important;gap:10px!important}
+  .bot-persona-card .bot-profile-avatar{width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important}
+}
