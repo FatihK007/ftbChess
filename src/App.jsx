@@ -727,7 +727,8 @@ function App() {
       NeonFox:{color:"#db72ef",tag:"Kurnaz ve hızlı",species:"fox",voice:"fox"},
       KnightX:{color:"#5aa7df",tag:"Taktik avcısı",species:"horse",voice:"horse"},
       DarkKing:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"},
-      Phantom:{color:"#6ec9c0",tag:"Gizemli usta",species:"ghost",voice:"ghost"}
+      Phantom:{color:"#6ec9c0",tag:"Gizemli usta",species:"ghost",voice:"ghost"},
+      Titan:{color:"#e0ad55",tag:"Büyük usta",species:"king",voice:"king"}
     }[selectedBot.name]||{color:"#8b9bb4",tag:"Yapay zekâ rakibi",species:"owl",voice:"owl"};
     const lastMove=moves[moves.length-1]||"";
     const captured=lastMove.includes("x");
@@ -925,7 +926,7 @@ function App() {
           // Beginner-friendly play: deliberately mix in legal, non-engine moves.
           // This prevents even Stockfish Skill Level 0 from punishing every mistake.
           if(pageRef.current==="game"&&uci&&uci!=="(none)"&&uci!=="0000"){
-            const randomChance={easy:0.58,medium:0.28,hard:0.08}[difficultyRef.current]??0.58;
+            const randomChance={easy:0.58,medium:0.28,hard:0.08,master:0}[difficultyRef.current]??0.58;
             if(Math.random()<randomChance){
               try{
                 const relaxedPosition=new Chess(fen);
@@ -1908,7 +1909,8 @@ function App() {
     const profile={
       easy:{skill:0,depth:2},
       medium:{skill:1,depth:3},
-      hard:{skill:2,depth:5}
+      hard:{skill:2,depth:5},
+      master:{skill:20,depth:12}
     }[difficultyRef.current]||{skill:0,depth:2};
     worker.postMessage("setoption name Skill Level value "+profile.skill);
     worker.postMessage("position fen "+fen);
@@ -2635,7 +2637,7 @@ function App() {
       {page==="bots"&&<div className="page">
         <section className="social-page-heading"><span className="eyebrow">FTBCHESS YAPAY ZEKÂ RAKİPLERİ</span><h2>Rakibini seç</h2><p>Her birinin kendine özgü seviyesi var. Birini seç, tahtaya geç.</p></section>
         <div className="mode-grid bot-selection-grid">
-          {[{name:"Piyon Ali",title:"Yeni başlayan",level:"easy",emoji:"♟",desc:"Sakin oynar, temel hamleleri öğrenmek için ideal."},{name:"NeonFox",title:"Başlangıç+",level:"easy",emoji:"🌱",desc:"Fırsat bulursa taş almaya çalışır."},{name:"KnightX",title:"Orta seviye",level:"medium",emoji:"⚔️",desc:"Taktikleri görmeye başlar, dikkatli ol."},{name:"DarkKing",title:"Zorlu rakip",level:"hard",emoji:"👑",desc:"Daha derin hesaplar, hataları affetmez."},{name:"Phantom",title:"Usta rakip",level:"hard",emoji:"🌙",desc:"Stockfish gücünü daha az gevşeterek kullanır."}].map(bot=><button type="button" className="mode-card bot-card" key={bot.name} onClick={()=>startPractice(bot)}><span className="mode-icon">{bot.emoji}</span><b>{bot.name}</b><small>{bot.title}</small><p>{bot.desc}</p><span className="card-arrow">Oyna ↗</span></button>)}
+          {[{name:"Piyon Ali",title:"Yeni başlayan",level:"easy",emoji:"♟",desc:"Sakin oynar, temel hamleleri öğrenmek için ideal."},{name:"NeonFox",title:"Başlangıç+",level:"easy",emoji:"🌱",desc:"Fırsat bulursa taş almaya çalışır."},{name:"KnightX",title:"Orta seviye",level:"medium",emoji:"⚔️",desc:"Taktikleri görmeye başlar, dikkatli ol."},{name:"DarkKing",title:"Zorlu rakip",level:"hard",emoji:"👑",desc:"Daha derin hesaplar, hataları affetmez."},{name:"Phantom",title:"Usta rakip",level:"hard",emoji:"🌙",desc:"Stockfish gücünü daha az gevşeterek kullanır."},{name:"Titan",title:"Büyük usta · En zor",level:"master",emoji:"♛",desc:"Stockfish 19'un tam gücüyle, hatasız oynamaya çalışır."}].map(bot=><button type="button" className="mode-card bot-card" key={bot.name} onClick={()=>startPractice(bot)}><span className="mode-icon">{bot.emoji}</span><b>{bot.name}</b><small>{bot.title}</small><p>{bot.desc}</p><span className="card-arrow">Oyna ↗</span></button>)}
         </div>
       </div>}
       {(page==="game"||page==="local")&&<div className="game-layout"><div className="board-panel"><div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{page==="game"?selectedBot.name+" ile maç":status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>{boardResultMessage&&<div className={"game-result-banner "+(user?.equipped?.effect||"")}>{boardResultMessage}</div>}{renderBoard(true)}{renderMaterialScore()}<div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div></div><div className="panel game-info">{page==="game"&&coachPanel()}{page==="local"&&<h3>Yerel oyun</h3>}<div className="move-list"><b>Hamle geçmişi</b>{moves.map((m,i)=><span key={i}>{Math.floor(i/2)+1}{i%2?". ":"... "}{formatChessMove(m)}</span>)}</div><button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>{page==="game"&&<small className="muted">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle hesaplıyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}. İlk açılışta yaklaşık 1,7 MB indirilir.</small>}</div></div>}
