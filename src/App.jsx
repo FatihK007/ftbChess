@@ -728,7 +728,7 @@ function App() {
       KnightX:{color:"#5aa7df",tag:"Taktik avcısı",species:"horse",voice:"horse"},
       DarkKing:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"},
       Phantom:{color:"#6ec9c0",tag:"Gizemli usta",species:"ghost",voice:"ghost"},
-      Titan:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"}
+      Titan:{color:"#e0ad55",tag:"Demir dev · Titan",species:"titan",voice:"king"}
     }[selectedBot.name]||{color:"#8b9bb4",tag:"Yapay zekâ rakibi",species:"owl",voice:"owl"};
     const lastMove=moves[moves.length-1]||"";
     const captured=lastMove.includes("x");
