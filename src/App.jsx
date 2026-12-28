@@ -728,7 +728,7 @@ function App() {
       KnightX:{color:"#5aa7df",tag:"Taktik avcısı",species:"horse",voice:"horse"},
       DarkKing:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"},
       Phantom:{color:"#6ec9c0",tag:"Gizemli usta",species:"ghost",voice:"ghost"},
-      Titan:{color:"#e0ad55",tag:"Büyük usta",species:"king",voice:"king"}
+      Titan:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"}
     }[selectedBot.name]||{color:"#8b9bb4",tag:"Yapay zekâ rakibi",species:"owl",voice:"owl"};
     const lastMove=moves[moves.length-1]||"";
     const captured=lastMove.includes("x");
@@ -926,7 +926,7 @@ function App() {
           // Beginner-friendly play: deliberately mix in legal, non-engine moves.
           // This prevents even Stockfish Skill Level 0 from punishing every mistake.
           if(pageRef.current==="game"&&uci&&uci!=="(none)"&&uci!=="0000"){
-            const randomChance={easy:0.58,medium:0.28,hard:0.08,master:0.08}[difficultyRef.current]??0.58;
+            const randomChance={easy:0.58,medium:0.28,hard:0.08,master:0.03}[difficultyRef.current]??0.58;
             if(Math.random()<randomChance){
               try{
                 const relaxedPosition=new Chess(fen);
@@ -1910,7 +1910,7 @@ function App() {
       easy:{skill:0,depth:2},
       medium:{skill:1,depth:3},
       hard:{skill:2,depth:5},
-      master:{skill:2,depth:5}
+      master:{skill:5,depth:7}
     }[difficultyRef.current]||{skill:0,depth:2};
     worker.postMessage("setoption name Skill Level value "+profile.skill);
     worker.postMessage("position fen "+fen);
