@@ -3702,3 +3702,27 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
     max-width: 100% !important;
   }
 }
+
+
+/* Titan: DarkKing'den ayrı, zırhlı dev karakter */
+.bot-face-titan{
+  width:60px;height:58px;border-radius:38% 38% 44% 44%;
+  background:linear-gradient(145deg,#fff0b0 0%,#e0ad55 28%,#98602b 72%,#402b27 100%);
+  border:2px solid #ffe6a0;
+  box-shadow:inset 0 -9px 0 #4b302d88, inset 0 3px 7px #fff8,0 0 15px #e0ad5577;
+}
+.bot-face-titan:before{
+  content:"";position:absolute;left:-5px;right:-5px;top:-17px;height:27px;
+  background:linear-gradient(90deg,#70452a,#f6d77a 24%,#fff0b0 50%,#d39a3d 76%,#70452a);
+  clip-path:polygon(0 100%,8% 35%,25% 65%,38% 0,50% 54%,63% 0,76% 65%,92% 35%,100% 100%);
+  border:1px solid #fff0b0;z-index:3;
+}
+.bot-face-titan:after{
+  content:"";position:absolute;left:7px;right:7px;bottom:5px;height:8px;
+  border-radius:2px 2px 12px 12px;background:linear-gradient(90deg,#51352b,#f1d18a,#51352b);
+  box-shadow:0 0 5px #ffe5a0;
+}
+.bot-face-titan .bot-eye{top:24px;width:7px;height:8px;background:#301b12;box-shadow:0 0 6px #fff0a8}
+.bot-face-titan .bot-brow{top:16px;border-top:3px solid #57351e}
+.bot-face-titan .bot-mouth{top:43px;border-bottom:3px solid #4b2d20}
+.bot-avatar-titan{--bot-accent:#e0ad55}
