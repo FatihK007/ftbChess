@@ -728,7 +728,7 @@ function App() {
       KnightX:{color:"#5aa7df",tag:"Taktik avcısı",species:"horse",voice:"horse"},
       DarkKing:{color:"#9b83d8",tag:"Soğukkanlı rakip",species:"king",voice:"king"},
       Phantom:{color:"#6ec9c0",tag:"Gizemli usta",species:"ghost",voice:"ghost"},
-      Titan:{color:"#e0ad55",tag:"Demir dev · Titan",species:"titan",voice:"king"}
+      Titan:{color:"#e0ad55",tag:"Demir dev · Titan",species:"titan",voice:"titan"}
     }[selectedBot.name]||{color:"#8b9bb4",tag:"Yapay zekâ rakibi",species:"owl",voice:"owl"};
     const lastMove=moves[moves.length-1]||"";
     const captured=lastMove.includes("x");
@@ -781,6 +781,18 @@ function App() {
         win:["Şah mat. Tahtanın kontrolü bende.","Krallık sona erdi. Şah mat!","Planım kusursuz işledi. Kazanan DarkKing.","Son hamle. Sonuç kesin: mat.","Tahtaya hükmettim. Oyun bitti."],
         lose:["Bu kez üstün geldin. Tahtayı iyi okudun.","Krallığımı devirdin. Hakkını verdin.","Savunmamı aştın. Bu zaferi hak ettin.","DarkKing yenildi. Ama bu son karşılaşma değil.","İyi oynadın. Bir sonraki maçta daha sert döneceğim."],
         draw:["Berabere. Bu mücadele henüz bitmiş sayılmaz.","Tahtada üstünlük kuramadık. Bir sonraki maçta sonuç farklı olacak.","İki taraf da geri adım atmadı. Eşitlik kabul edildi.","Bu kez krallık sınırları değişmedi. Berabere.","Denge bozulmadı. Rövanşta yeniden karşılaşacağız."]
+      },
+      titan:{
+        intro:["Titan çevrimiçi. Çelik iradem ve hesap gücüm hazır. Başlayalım.","Ben Titan. Tahtada sağlam duruş, kesin kararlar. İlk hamleni yap.","Zırhım sağlam, hesabım derin. Bakalım bu mücadelede kim dayanacak?","Titan arenaya indi. Her hamlenin bir karşılığı olacak.","Hazırım. Gücümü sözlerle değil, hamlelerle göstereceğim."],
+        thinking:["Konumu katman katman inceliyorum. En sağlam devamı bulacağım.","Acele etmiyorum. Her olasılığı tartıp en güçlü yolu seçiyorum.","Savunma hatlarını ölçüyorum. Zayıf noktayı bulduğumda ilerleyeceğim.","Tahtadaki dengeyi hesaplıyorum. Bir sonraki adım belirleyici olabilir.","Gereksiz risk yok. Önce konumu sağlamlaştıracağım.","Hamleni kaydettim. Şimdi birkaç adım sonrasını hesaplıyorum."],
+        turn:["Çelik gibi sağlam bir hamle geliyor.","Hesap tamamlandı. Titan ilerliyor.","Merkezi kontrol altına alıyorum. Hamlemi izle.","Şimdi baskıyı adım adım artıracağım.","Plan devrede. Sıra bende."],
+        capture:["Bir taş daha düştü. Üstünlüğü büyütüyorum.","Açığını gördüm ve değerlendirdim. Devam edelim.","Bu taş artık tahtada değil. Planım ilerliyor.","Materyal dengesi değişti. Baskıyı sürdürüyorum.","Hedef belirlendi, hamle tamamlandı."],
+        check:["ŞAH! Savunma hattını aşabildim mi, görelim.","Kralın tehdit altında. Güvenli bir kare bulabilecek misin?","Şah! Baskı artık doğrudan kralına yöneliyor.","Kaçış karelerini hesapladım. Şah!","Şah tehdidi başladı. En sağlam savunmanı göster."],
+        underCheck:["Şah altındayım. Önce güvenliğimi sağlayıp karşılık vereceğim.","Tehdidi tespit ettim. Savunma protokolü devrede.","Kralımı koruyacak en sağlam hamleyi seçiyorum.","Baskı altındayım ama düzenimi bozmuyorum.","Önce şah güvenliği. Ardından yeniden saldıracağım."],
+        loss:["Bir taş kaybettim. Planı yeniden hesaplıyorum.","Bu kayıp kabul edildi. Yeni savunma hattı kuruyorum.","İyi hamle. Açığımı kapatıp mücadeleye devam edeceğim.","Materyal eksildi; konumsal karşılık arıyorum.","Bir parçam eksildi ama Titan hâlâ ayakta."],
+        win:["Şah mat! Titan'ın planı kusursuz tamamlandı.","Mücadele sona erdi. Kazanan Titan.","Son hamle yapıldı. Tahta kontrolüm altında.","Şah mat. Çelik irade, kesin sonuç.","Görev tamamlandı. Güzel mücadeleydi."],
+        lose:["Bu kez sen kazandın. Savunmanı ve kararlılığını takdir ediyorum.","Titan yenildi. Rövanşta daha dikkatli hesaplayacağım.","Güçlü oynadın. Bu zaferi hak ettin.","Planımı bozdun. Tebrikler, iyi mücadeleydi.","Bu maç senin. Bir sonraki karşılaşmada yeniden deneyeceğim."],
+        draw:["Denge bozulmadı. İki taraf da sağlam direndi.","Berabere. Bu mücadelede üstünlük kuran olmadı.","Tahta dengede kaldı. Rövanş için hazırım.","Sonuç eşit. Her iki taraf da iyi savundu.","Bu kez kazanan yok. Bir sonraki oyunda görüşürüz."]
       },
       ghost:{
         intro:["Phantom burada... Hamleler bazen göründüğünden fazlasını anlatır.","Beni gördüğünden emin misin? Oyun başlasın.","Sessizlik çöktü. Phantom tahtaya geldi...","Gölgenin içinden geldim. Hamlelerini izliyorum.","Bu oyunda her taşın bir sırrı var. Başlayalım."],
