@@ -1163,7 +1163,7 @@ function storeMatchAnalysis(match,raw){
   const allowedSummary=["brilliant","great","excellent","best","good","book","inaccuracy","mistake","blunder","missedWin","missedMate"];
   const summary={};
   for(const key of allowedSummary)summary[key]=Math.max(0,Math.min(moves.length,Number(raw?.summary?.[key])||0));
-  match.analysis={version:2,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",createdAt:new Date().toISOString(),opening:String(raw?.opening||"Açılış adı belirlenemedi").slice(0,100),accuracy,summary,moves};
+  match.analysis={version:Math.max(3,Number(raw?.version)||3),engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",accuracyModel:String(raw?.accuracyModel||"Beklenen skor kaybına dayalı yaklaşık doğruluk").slice(0,100),createdAt:new Date().toISOString(),opening:String(raw?.opening||"Açılış adı belirlenemedi").slice(0,100),accuracy,summary,moves};
   return {analysis:match.analysis};
 }
 app.put("/api/matches/:id/analysis",auth,(req,res)=>{
