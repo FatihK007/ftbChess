@@ -4187,3 +4187,9 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 @keyframes review-brilliant-pop{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes review-brilliant-glow{from{box-shadow:0 0 0 #9b7bea00}to{box-shadow:0 0 20px #9b7bea28}}
 @keyframes review-brilliant-spark{50%{transform:rotate(25deg) scale(1.2)}}
+
+.review-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.review-stat.excellent b{color:#5bb6d5}.review-stat.best b{color:#42a3c4}
+.review-stat.good b{color:#85b48d}.review-stat.book b{color:#9aa9bc}
+.review-brilliant-notice{padding:11px 13px;border:1px solid rgba(155,123,234,.45);border-radius:10px;background:linear-gradient(110deg,rgba(117,79,177,.18),rgba(34,183,122,.08));color:var(--text);font-size:12px;font-weight:800;animation:review-brilliant-glow 1.6s ease-in-out infinite alternate}
+@media(max-width:680px){.review-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
