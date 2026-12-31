@@ -4378,3 +4378,11 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
  .history-review-sidebar .review-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .history-match-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+.live-review-card.is-brilliant{border-color:#9b7bea99;box-shadow:0 0 24px #9b7bea16}
+.live-brilliant-banner{display:flex;justify-content:center;align-items:center;gap:12px;padding:9px;border-radius:9px;background:linear-gradient(105deg,#7654b533,#b08cff24);color:#c9afff;font-size:11px;font-weight:950;letter-spacing:1.1px;animation:review-brilliant-glow 1.4s ease-in-out infinite alternate}
+.live-brilliant-banner span{font-size:19px}
+.live-review-grade.brilliant{animation:review-brilliant-glow 1.4s ease-in-out infinite alternate}
+.history-review-sidebar .modern-move-history{border-radius:12px}
+.history-review-sidebar .match-analysis-heading b{font-size:13px}
+.history-review-sidebar .match-analysis-disclaimer{line-height:1.45}
