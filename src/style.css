@@ -4492,3 +4492,8 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .move-cell{min-height:25px;padding:2px 6px;gap:4px;font-size:11px;border-radius:6px}
 .move-number{font-size:9px}
 .move-cell-grade{min-width:16px;font-size:9px;padding:1px 3px;border-radius:4px}
+
+/* Show only four move-number rows at once; older/newer moves remain scrollable */
+.modern-move-history{min-height:0;max-height:260px;flex:0 1 auto}
+.modern-move-rows{height:124px;max-height:124px;min-height:124px;flex:0 1 124px;overflow-y:auto;overscroll-behavior:contain}
+.modern-move-row{height:31px;min-height:31px;max-height:31px}
