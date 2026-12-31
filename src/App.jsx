@@ -946,6 +946,16 @@ function App() {
         <div className="review-graph-track">{items.map((item,index)=>{const score=Math.max(-800,Math.min(800,Number(item.scoreWhiteAfter)||0));const height=Math.max(4,Math.min(100,50+score/16));return <button type="button" key={item.ply||index} title={`${item.ply}. hamle · ${item.label} · ${score} cp`} className={`review-graph-bar ${gradeClass(item.label)} ${replayPly===item.ply?"active":""}`} style={{height:height+"%"}} onClick={()=>setReplayStep(replayMatch,item.ply)}/>;})}</div>
         <div className="review-graph-axis"><span>Siyah avantajlı</span><span>Eşit</span><span>Beyaz avantajlı</span></div>
       </div>}
+      {selectedGrade&&<div className="review-selected-move">
+        <div className="review-selected-head"><small>SEÇİLİ HAMLE · {Math.ceil(selectedGrade.ply/2)}{selectedGrade.color==="w"?".":"..."}</small><b className={"move-grade "+gradeClass(selectedGrade.label)}>{selectedGrade.symbol||"·"} {selectedGrade.label}</b></div>
+        <p>{selectedGrade.detail}</p>
+        <div className="review-move-compare">
+          <div><small>Oynanan hamle</small><b>{formatChessMove(selectedGrade.san)}</b></div>
+          <div><small>Stockfish önerisi</small><b>{selectedGrade.bestMoveSan||"—"}</b></div>
+        </div>
+        <div className="review-score-compare"><span>Hamle öncesi: <b>{selectedGrade.beforeCp>0?"+":""}{(selectedGrade.beforeCp/100).toFixed(2)}</b></span><span>Hamle sonrası: <b>{selectedGrade.afterCp>0?"+":""}{(selectedGrade.afterCp/100).toFixed(2)}</b></span><span>Kayıp: <b>{selectedGrade.lossCp} cp</b></span></div>
+        {selectedGrade.pv?.length>0&&<div className="review-selected-pv"><small>Önerilen devam</small><b>{selectedGrade.pv.join(" ")}</b></div>}
+      </div>}
       {items.length>0&&<div className="match-analysis-results">{items.map((item,index)=><button type="button" className="match-analysis-row" key={item.ply||index} onClick={()=>setReplayStep(replayMatch,item.ply)}>
         <span className="match-analysis-notation">{Math.ceil((item.ply||index+1)/2)}{item.color==="w"?".":"..."} {formatChessMove(item.san)}</span>
         <span className={"move-grade "+gradeClass(item.label)}>{item.symbol||"·"} {item.label}</span>
