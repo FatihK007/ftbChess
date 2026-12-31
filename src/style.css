@@ -4432,3 +4432,15 @@ nav button.active{box-shadow:inset 3px 0 var(--holiday-gold)}
 footer{border-top-color:color-mix(in srgb,var(--holiday-gold) 22%,var(--line))}
 @media(max-width:700px){.topbar:after{right:0;bottom:9px;font-size:8px;letter-spacing:2px}}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}.primary:hover{transform:none}}
+
+/* Visible festive 2027 centerpiece */
+.holiday-2027-decoration{position:fixed;right:22px;bottom:22px;z-index:8;width:148px;padding:10px 10px 9px;border:1px solid #d9b96b88;border-radius:18px;background:linear-gradient(155deg,#15392fef,#10251ff2 58%,#3b2028f2);box-shadow:0 12px 34px #0005,0 0 24px #d5ad6220;text-align:center;pointer-events:none;overflow:hidden}
+.holiday-2027-decoration:before{content:"";position:absolute;inset:5px;border:1px solid #d9b96b38;border-radius:13px;pointer-events:none}
+.holiday-garland{position:relative;color:#f1d28b;font-size:12px;letter-spacing:3px;white-space:nowrap}
+.holiday-tree{position:relative;font-size:66px;line-height:1.18;filter:drop-shadow(0 5px 5px #0007);animation:holiday-tree-glow 2.6s ease-in-out infinite alternate}
+.holiday-year{position:relative;color:#f2dfb7;font-size:8px;font-weight:850;letter-spacing:1.7px}
+.holiday-year b{display:block;margin-top:1px;color:#edc66e;font:900 23px/1 Manrope,sans-serif;letter-spacing:3px;text-shadow:0 2px 12px #d9b96b55}
+.holiday-sparkles{position:relative;margin-top:5px;color:#d8e8df;font-size:10px;letter-spacing:5px}
+@keyframes holiday-tree-glow{from{filter:drop-shadow(0 3px 4px #0007) drop-shadow(0 0 3px #e8c56a44)}to{filter:drop-shadow(0 3px 4px #0007) drop-shadow(0 0 12px #e8c56a99)}}
+@media(max-width:700px){.holiday-2027-decoration{right:10px;bottom:78px;width:92px;padding:7px 5px;border-radius:13px}.holiday-garland{font-size:8px;letter-spacing:1px}.holiday-tree{font-size:42px}.holiday-year{font-size:6px;letter-spacing:1px}.holiday-year b{font-size:16px}.holiday-sparkles{font-size:7px;letter-spacing:2px}}
+@media(prefers-reduced-motion:reduce){.holiday-tree{animation:none}}
