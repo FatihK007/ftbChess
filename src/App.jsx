@@ -2598,7 +2598,9 @@ function App() {
       const cached=combined.get(item.id);
       combined.set(item.id,{...cached,...item,analysis:item.analysis||cached?.analysis});
     }
-    const all=[...combined.values()].sort((x,y)=>Date.parse(y.endedAt||0)-Date.parse(x.endedAt||0));
+    const all=[...combined.values()].sort((x,y)=>Date.parse(y.endedAt||0)-Date.parse(x.endedAt||0)).slice(0,200);
+    try{localStorage.setItem(practiceHistoryKey(),JSON.stringify(all));}catch{}
+    setLocalMatchHistory(all);
     setMatchHistory(all);
     setPage("history");
     if(openMatchId){
