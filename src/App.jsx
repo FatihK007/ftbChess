@@ -880,8 +880,15 @@ function App() {
         const isBest=!!before.bestMove&&before.bestMove!=="(none)"&&before.bestMove===playedUci;
         const nextMove=played[index+1];
         const sacrifice=!!(nextMove&&nextMove.to===move.to&&nextMove.captured&&Number(pieceValue[move.piece]||0)>=3);
-        const missedMate=before.mate!==null&&before.mate!==undefined&&Number(before.mate)>0&&!afterPosition.isCheckmate()&&(after.mate===null||after.mate===undefined||Number(after.mate)>0);
+        const legalCount=new Chess(fens[index]).moves().length;
+        const onlyMove=legalCount===1&&isBest;
+        const forced=legalCount===1;
+        const givesMate=afterPosition.isCheckmate();
+        const missedMate=before.mate!==null&&before.mate!==undefined&&Number(before.mate)>0&&!givesMate&&(after.mate===null||after.mate===undefined||Number(after.mate)>0);
         const missedWin=beforeCp>=300&&lossCp>=100;
+        const missedDraw=Math.abs(beforeCp)<=35&&afterCp<=-250&&lossCp>=180;
+        const excellentDefense=beforeCp<=-250&&lossCp<=15;
+        const greatFind=isBest&&lossCp<=12&&(move.captured||move.san.includes("+")||move.promotion);
         const pvSan=[];
         try{
           const pvPosition=new Chess(fens[index]);
@@ -894,9 +901,15 @@ function App() {
         }catch{}
         let label,symbol,detail;
         if(index<bookPly&&played[index].san===opening.p[index]){label="Kitabî";symbol="📖";detail=opening.name+" · Açılış teorisi.";}
+        else if(givesMate){label="Mat";symbol="#";detail="Şah mat! Oyun bitti.";}
+        else if(onlyMove){label="Tek hamle";symbol="1";detail="Bu konumda oynanabilecek tek yasal hamleydi.";}
         else if(sacrifice&&isBest&&lossCp<=35){label="Parlak";symbol="!!";detail="Güçlü bir fedakârlık ve Stockfish'in en iyi tercihi.";}
         else if(missedMate){label="Mat fırsatı kaçtı";symbol="??";detail="Zorunlu mat fırsatını değerlendiremedin.";}
+        else if(missedDraw){label="Beraberlik fırsatı kaçtı";symbol="½";detail="Dengeli konumu beraberlikle tutma fırsatı kaçtı.";}
         else if(missedWin){label="Kazanma fırsatı kaçtı";symbol="?!";detail="Büyük avantajı koruyan daha güçlü bir devam vardı.";}
+        else if(excellentDefense){label="Mükemmel savunma";symbol="🛡";detail="Zor konumda güçlü savunma hamlesi.";}
+        else if(greatFind){label="Harika keşif";symbol="✦";detail="Taktiksel ve en güçlü hamle bulundu.";}
+        else if(forced&&isBest){label="Zorunlu";symbol="◆";detail="Konumun gerektirdiği zorunlu devam.";}
         else if(lossCp<=5&&isBest){label="En iyi";symbol="★";detail="Stockfish'in ilk tercihi.";}
         else if(lossCp<=12){label="Harika";symbol="!";detail="Çok güçlü ve hassas hamle.";}
         else if(lossCp<=25){label="Mükemmel";symbol="!";detail="Konumun neredeyse tamamını koruyor.";}
@@ -918,7 +931,7 @@ function App() {
         const score=103.1668*Math.exp(-0.04354*averageWinChanceLoss*100)-3.1669;
         return Math.max(0,Math.min(100,Math.round(score)));
       };
-      const analysis={version:3,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",accuracyModel:"Beklenen skor kaybına dayalı yaklaşık doğruluk",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,great:results.filter(x=>x.label==="Harika").length,excellent:results.filter(x=>x.label==="Mükemmel").length,best:results.filter(x=>x.label==="En iyi").length,good:results.filter(x=>x.label==="İyi").length,book:results.filter(x=>x.label==="Kitabî").length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length,missedMate:results.filter(x=>x.label==="Mat fırsatı kaçtı").length},moves:results};
+      const analysis={version:3,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",accuracyModel:"Beklenen skor kaybına dayalı yaklaşık doğruluk",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,great:results.filter(x=>x.label==="Harika").length,excellent:results.filter(x=>x.label==="Mükemmel").length,best:results.filter(x=>x.label==="En iyi").length,good:results.filter(x=>x.label==="İyi").length,book:results.filter(x=>x.label==="Kitabî").length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length,missedMate:results.filter(x=>x.label==="Mat fırsatı kaçtı").length,onlyMove:results.filter(x=>x.label==="Tek hamle").length,forced:results.filter(x=>x.label==="Zorunlu").length,greatFind:results.filter(x=>x.label==="Harika keşif").length,missedDraw:results.filter(x=>x.label==="Beraberlik fırsatı kaçtı").length,excellentDefense:results.filter(x=>x.label==="Mükemmel savunma").length,checkmate:results.filter(x=>x.label==="Mat").length},moves:results};
       const updatedMatch={...target,analysis};
       setReplayMatch(updatedMatch);
       setAnalysisState({matchId:target.id,status:"done",progress:fens.length,total:fens.length,moves:results,accuracy:analysis.accuracy,error:""});
@@ -969,7 +982,7 @@ function App() {
     }
   }
   function reviewGradeClass(label){
-    return ({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Dikkatsizlik":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate"}[label]||"pending");
+    return ({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Dikkatsizlik":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate","Tek hamle":"only-move","Zorunlu":"forced","Harika keşif":"great-find","Beraberlik fırsatı kaçtı":"missed-draw","Mükemmel savunma":"excellent-defense","Mat":"checkmate"}[label]||"pending");
   }
   function renderMoveHistory({list=moves,reviews=[],activePly=list.length,onSelect=null}={}){
     const rows=Array.from({length:Math.ceil(list.length/2)},(_,index)=>({
