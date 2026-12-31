@@ -4388,12 +4388,13 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 .history-review-sidebar .match-analysis-disclaimer{line-height:1.45}
 
 
-/* Chess.com-style move-quality glyph anchored to the piece that just moved. */
-.history-review-board .square .review-piece-grade{position:absolute;z-index:8;top:2px;right:3px;display:grid;place-items:center;min-width:19px;height:18px;padding:0 3px;border-radius:5px;font:900 12px/1 Manrope,system-ui,sans-serif;letter-spacing:-1px;pointer-events:none;transform:translate(12%,-10%);background:#101820d9;color:inherit;text-shadow:0 1px 2px #000b;box-shadow:0 1px 4px #0008}
-.history-review-board .square .review-piece-grade.white-piece{color:#fffdf4}
-.history-review-board .square .review-piece-grade.black-piece{color:#202a3b;text-shadow:0 1px 0 #fff9,0 1px 2px #0008}
-.history-review-board .square .review-piece-grade.brilliant{background:#159b68;color:#fff}
-.history-review-board .square .review-piece-grade.great,.history-review-board .square .review-piece-grade.best,.history-review-board .square .review-piece-grade.excellent{background:#2775c8;color:#fff}
-.history-review-board .square .review-piece-grade.good,.history-review-board .square .review-piece-grade.book{background:#566574;color:#fff}
-.history-review-board .square .review-piece-grade.inaccuracy{background:#d4a32b;color:#fff}
-.history-review-board .square .review-piece-grade.mistake,.history-review-board .square .review-piece-grade.blunder,.history-review-board .square .review-piece-grade.missed-win,.history-review-board .square .review-piece-grade.missed-mate{background:#cf4545;color:#fff}
+/* Chess.com-inspired move classification marker on the piece that just moved. */
+.history-review-board .square .review-piece-grade{position:absolute;z-index:8;top:1px;right:1px;display:grid;place-items:center;width:23px;height:23px;padding:0;border:2px solid #f7f7f7;border-radius:50%;font:900 12px/1.05 Manrope,system-ui,sans-serif;letter-spacing:-.7px;pointer-events:none;transform:translate(12%,-12%);background:#566574;color:#fff;text-shadow:0 1px 1px #0005;box-shadow:0 1px 5px #0009,0 0 0 1px #1118}
+.history-review-board .square .review-piece-grade.brilliant{background:#159b68}
+.history-review-board .square .review-piece-grade.great{background:#168b83}
+.history-review-board .square .review-piece-grade.best{background:#2775c8;font-size:14px}
+.history-review-board .square .review-piece-grade.excellent{background:#4389c9}
+.history-review-board .square .review-piece-grade.good,.history-review-board .square .review-piece-grade.book{background:#64748b}
+.history-review-board .square .review-piece-grade.inaccuracy{background:#d4a32b;color:#211b0b}
+.history-review-board .square .review-piece-grade.mistake{background:#e18a32}
+.history-review-board .square .review-piece-grade.blunder,.history-review-board .square .review-piece-grade.missed-win,.history-review-board .square .review-piece-grade.missed-mate{background:#cf4545}
