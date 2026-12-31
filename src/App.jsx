@@ -956,6 +956,13 @@ function App() {
     if(analysisState.matchId===replayMatch.id&&(analysisState.status==="running"||analysisState.status==="done"))return;
     analyzeReplayMatch();
   },[page,replayMatch?.id,replayMatch?.analysis?.createdAt]);
+  useEffect(()=>{
+    if(page!=="room"||room?.status!=="finished"||!room?.matchId)return;
+    const matchId=String(room.matchId);
+    if(onlineReviewOpenedRef.current.has(matchId))return;
+    onlineReviewOpenedRef.current.add(matchId);
+    showHistory(matchId);
+  },[page,room?.status,room?.matchId,token]);
   function evaluationForWhite(fen,info){
     if(!info) return null;
     let side;
