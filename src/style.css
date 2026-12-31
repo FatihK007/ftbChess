@@ -4459,3 +4459,8 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .holiday-sparkles{font-size:13px;letter-spacing:8px;color:#f3d58a}
 @media(max-width:1100px){.app-shell>.main-content{margin-left:205px!important;width:calc(100% - 205px)!important}}
 @media(max-width:700px){.app-shell>.main-content{margin-left:66px!important;width:calc(100% - 66px)!important;padding-left:10px!important;padding-right:10px!important}.holiday-2027-decoration{right:8px;bottom:76px;width:112px;padding:7px 6px;border-radius:13px}.holiday-garland{font-size:8px;letter-spacing:2px}.holiday-tree{font-size:48px}.holiday-year{font-size:6px;letter-spacing:1px}.holiday-year b{font-size:17px;letter-spacing:3px}.holiday-sparkles{font-size:8px;letter-spacing:3px}}
+
+/* Large atmospheric Christmas tree in the page background */
+.app-shell:after{content:"🎄";position:fixed;z-index:0;right:clamp(170px,18vw,310px);top:50%;transform:translateY(-48%);font-size:clamp(210px,29vw,430px);line-height:1;opacity:.13;filter:drop-shadow(0 0 28px #e4bd6844);pointer-events:none;user-select:none}
+.app-shell>.main-content,.app-shell>.sidebar{position:relative;z-index:1}
+@media(max-width:700px){.app-shell:after{right:12px;top:48%;font-size:clamp(150px,42vw,250px);opacity:.10}}
