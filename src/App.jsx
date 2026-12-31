@@ -512,6 +512,8 @@ function App() {
 
   const [replayMatch,setReplayMatch] = useState(null);
   const [replayPly,setReplayPly] = useState(0);
+  const [replayAutoPlay,setReplayAutoPlay] = useState(false);
+  const [replaySpeed,setReplaySpeed] = useState(650);
   const [analysisState,setAnalysisState] = useState({matchId:null,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
   const analysisWorkerRef = useRef(null);
   const analysisCancelRef = useRef(false);
@@ -644,7 +646,13 @@ function App() {
     const target=Math.max(0,Math.min((match?.moves||[]).length,nextPly));
     animateReplayTransition(match,replayPly,target);
     setReplayPly(target);
+    if(target>=(match?.moves||[]).length)setReplayAutoPlay(false);
   }
+  useEffect(()=>{
+    if(!replayAutoPlay||!replayMatch)return;
+    const timer=window.setTimeout(()=>setReplayStep(replayMatch,replayPly+1),replaySpeed);
+    return ()=>window.clearTimeout(timer);
+  },[replayAutoPlay,replayMatch?.id,replayPly,replaySpeed]);
   function setRoomReviewStep(nextPly){
     const target=Math.max(0,Math.min(moves.length,nextPly));
     animateReplayTransition({moves},roomReviewPly??moves.length,target);
@@ -728,7 +736,7 @@ function App() {
           },7000);
         });
         worker.postMessage("position fen "+fens[i]);
-        worker.postMessage("go movetime 105");
+        worker.postMessage("go movetime 240");
         evaluations.push(await infoPromise);
         setAnalysisState(v=>({...v,progress:i+1,total:fens.length}));
       }
@@ -742,6 +750,25 @@ function App() {
         return Math.max(-20000,Math.min(20000,Number(info.cp)||0));
       };
       const pieceValue={p:1,n:3,b:3,r:5,q:9};
+      const openingBook=[
+        {p:["e4","e5","Nf3","Nc6","Bb5"],name:"Ruy Lopez (İspanyol Açılışı)"},
+        {p:["e4","e5","Nf3","Nc6","Bc4"],name:"İtalyan Açılışı"},
+        {p:["e4","c5"],name:"Sicilya Savunması"},
+        {p:["e4","e6"],name:"Fransız Savunması"},
+        {p:["e4","c6"],name:"Caro-Kann Savunması"},
+        {p:["d4","d5","c4"],name:"Vezir Gambiti"},
+        {p:["d4","Nf6","c4","g6"],name:"Kralın Hint Savunması"},
+        {p:["d4","Nf6","c4","e6"],name:"Hint Savunmaları"},
+        {p:["e4","e5","f4"],name:"Kral Gambiti"},
+        {p:["e4","e5","Nf3","Nf6"],name:"Petrov Savunması"},
+        {p:["e4","e5","Nc3"],name:"Viyana Açılışı"},
+        {p:["e4","e5","d4"],name:"Merkez Gambiti"},
+        {p:["c4"],name:"İngiliz Açılışı"},
+        {p:["Nf3"],name:"Réti Açılışı"},
+        {p:["d4","d5","Bf4"],name:"Londra Sistemi"}
+      ];
+      const opening=openingBook.find(item=>item.p.every((san,index)=>played[index]?.san===san));
+      const bookPly=opening?.p.length||0;
       const results=played.map((move,index)=>{
         const before=evaluations[index]||{},after=evaluations[index+1]||{};
         const beforeCp=cpValue(before);
@@ -752,17 +779,19 @@ function App() {
         const isBest=!!before.bestMove&&before.bestMove!=="(none)"&&before.bestMove===playedUci;
         const nextMove=played[index+1];
         const sacrifice=!!(nextMove&&nextMove.to===move.to&&nextMove.captured&&Number(pieceValue[move.piece]||0)>=3);
+        const missedWin=beforeCp>=300&&lossCp>=100;
         let label,symbol,detail;
-        if(sacrifice&&lossCp<=35){label="Parlak";symbol="!!";detail="Taş fedası Stockfish değerlendirmesini koruyor.";}
+        if(index<bookPly&&played[index].san===opening.p[index]){label="Kitabî";symbol="📖";detail=opening.name+" · Açılış teorisi.";}
+        else if(sacrifice&&isBest&&lossCp<=35){label="Parlak";symbol="!!";detail="Güçlü bir fedakârlık ve Stockfish'in en iyi tercihi.";}
+        else if(missedWin){label="Kazanma fırsatı kaçtı";symbol="?!";detail="Büyük avantajı koruyan daha güçlü bir devam vardı.";}
         else if(lossCp<=5&&isBest){label="En iyi";symbol="";detail="Stockfish'in ilk tercihi.";}
         else if(lossCp<=12){label="Harika";symbol="!";detail="Çok güçlü ve hassas hamle.";}
         else if(lossCp<=25){label="Mükemmel";symbol="!";detail="Konumun neredeyse tamamını koruyor.";}
         else if(lossCp<=50){label="İyi";symbol="";detail="Konumunu büyük ölçüde korudun.";}
-        else if(beforeCp>=250&&lossCp>=80){label="Fırsat kaçırıldı";symbol="?";detail="Daha büyük bir avantaj kazanma fırsatı vardı.";}
-        else if(lossCp<=100){label="Dikkatsizlik";symbol="?!";detail="Daha güçlü bir seçenek bulunuyordu.";}
+        else if(lossCp<=100){label="Küçük hata";symbol="?!";detail="Daha güçlü bir seçenek bulunuyordu.";}
         else if(lossCp<=200){label="Hata";symbol="?";detail="Bu hamle konum değerlendirmesini belirgin biçimde düşürdü.";}
         else{label="Büyük hata";symbol="??";detail="Bu hamle ciddi bir avantaj kaybına yol açtı.";}
-        return {ply:index+1,color:move.color,san:move.san,label,symbol,detail,lossCp:Math.round(lossCp),isBest,bestMoveUci:before.bestMove||"",bestMoveSan:replayUciToSan(fens[index],before.bestMove),beforeCp:Math.round(beforeCp),afterCp:Math.round(-afterCp)};
+        return {ply:index+1,color:move.color,san:move.san,label,symbol,detail,lossCp:Math.round(lossCp),isBest,bestMoveUci:before.bestMove||"",bestMoveSan:replayUciToSan(fens[index],before.bestMove),beforeCp:Math.round(beforeCp),afterCp:Math.round(-afterCp),scoreWhiteBefore:Math.round(move.color==="w"?beforeCp:-beforeCp),scoreWhiteAfter:Math.round(move.color==="w"?-afterCp:afterCp),pv:(before.pv||"").split(/\s+/).slice(0,8)};
       });
       const accuracyFor=color=>{
         const own=results.filter(item=>item.color===color);
@@ -770,7 +799,7 @@ function App() {
         const rms=Math.sqrt(own.reduce((sum,item)=>sum+item.lossCp*item.lossCp,0)/own.length);
         return Math.max(0,Math.min(100,Math.round(100-rms*0.15)));
       };
-      const analysis={version:1,engine:"Stockfish 19 Lite",method:"Tarayıcı içi konum analizi",createdAt:new Date().toISOString(),accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},moves:results};
+      const analysis={version:2,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,excellent:results.filter(x=>["Harika","Mükemmel"].includes(x.label)).length,good:results.filter(x=>["En iyi","İyi","Kitabî"].includes(x.label)).length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length},moves:results};
       const updatedMatch={...target,analysis};
       setReplayMatch(updatedMatch);
       setAnalysisState({matchId:target.id,status:"done",progress:fens.length,total:fens.length,moves:results,accuracy:analysis.accuracy,error:""});
