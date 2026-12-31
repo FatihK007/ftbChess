@@ -2861,7 +2861,7 @@ function App() {
         }else clickSquare(sq);
       }} onContextMenu={e=>{if(page==="room")e.preventDefault();}} onMouseDown={e=>{if(page==="room"&&e.button===2){e.preventDefault();roomPlanDragRef.current=sq;}}} onMouseUp={e=>{if(page==="room"&&e.button===2&&roomPlanDragRef.current){e.preventDefault();const from=roomPlanDragRef.current;roomPlanDragRef.current=null;if(from!==sq)setRoomPlanArrows(items=>[...items,{from,to:sq,id:Date.now()+Math.random()}]);}}} aria-label={sq}>
         {p&&!(pieceFlight&&(pieceFlight.from===sq||pieceFlight.to===sq))&&<span className={p.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[p.color+p.type]}</span>}
-        {replayReviewActive&&reviewBadgeSquare===sq&&playedReviewGrade&&<span aria-label={playedReviewGrade.label+" hamlesi"} title={playedReviewGrade.label} className={"review-piece-grade "+(p?.color==="w"?"white-piece":"black-piece")+" "+reviewGradeClass(playedReviewGrade.label)}>{playedReviewGrade.symbol||"·"}</span>}
+        {replayReviewActive&&reviewBadgeSquare===sq&&playedReviewGrade&&<span aria-label={playedReviewGrade.label+" hamlesi"} title={playedReviewGrade.label} className={"review-piece-grade "+reviewGradeClass(playedReviewGrade.label)}>{playedReviewGrade.symbol||({"İyi":"✓","Kitabî":"▤","Kazanma fırsatı kaçtı":"×","Mat fırsatı kaçtı":"×"}[playedReviewGrade.label]||"·")}</span>}
         {columnIndex===0&&<small className="rank">{rank}</small>}
         {rowIndex===7&&<small className="file">{squareNames[file]}</small>}
       </button>);
