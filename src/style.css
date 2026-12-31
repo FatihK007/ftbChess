@@ -4137,3 +4137,36 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
   .match-accuracy-grid small{font-size:10px}
   .match-accuracy-grid b{font-size:18px}
 }
+
+
+/* Chess.com-inspired Game Review components */
+.review-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.review-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.review-stat b{font-size:19px;font-variant-numeric:tabular-nums}
+.review-stat small{font-size:10px;color:var(--muted);font-weight:700}
+.review-stat.brilliant b{color:#a78bfa}.review-stat.great b{color:#55c99a}
+.review-stat.inaccuracy b{color:#e7c66e}.review-stat.mistake b{color:#e89a54}
+.review-stat.blunder b{color:#ed707b}.review-stat.missed b{color:#e4a0a0}
+.review-eval-graph{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.review-graph-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.review-graph-title b{font-size:12px}.review-graph-title small{font-size:10px;color:var(--muted)}
+.review-graph-track{height:118px;display:flex;align-items:flex-end;gap:2px;overflow:hidden;border-bottom:1px solid var(--line);background:linear-gradient(to top,transparent 49.5%,var(--line) 50%,transparent 50.5%)}
+.review-graph-bar{flex:1 1 0;min-width:2px;max-width:14px;border:0;border-radius:3px 3px 0 0;background:#8294a7;opacity:.82;cursor:pointer;transition:opacity .15s,filter .15s}
+.review-graph-bar:hover,.review-graph-bar.active{opacity:1;filter:brightness(1.35);outline:1px solid var(--text);outline-offset:1px}
+.review-graph-bar.brilliant{background:#9b7bea}.review-graph-bar.great,.review-graph-bar.best,.review-graph-bar.excellent{background:#39a97d}
+.review-graph-bar.good,.review-graph-bar.book{background:#8aa88a}.review-graph-bar.inaccuracy{background:#d5ae4e}
+.review-graph-bar.mistake{background:#d98742}.review-graph-bar.blunder,.review-graph-bar.missed-win{background:#d65362}
+.review-graph-axis{display:flex;justify-content:space-between;gap:6px;margin-top:6px;color:var(--muted);font-size:9px}
+.move-grade.brilliant{background:#7654b5;color:#fff}.move-grade.great{background:#16865c;color:#fff}
+.move-grade.best{background:#277f9d;color:#fff}.move-grade.excellent{background:#318b75;color:#fff}
+.move-grade.good{background:#557b60;color:#fff}.move-grade.book{background:#657a91;color:#fff}
+.move-grade.inaccuracy{background:#a18437;color:#fff}.move-grade.mistake{background:#b36b2b;color:#fff}
+.move-grade.blunder{background:#a83f48;color:#fff}.move-grade.missed-win{background:#975d39;color:#fff}
+.review-pv{grid-column:1/-1;color:var(--muted);font-family:ui-monospace,monospace;white-space:normal;overflow-wrap:anywhere}
+.replay-play-button{min-width:86px}
+.room-replay-controls select{min-height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+@media(max-width:680px){
+ .review-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .review-graph-track{height:92px}
+ .review-graph-title{align-items:flex-start;flex-direction:column;gap:3px}
+}
