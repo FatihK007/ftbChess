@@ -512,10 +512,34 @@ function App() {
 
   const [replayMatch,setReplayMatch] = useState(null);
   const [replayPly,setReplayPly] = useState(0);
+  const [analysisState,setAnalysisState] = useState({matchId:null,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
+  const analysisWorkerRef = useRef(null);
+  const analysisCancelRef = useRef(false);
+  const [localMatchHistory,setLocalMatchHistory] = useState([]);
   const [chatMessages,setChatMessages] = useState([]);
   const [chatText,setChatText] = useState("");
   const game = useMemo(()=>new Chess(board),[board]);
   const turn = game.turn() === "w" ? "Beyaz" : "Siyah";
+  function practiceHistoryKey(){return "ftbchess_practice_matches_"+(user?.id||user?.username||"guest");}
+  useEffect(()=>{
+    if(!["game","local"].includes(page)||!game.isGameOver()||!moves.length)return;
+    const key=practiceHistoryKey();
+    let saved=[];
+    try{saved=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(saved))saved=[];}catch{}
+    const signature=page+"|"+moves.join("|");
+    if(saved.some(item=>item.signature===signature))return;
+    const result=game.isCheckmate()?(game.turn()==="w"?"black":"white"):"draw";
+    const opponent=page==="game"?(selectedBot?.name||"Bilgisayar"):"Siyah";
+    const entry={
+      id:"practice-"+(window.crypto?.randomUUID?.()||Date.now().toString(36)),
+      signature,ownerId:user?.id||null,isLocal:true,gameType:page==="game"?"bot":"local",
+      white:{username:user?.username||"Sen"},black:{username:opponent},
+      result,moves:[...moves],endedAt:new Date().toISOString()
+    };
+    saved=[entry,...saved].slice(0,100);
+    try{localStorage.setItem(key,JSON.stringify(saved));}catch{}
+    setLocalMatchHistory(saved);
+  },[page,board,moves,game,selectedBot,user]);
   function formatChessMove(notation){
     const symbols={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘"};
     return String(notation||"").replace(/^([KQRBN])/,(_,piece)=>symbols[piece]).replace(/=([QRBN])(?=[+#]?$)/,(_,piece)=>"="+symbols[piece]);
@@ -583,6 +607,207 @@ function App() {
       setPieceFlight(current=>current?.id===id?null:current);
       flightTimerRef.current=null;
     },420);
+  }
+  function animateReplayTransition(match,fromPly,toPly){
+    if(!match||Math.abs(toPly-fromPly)!==1)return;
+    const list=match.moves||[];
+    try{
+      const replay=new Chess();
+      if(toPly>fromPly){
+        for(let i=0;i<fromPly;i++)replay.move(list[i]);
+        const move=replay.move(list[fromPly]);
+        if(move)animatePieceMove(move);
+      }else{
+        for(let i=0;i<fromPly;i++)replay.move(list[i]);
+        const move=replay.undo();
+        if(move)animatePieceMove({from:move.to,to:move.from,piece:move.promotion||move.piece,color:move.color});
+      }
+    }catch{}
+  }
+  function setReplayStep(match,nextPly){
+    const target=Math.max(0,Math.min((match?.moves||[]).length,nextPly));
+    animateReplayTransition(match,replayPly,target);
+    setReplayPly(target);
+  }
+  function setRoomReviewStep(nextPly){
+    const target=Math.max(0,Math.min(moves.length,nextPly));
+    animateReplayTransition({moves},roomReviewPly??moves.length,target);
+    setRoomReviewPly(target);
+  }
+  function replayUciToSan(fen,uci){
+    if(!uci||uci.length<4)return "—";
+    try{
+      const position=new Chess(fen);
+      const move=position.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});
+      return move?.san||"—";
+    }catch{return "—";}
+  }
+  function cancelReplayAnalysis(){
+    analysisCancelRef.current=true;
+    analysisWorkerRef.current?.postMessage("stop");
+  }
+  async function analyzeReplayMatch(){
+    const target=replayMatch;
+    if(!target||analysisState.status==="running")return;
+    const moveList=Array.isArray(target.moves)?target.moves:[];
+    if(!moveList.length){setAnalysisState({matchId:target.id,status:"error",progress:0,total:0,moves:[],accuracy:null,error:"Bu maçta analiz edilecek hamle yok."});return;}
+    setAnalysisState({matchId:target.id,status:"running",progress:0,total:moveList.length+1,moves:[],accuracy:null,error:""});
+    analysisCancelRef.current=false;
+    let worker=null;
+    try{
+      const base=new Chess(target.startFen||undefined);
+      const fens=[base.fen()],played=[];
+      for(const san of moveList){
+        const move=base.move(san);
+        if(!move)break;
+        played.push({...move});
+        fens.push(base.fen());
+      }
+      if(!played.length)throw new Error("Maç hamleleri çözümlenemedi.");
+      worker=new Worker(new URL(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`,window.location.href));
+      analysisWorkerRef.current=worker;
+      let readyResolve,readyReject,activeResolve,activeReject,currentInfo=null;
+      const readyPromise=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject;});
+      worker.onmessage=event=>{
+        const line=String(event.data||"").trim();
+        if(line==="uciok"){
+          worker.postMessage("setoption name Threads value 1");
+          worker.postMessage("setoption name Hash value 32");
+          worker.postMessage("isready");
+          return;
+        }
+        if(line==="readyok"){readyResolve();return;}
+        if(line.startsWith("info ")&&line.includes(" score ")){
+          const depth=Number(line.match(/\\bdepth (\\d+)/)?.[1]||0);
+          const cp=line.match(/\\bscore cp (-?\\d+)/);
+          const mate=line.match(/\\bscore mate (-?\\d+)/);
+          const pv=line.match(/\\bpv (.+)$/);
+          if(depth>=1&&(!currentInfo||depth>=currentInfo.depth)){
+            currentInfo={depth,cp:cp?Number(cp[1]):null,mate:mate?Number(mate[1]):null,pv:pv?.[1]||""};
+          }
+          return;
+        }
+        if(line.startsWith("bestmove")&&activeResolve){
+          const bestMove=line.split(/\\s+/)[1]||"";
+          const resolve=activeResolve;activeResolve=null;activeReject=null;
+          resolve({...currentInfo,bestMove});
+        }
+      };
+      worker.onerror=event=>{
+        const error=new Error(event?.message||"Stockfish analiz motoru başlatılamadı.");
+        readyReject(error);activeReject?.(error);
+      };
+      const readyTimeout=window.setTimeout(()=>readyReject(new Error("Stockfish motoru zamanında hazır olmadı.")),12000);
+      worker.postMessage("uci");
+      await readyPromise;
+      window.clearTimeout(readyTimeout);
+      const evaluations=[];
+      for(let i=0;i<fens.length;i++){
+        if(analysisCancelRef.current)break;
+        currentInfo=null;
+        const infoPromise=new Promise((resolve,reject)=>{
+          activeResolve=resolve;activeReject=reject;
+          window.setTimeout(()=>{
+            if(activeResolve===resolve){activeResolve=null;activeReject=null;resolve({...currentInfo,bestMove:""});}
+          },7000);
+        });
+        worker.postMessage("position fen "+fens[i]);
+        worker.postMessage("go movetime 105");
+        evaluations.push(await infoPromise);
+        setAnalysisState(v=>({...v,progress:i+1,total:fens.length}));
+      }
+      if(analysisCancelRef.current)throw new Error("Analiz durduruldu.");
+      const cpValue=info=>{
+        if(!info)return 0;
+        if(info.mate!==null&&info.mate!==undefined){
+          const mate=Math.max(-100,Math.min(100,Number(info.mate)||0));
+          return Math.sign(mate||1)*(10000-Math.abs(mate)*10);
+        }
+        return Math.max(-20000,Math.min(20000,Number(info.cp)||0));
+      };
+      const pieceValue={p:1,n:3,b:3,r:5,q:9};
+      const results=played.map((move,index)=>{
+        const before=evaluations[index]||{},after=evaluations[index+1]||{};
+        const beforeCp=cpValue(before),afterCp=cpValue(after);
+        const lossCp=Math.max(0,Math.min(20000,beforeCp+afterCp));
+        const playedUci=move.from+move.to+(move.promotion||"");
+        const isBest=!!before.bestMove&&before.bestMove!=="(none)"&&before.bestMove===playedUci;
+        const nextMove=played[index+1];
+        const sacrifice=!!(nextMove&&nextMove.to===move.to&&nextMove.captured&&Number(pieceValue[move.piece]||0)>=3);
+        let label,symbol,detail;
+        if(sacrifice&&lossCp<=35){label="Parlak";symbol="!!";detail="Taş fedası Stockfish değerlendirmesini koruyor.";}
+        else if(lossCp<=5&&isBest){label="En iyi";symbol="";detail="Stockfish'in ilk tercihi.";}
+        else if(lossCp<=12){label="Harika";symbol="!";detail="Çok güçlü ve hassas hamle.";}
+        else if(lossCp<=25){label="Mükemmel";symbol="!";detail="Konumun neredeyse tamamını koruyor.";}
+        else if(lossCp<=50){label="İyi";symbol="";detail="Konumunu büyük ölçüde korudun.";}
+        else if(beforeCp>=250&&lossCp>=80){label="Fırsat kaçırıldı";symbol="?";detail="Daha büyük bir avantaj kazanma fırsatı vardı.";}
+        else if(lossCp<=100){label="Dikkatsizlik";symbol="?!";detail="Daha güçlü bir seçenek bulunuyordu.";}
+        else if(lossCp<=200){label="Hata";symbol="?";detail="Bu hamle konum değerlendirmesini belirgin biçimde düşürdü.";}
+        else{label="Büyük hata";symbol="??";detail="Bu hamle ciddi bir avantaj kaybına yol açtı.";}
+        return {ply:index+1,color:move.color,san:move.san,label,symbol,detail,lossCp:Math.round(lossCp),isBest,bestMoveUci:before.bestMove||"",bestMoveSan:replayUciToSan(fens[index],before.bestMove),beforeCp:Math.round(beforeCp),afterCp:Math.round(-afterCp)};
+      });
+      const accuracyFor=color=>{
+        const own=results.filter(item=>item.color===color);
+        if(!own.length)return 100;
+        const rms=Math.sqrt(own.reduce((sum,item)=>sum+item.lossCp*item.lossCp,0)/own.length);
+        return Math.max(0,Math.min(100,Math.round(100-rms*0.15)));
+      };
+      const analysis={version:1,engine:"Stockfish 19 Lite",method:"Tarayıcı içi konum analizi",createdAt:new Date().toISOString(),accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},moves:results};
+      const updatedMatch={...target,analysis};
+      setReplayMatch(updatedMatch);
+      setAnalysisState({matchId:target.id,status:"done",progress:fens.length,total:fens.length,moves:results,accuracy:analysis.accuracy,error:""});
+      if(target.isLocal){
+        const key=practiceHistoryKey();let saved=[];
+        try{saved=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(saved))saved=[];}catch{}
+        const next=saved.map(item=>item.id===target.id?updatedMatch:item);
+        try{localStorage.setItem(key,JSON.stringify(next));}catch{}
+        setLocalMatchHistory(next);
+        setMatchHistory(items=>items.map(item=>item.id===target.id?updatedMatch:item));
+      }else{
+        const isAdmin=page==="admin",authValue=isAdmin?adminToken:token;
+        const endpoint=isAdmin?"/api/admin/matches/":"/api/matches/";
+        try{
+          const response=await fetch(API+endpoint+encodeURIComponent(target.id)+"/analysis",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+authValue},body:JSON.stringify({analysis})});
+          const data=await response.json();
+          if(!response.ok)throw new Error(data.error||"Analiz kaydedilemedi.");
+          const stored={...updatedMatch,analysis:data.analysis||analysis};
+          setReplayMatch(stored);
+          setMatchHistory(items=>items.map(item=>item.id===target.id?stored:item));
+          setAdminMatches(items=>items.map(item=>item.id===target.id?stored:item));
+        }catch(error){
+          setAnalysisState(v=>({...v,error:"Analiz tamamlandı ancak sunucuya kaydedilemedi: "+error.message}));
+        }
+      }
+    }catch(error){
+      setAnalysisState(v=>({...v,status:"error",error:error.message||"Maç analizi başarısız oldu."}));
+    }finally{
+      if(worker){worker.terminate();if(analysisWorkerRef.current===worker)analysisWorkerRef.current=null;}
+    }
+  }
+  function renderMatchAnalysis(){
+    if(!replayMatch)return null;
+    const stored=replayMatch.analysis;
+    const current=analysisState.matchId===replayMatch.id?analysisState:null;
+    const items=current?.status==="done"?current.moves:(stored?.moves||[]);
+    const accuracy=current?.status==="done"?current.accuracy:stored?.accuracy;
+    const running=current?.status==="running";
+    return <section className="match-analysis-panel">
+      <div className="match-analysis-heading"><div><b>♟ Stockfish maç analizi</b><small>{stored?.engine||"Stockfish 19 Lite"} · Hamle kalitesi ve değerlendirme</small></div>
+        {running?<button className="secondary" onClick={cancelReplayAnalysis}>Analizi durdur</button>:<button className="primary" onClick={analyzeReplayMatch}>{items.length?"Yeniden analiz et":"Maçı analiz et"}</button>}
+      </div>
+      {running&&<div className="match-analysis-progress"><span>Konumlar inceleniyor: {current.progress}/{current.total}</span><div><i style={{width:((current.progress/Math.max(1,current.total))*100)+"%"}}/></div></div>}
+      {current?.error&&<p className="muted match-analysis-error">{current.error}</p>}
+      {accuracy&&<div className="match-accuracy-grid"><div><small>Beyaz · tahmini doğruluk</small><b>{accuracy.white}%</b></div><div><small>Siyah · tahmini doğruluk</small><b>{accuracy.black}%</b></div></div>}
+      {items.length>0&&<div className="match-analysis-results">
+        {items.map((item,index)=><button type="button" className="match-analysis-row" key={item.ply||index} onClick={()=>setReplayStep(replayMatch,item.ply)}>
+          <span className="match-analysis-notation">{Math.ceil((item.ply||index+1)/2)}{item.color==="w"?".":"..."} {formatChessMove(item.san)}</span>
+          <span className={"move-grade "+(item.label||"").toLowerCase().replaceAll(" ","-").replaceAll("ı","i")}>{item.symbol||"·"} {item.label}</span>
+          <small>{item.lossCp} cp · En iyi: {item.bestMoveSan||"—"}</small>
+        </button>)}
+      </div>}
+      {!items.length&&!running&&<p className="muted">Her hamlenin kalitesi, kaybedilen avantaj ve Stockfish'in önerdiği devam burada gösterilecek.</p>}
+      <small className="match-analysis-disclaimer">Etiketler Stockfish 19 Lite'ın tarayıcı içi analizine dayalıdır; doğruluk yüzdesi yaklaşık göstergedir.</small>
+    </section>;
   }
   function evaluationForWhite(fen,info){
     if(!info) return null;
@@ -2209,8 +2434,21 @@ function App() {
   async function acceptFriend(userId){
     try{const r=await fetch(API+"/api/friends/accept",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({userId})});const d=await r.json();if(!r.ok)throw new Error(d.error);loadFriends();}catch(e){setError(e.message);}
   }
-  async function showHistory(){
-    try{const r=await fetch(API+"/api/matches",{headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok)throw new Error(d.error);setMatchHistory(d.matches||[]);setPage("history");}catch(e){setError(e.message);}
+  async function showHistory(openMatchId=null){
+    try{
+      const r=await fetch(API+"/api/matches",{headers:{Authorization:"Bearer "+token}});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||"Maç geçmişi yüklenemedi.");
+      let local=[];
+      try{local=JSON.parse(localStorage.getItem(practiceHistoryKey())||"[]");if(!Array.isArray(local))local=[];}catch{}
+      setLocalMatchHistory(local);
+      const all=[...(d.matches||[]),...local].sort((x,y)=>Date.parse(y.endedAt||0)-Date.parse(x.endedAt||0));
+      setMatchHistory(all);
+      setPage("history");
+      if(openMatchId){
+        const target=all.find(item=>item.id===openMatchId);
+        if(target){setReplayMatch(target);setReplayPly(0);}
+      }
+    }catch(e){setError(e.message);}
   }
   async function showLeaderboard(){
     try{const r=await fetch(API+"/api/leaderboard");const d=await r.json();setLeaderboard(d.users||[]);setPage("leaderboard");}catch{setError("Sıralama yüklenemedi.");}
@@ -2530,7 +2768,7 @@ function App() {
           <div className="admin-match-filters"><input value={adminMatchSearch} onChange={e=>setAdminMatchSearch(e.target.value)} placeholder="Oyuncu adına göre ara…"/><select value={adminMatchResultFilter} onChange={e=>setAdminMatchResultFilter(e.target.value)}><option value="all">Tüm sonuçlar</option><option value="white">Beyaz kazandı</option><option value="black">Siyah kazandı</option><option value="draw">Berabere</option></select></div>
           {adminMatches.filter(match=>(adminMatchSearch.trim()===""||(match.white?.username+" "+match.black?.username).toLowerCase().includes(adminMatchSearch.trim().toLowerCase()))&&(adminMatchResultFilter==="all"||match.result===adminMatchResultFilter)).map(match=><div className="admin-match-row" key={match.id}><div><b>{match.white?.username||"?"}</b><span>vs</span><b>{match.black?.username||"?"}</b><small>{match.roomCode} · {match.moves?.length||0} yarım hamle</small></div><strong>{match.result==="draw"?"Berabere":match.result==="white"?(match.white?.username||"Beyaz")+" kazandı":(match.black?.username||"Siyah")+" kazandı"}</strong><time>{match.endedAt?new Date(match.endedAt).toLocaleString("tr-TR"):"-"}</time><button className="secondary" onClick={()=>{setReplayMatch(match);setReplayPly(0);}}>Maçı izle</button><button className="danger-button" disabled={adminLoading} onClick={()=>adminDeleteMatch(match)}>Kaydı sil</button></div>)}
           {!adminMatches.length&&<p className="muted">Henüz maç kaydı yok.</p>}
-          {replayMatch&&<div className="admin-match-replay"><div className="admin-box-heading"><div><h3>Maç tekrarı</h3><small>{replayMatch.white?.username} vs {replayMatch.black?.username}</small></div><button className="secondary" onClick={()=>setReplayMatch(null)}>Kapat</button></div><div className="admin-replay-board">{renderBoard(false)}</div><div className="room-replay-controls"><button disabled={replayPly===0} onClick={()=>setReplayPly(0)}>|◀</button><button disabled={replayPly===0} onClick={()=>setReplayPly(v=>Math.max(0,v-1))}>◀</button><span>Hamle {replayPly}/{(replayMatch.moves||[]).length}</span><button disabled={replayPly>=(replayMatch.moves||[]).length} onClick={()=>setReplayPly(v=>Math.min((replayMatch.moves||[]).length,v+1))}>▶</button><button disabled={replayPly>=(replayMatch.moves||[]).length} onClick={()=>setReplayPly((replayMatch.moves||[]).length)}>▶|</button></div><div className="room-move-grid">{(replayMatch.moves||[]).map((m,i)=><button key={i} className={replayPly===i+1?"current":""} onClick={()=>setReplayPly(i+1)}><small>{Math.floor(i/2)+1}{i%2?"...":"."}</small>{formatChessMove(m)}</button>)}</div></div>}
+          {replayMatch&&<div className="admin-match-replay"><div className="admin-box-heading"><div><h3>Maç tekrarı ve analiz</h3><small>{replayMatch.white?.username} vs {replayMatch.black?.username}</small></div><button className="secondary" onClick={()=>setReplayMatch(null)}>Kapat</button></div><div className="admin-replay-board">{renderBoard(false)}</div><div className="room-replay-controls"><button disabled={replayPly===0} onClick={()=>setReplayStep(replayMatch,0)}>|◀</button><button disabled={replayPly===0} onClick={()=>setReplayStep(replayMatch,replayPly-1)}>◀</button><span>Hamle {replayPly}/{(replayMatch.moves||[]).length}</span><button disabled={replayPly>=(replayMatch.moves||[]).length} onClick={()=>setReplayStep(replayMatch,replayPly+1)}>▶</button><button disabled={replayPly>=(replayMatch.moves||[]).length} onClick={()=>setReplayStep(replayMatch,(replayMatch.moves||[]).length)}>▶|</button></div><div className="room-move-grid">{(replayMatch.moves||[]).map((m,i)=>{const grade=replayMatch.analysis?.moves?.[i];return <button key={i} className={replayPly===i+1?"current":""} onClick={()=>setReplayStep(replayMatch,i+1)}><small>{Math.floor(i/2)+1}{i%2?"...":"."}</small>{formatChessMove(m)}{grade&&<em className="replay-grade">{grade.symbol||"·"} {grade.label}</em>}</button>;})}</div>{renderMatchAnalysis()}</div>}
           {adminMatches.length>0&&!adminMatches.some(match=>(adminMatchSearch.trim()===""||(match.white?.username+" "+match.black?.username).toLowerCase().includes(adminMatchSearch.trim().toLowerCase()))&&(adminMatchResultFilter==="all"||match.result===adminMatchResultFilter))&&<p className="muted">Bu filtrelere uygun maç bulunamadı.</p>}
         </section>}
         {adminTab==="settings"&&<div className="admin-section">
@@ -2640,10 +2878,10 @@ function App() {
         </div>
         <div className="panel game-info room-game-info">
           <div className="room-side-nav"><button className={roomPanelTab==="moves"?"active":""} onClick={()=>setRoomPanelTab("moves")}>Hamleler</button><button className={roomPanelTab==="chat"?"active":""} onClick={()=>setRoomPanelTab("chat")}>Sohbet</button><button className={roomPanelTab==="info"?"active":""} onClick={()=>setRoomPanelTab("info")}>Bilgi</button></div>
-          {roomPanelTab==="moves"&&<div className="move-list room-move-list" ref={moveHistoryRef}><div className="room-replay-head"><b>Hamle geçmişi</b><small>{roomReviewActive?"İzleme · "+roomReviewPly+"/"+moves.length:"Canlı oyun"}</small></div><div className="room-replay-controls"><button disabled={!moves.length||roomReviewPly===0} onClick={()=>setRoomReviewPly(0)}>|◀</button><button disabled={(roomReviewPly??moves.length)===0} onClick={()=>setRoomReviewPly(v=>Math.max(0,(v??moves.length)-1))}>◀</button><button className="room-replay-live" onClick={()=>setRoomReviewPly(null)}>Canlı</button><button disabled={(roomReviewPly??moves.length)>=moves.length} onClick={()=>setRoomReviewPly(v=>Math.min(moves.length,(v??moves.length)+1))}>▶</button><button disabled={!moves.length||roomReviewPly===null} onClick={()=>setRoomReviewPly(moves.length)}>▶|</button></div><div className="room-move-grid">{(moves||[]).map((m,i)=><button key={i} className={roomReviewActive&&roomReviewPly===i+1?"current":""} onClick={()=>setRoomReviewPly(i+1)}><small>{Math.floor(i/2)+1}{i%2?"...":"."}</small>{formatChessMove(m)}</button>)}</div>{!moves?.length&&<small className="muted">İlk hamle bekleniyor.</small>}</div>}
+          {roomPanelTab==="moves"&&<div className="move-list room-move-list" ref={moveHistoryRef}><div className="room-replay-head"><b>Hamle geçmişi</b><small>{roomReviewActive?"İzleme · "+roomReviewPly+"/"+moves.length:"Canlı oyun"}</small></div><div className="room-replay-controls"><button disabled={!moves.length||roomReviewPly===0} onClick={()=>setRoomReviewStep(0)}>|◀</button><button disabled={(roomReviewPly??moves.length)===0} onClick={()=>setRoomReviewStep((roomReviewPly??moves.length)-1)}>◀</button><button className="room-replay-live" onClick={()=>setRoomReviewPly(null)}>Canlı</button><button disabled={(roomReviewPly??moves.length)>=moves.length} onClick={()=>setRoomReviewStep((roomReviewPly??moves.length)+1)}>▶</button><button disabled={!moves.length||roomReviewPly===null} onClick={()=>setRoomReviewStep(moves.length)}>▶|</button></div><div className="room-move-grid">{(moves||[]).map((m,i)=><button key={i} className={roomReviewActive&&roomReviewPly===i+1?"current":""} onClick={()=>setRoomReviewPly(i+1)}><small>{Math.floor(i/2)+1}{i%2?"...":"."}</small>{formatChessMove(m)}</button>)}</div>{!moves?.length&&<small className="muted">İlk hamle bekleniyor.</small>}</div>}
           {roomPanelTab==="chat"&&<div className="chat-box room-chat-box"><div className="room-chat-heading"><b>Oda sohbeti</b><small>{socketStatus==="connected"?"● Bağlı":"○ Bağlantı bekleniyor"}</small></div><div className="chat-messages" ref={roomChatRef}>{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={sendRoomChat}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..." disabled={socketStatus!=="connected"}/><button className="primary" disabled={socketStatus!=="connected"||!chatText.trim()}>Gönder</button></form></div>}
           {roomPanelTab==="info"&&<div className="room-info-tab"><h3>Maç bilgisi</h3><p>Oda: <b>{room?.code||roomCode}</b></p><p>Süre: <b>{room?.timeControlMinutes||10} dakika</b></p><p>Durum: <b>{room?.status==="playing"?"Devam ediyor":room?.status==="finished"?"Tamamlandı":"Rakip bekleniyor"}</b></p>{!room?.guest&&<><button className="secondary full" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Oda kodunu kopyala</button><div className="room-invite room-info-invite"><small>Arkadaşlarını bu bağlantıyla davet et</small><a href={roomInviteUrl} target="_blank" rel="noreferrer">{roomInviteUrl}</a><button className="primary" onClick={copyRoomInviteLink}>Bağlantıyı kopyala</button></div></>}</div>}
-          {room?.status==="finished"&&<div className="room-rematch-panel"><span className="eyebrow">MAÇ TAMAMLANDI</span><h3>Yeni Oyun</h3><p>Maç bitti. Yeni bir rakip bulup tekrar oynayabilirsin.</p><button className="primary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;roomRef.current=null;setRoom(null);setChatMessages([]);setRoomReviewPly(null);setRoomPlanArrows([]);roomPlanDragRef.current=null;setPage("online");findRoomAutomatically();}}>♟ Yeni oyun bul</button></div>}<div className="room-bottom-actions"><button className="secondary" onClick={()=>setRoomPlanArrows([])}>Okları temizle</button><button className="secondary" disabled={room?.status!=="playing"} onClick={()=>socketRef.current?.emit("game:draw-offer",{code:room?.code})}>½ Beraberlik</button><button className="secondary" disabled={room?.status!=="playing"} onClick={()=>{if(window.confirm("Maçı terk etmek istediğine emin misin?"))socketRef.current?.emit("game:resign",{code:room?.code});}}>⚑ Terk Et</button><button className="secondary" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;roomRef.current=null;setPage("online");setRoom(null);setChatMessages([]);setRoomReviewPly(null);setRoomPlanArrows([]);roomPlanDragRef.current=null;}}>Odadan ayrıl</button></div>
+          {room?.status==="finished"&&<div className="room-rematch-panel"><span className="eyebrow">MAÇ TAMAMLANDI</span><h3>Maçın hazır</h3><p>Hamleleri izle ve Stockfish ile hangi hamlelerin güçlü, hangilerinin hatalı olduğunu incele.</p><button className="secondary full" onClick={()=>showHistory(room?.matchId)}>♟ Maç geçmişinde incele</button><button className="primary full" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;roomRef.current=null;setRoom(null);setChatMessages([]);setRoomReviewPly(null);setRoomPlanArrows([]);roomPlanDragRef.current=null;setPage("online");findRoomAutomatically();}}>Yeni rakip bul</button></div>}<div className="room-bottom-actions"><button className="secondary" onClick={()=>setRoomPlanArrows([])}>Okları temizle</button><button className="secondary" disabled={room?.status!=="playing"} onClick={()=>socketRef.current?.emit("game:draw-offer",{code:room?.code})}>½ Beraberlik</button><button className="secondary" disabled={room?.status!=="playing"} onClick={()=>{if(window.confirm("Maçı terk etmek istediğine emin misin?"))socketRef.current?.emit("game:resign",{code:room?.code});}}>⚑ Terk Et</button><button className="secondary" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;roomRef.current=null;setPage("online");setRoom(null);setChatMessages([]);setRoomReviewPly(null);setRoomPlanArrows([]);roomPlanDragRef.current=null;}}>Odadan ayrıl</button></div>
         </div>
       </div>}
       {page==="bots"&&<div className="page">
@@ -2685,7 +2923,7 @@ function App() {
       </div>}
       {page==="leaderboard"&&<div className="panel leaderboard"><span className="eyebrow">REKABET</span><h2>Oyuncu sıralaması</h2><div className="leader-head"><span>#</span><span>Oyuncu</span><span>ELO</span><span>Galibiyet</span></div>{leaderboard.map((u,i)=><div className="leader-row" key={u.id}><span>{i+1}</span><div className="leader-player">{renderPlayerAvatar(u,"♟","leader-avatar")}<b>{u.username}{u.id===user?.id?" (Sen)":""}</b></div><strong>{u.rating}</strong><span>{u.wins}</span></div>)}{!leaderboard.length&&<p className="muted">Henüz sıralamada oyuncu yok. İlk hesabı açanlardan biri ol!</p>}</div>}
       {page==="friends"&&<div className="panel leaderboard"><span className="eyebrow">TOPLULUK</span><h2>Arkadaşlar</h2><form className="friend-form" onSubmit={sendFriendRequest}><label>Oyuncu ara ve arkadaş ekle<div className="friend-search-wrap"><input value={friendName} onChange={e=>{setFriendName(e.target.value);setSelectedFriend(null);setError("");setNotice("");}} onFocus={()=>{if(friendName.trim().length>=2)setFriendName(v=>v);}} placeholder="Kullanıcı adını yaz… (örn. asmdıeapromax)" autoComplete="off"/>{friendSearchLoading&&<small className="friend-search-status">Aranıyor…</small>}{friendSuggestions.length>0&&!selectedFriend&&<div className="friend-suggestions">{friendSuggestions.map(player=><div className="friend-suggestion-row" key={player.id}><button type="button" className="friend-suggestion-select" onClick={()=>{setSelectedFriend(player);setFriendName(player.username);setFriendSuggestions([]);}}><span><b>{player.username}</b><small>{player.rating} ELO</small></span></button>{player.friend?<small className="friend-suggestion-state">Zaten arkadaş</small>:player.requestPending?<small className="friend-suggestion-state">İstek gönderildi</small>:<button type="button" className="friend-suggestion-add" onClick={()=>sendFriendRequestTo(player)}>＋ Arkadaş ekle</button>}</div>)}</div>}{friendName.trim().length>=2&&!friendSearchLoading&&!friendSuggestions.length&&!selectedFriend&&<small className="friend-search-status">Eşleşen oyuncu bulunamadı.</small>}</div></label><button className="primary" disabled={!selectedFriend||selectedFriend.friend||selectedFriend.requestPending}>Arkadaş ekle</button></form>{selectedFriend&&<p className="friend-selected">Seçilen oyuncu: <b>{selectedFriend.username}</b> · {selectedFriend.rating} ELO</p>}<h3>Gelen istekler</h3>{friendRequests.map(f=><div className="friend-entry" key={f.id}><b className="friend-entry-name">{f.username}</b><span className="friend-entry-rating">{f.rating} ELO</span><button className="primary friend-entry-action" onClick={()=>acceptFriend(f.id)}>Kabul et</button></div>)}{!friendRequests.length&&<p className="muted">Bekleyen arkadaşlık isteği yok.</p>}<h3>Arkadaşlarını maça davet et</h3><div className="friend-invite-time"><span>Maç süresi</span>{[5,10,15,20].map(minutes=><button type="button" key={minutes} className={roomTimeControl===minutes?"selected":""} onClick={()=>setRoomTimeControl(minutes)}>{minutes} dk</button>)}</div><h3>Arkadaş listen</h3>{friends.map(f=><div className="friend-entry friend-entry-list" key={f.id}><b className="friend-entry-name">{f.username}</b><strong className="friend-entry-rating">{f.rating} ELO</strong><span className="friend-entry-meta">{f.wins} galibiyet</span><button className="primary friend-invite-button" disabled={sendingInviteTo===f.id} onClick={()=>sendGameInvite(f)}>{sendingInviteTo===f.id?"Gönderiliyor…":"♟ Maça davet et"}</button></div>)}{!friends.length&&<p className="muted">Henüz arkadaş eklemedin.</p>}</div>}
-      {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white.username}</b> <span>vs</span> <b>{m.black.username}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?m.white.username+" kazandı":m.black.username+" kazandı"}</strong><small>Oda: {m.roomCode} · {m.moves.length} yarım hamle</small><button className="secondary" onClick={()=>{setReplayMatch(m);setReplayPly(0);}}>Hamle hamle izle</button></div>)}{replayMatch&&<div className="history-replay panel"><div className="admin-box-heading"><div><h3>{replayMatch.white?.username} vs {replayMatch.black?.username}</h3><small>Hamle {replayPly}/{(replayMatch.moves||[]).length}</small></div><button className="secondary" onClick={()=>setReplayMatch(null)}>Kapat</button></div>{renderBoard(false)}<div className="room-replay-controls"><button disabled={replayPly===0} onClick={()=>setReplayPly(0)}>|◀</button><button disabled={replayPly===0} onClick={()=>setReplayPly(v=>Math.max(0,v-1))}>◀</button><button disabled={replayPly>=(replayMatch.moves||[]).length} onClick={()=>setReplayPly(v=>Math.min((replayMatch.moves||[]).length,v+1))}>▶</button><button disabled={replayPly>=(replayMatch.moves||[]).length} onClick={()=>setReplayPly((replayMatch.moves||[]).length)}>▶|</button></div><div className="room-move-grid">{(replayMatch.moves||[]).map((m,i)=><button key={i} className={replayPly===i+1?"current":""} onClick={()=>setReplayPly(i+1)}><small>{Math.floor(i/2)+1}{i%2?"...":"."}</small>{formatChessMove(m)}</button>)}</div></div>}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış online maçın yok.</p>}</div>}
+      {page==="history"&&<div className="panel leaderboard"><span className="eyebrow">OYUNCU KAYDI</span><h2>Maç geçmişi</h2>{matchHistory.map(m=><div className="history-card" key={m.id}><div><b>{m.white?.username||"Beyaz"}</b> <span>vs</span> <b>{m.black?.username||"Siyah"}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")} · {m.isLocal?(m.gameType==="bot"?"Bilgisayar maçı":"Çevrimdışı maç"):"Online maç"}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?(m.white?.username||"Beyaz")+" kazandı":(m.black?.username||"Siyah")+" kazandı"}</strong><small>{m.isLocal?"Yerel kayıt":("Oda: "+(m.roomCode||"—"))} · {(m.moves||[]).length} yarım hamle</small><button className="secondary" onClick={()=>{setReplayMatch(m);setReplayPly(0);setAnalysisState({matchId:m.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});}}>Tekrarı incele</button>{m.analysis?.moves?.length>0&&<span className="analysis-ready-tag">Stockfish analizi hazır</span>}</div>)}{replayMatch&&<div className="history-replay panel"><div className="admin-box-heading"><div><h3>{replayMatch.white?.username} vs {replayMatch.black?.username}</h3><small>Hamle {replayPly}/{(replayMatch.moves||[]).length}</small></div><button className="secondary" onClick={()=>setReplayMatch(null)}>Kapat</button></div>{renderBoard(false)}<div className="room-replay-controls"><button disabled={replayPly===0} onClick={()=>setReplayStep(replayMatch,0)}>|◀</button><button disabled={replayPly===0} onClick={()=>setReplayStep(replayMatch,replayPly-1)}>◀</button><button disabled={replayPly>=(replayMatch.moves||[]).length} onClick={()=>setReplayStep(replayMatch,replayPly+1)}>▶</button><button disabled={replayPly>=(replayMatch.moves||[]).length} onClick={()=>setReplayStep(replayMatch,(replayMatch.moves||[]).length)}>▶|</button></div><div className="room-move-grid">{(replayMatch.moves||[]).map((m,i)=>{const grade=replayMatch.analysis?.moves?.[i];return <button key={i} className={replayPly===i+1?"current":""} onClick={()=>setReplayStep(replayMatch,i+1)}><small>{Math.floor(i/2)+1}{i%2?"...":"."}</small>{formatChessMove(m)}{grade&&<em className="replay-grade">{grade.symbol||"·"} {grade.label}</em>}</button>;})}</div>{renderMatchAnalysis()}</div>}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış maç kaydın yok. Bilgisayara karşı maçların da burada görünür.</p>}</div>}
       
     </main>
   </div>;
