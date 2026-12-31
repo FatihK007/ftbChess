@@ -795,7 +795,7 @@ function App() {
         const pvSan=[];
         try{
           const pvPosition=new Chess(fens[index]);
-          for(const uci of (before.pv||"").split(/\\s+/).slice(0,8)){
+          for(const uci of (before.pv||"").split(/\s+/).slice(0,8)){
             if(!uci||uci==="(none)"||uci.length<4)continue;
             const pvMove=pvPosition.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});
             if(!pvMove)break;
