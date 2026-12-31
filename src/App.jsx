@@ -515,10 +515,48 @@ function App() {
   const [replayAutoPlay,setReplayAutoPlay] = useState(false);
   const [replaySpeed,setReplaySpeed] = useState(650);
   const [analysisState,setAnalysisState] = useState({matchId:null,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
+  const [offlineEngineStatus,setOfflineEngineStatus] = useState("checking");
   const analysisWorkerRef = useRef(null);
   const analysisCancelRef = useRef(false);
   const [localMatchHistory,setLocalMatchHistory] = useState([]);
   const pendingMatchSyncRef = useRef(false);
+  useEffect(()=>{
+    let active=true;
+    const engineUrls=[
+      new URL(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`,window.location.href),
+      new URL(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.wasm`,window.location.href)
+    ];
+    const prepare=async()=>{
+      try{
+        if(!("caches" in window)||!window.isSecureContext){
+          if(active)setOfflineEngineStatus("unavailable");
+          return;
+        }
+        if("serviceWorker" in navigator)await navigator.serviceWorker.ready.catch(()=>null);
+        const names=await caches.keys();
+        const cacheName=names.find(name=>name.startsWith("ftbchess-offline-"))||"ftbchess-offline-v6";
+        const cache=await caches.open(cacheName);
+        for(const url of engineUrls){
+          let cached=await caches.match(url);
+          if(!cached&&navigator.onLine!==false){
+            const response=await fetch(url);
+            if(!response.ok)throw new Error("Stockfish dosyaları indirilemedi.");
+            await cache.put(url,response.clone());
+            cached=response;
+          }else if(cached&&!await cache.match(url)){
+            await cache.put(url,cached.clone());
+          }
+        }
+        const ready=(await Promise.all(engineUrls.map(url=>caches.match(url)))).every(Boolean);
+        if(active)setOfflineEngineStatus(ready?"ready":"unavailable");
+      }catch{
+        if(active)setOfflineEngineStatus("unavailable");
+      }
+    };
+    prepare();
+    window.addEventListener("online",prepare);
+    return ()=>{active=false;window.removeEventListener("online",prepare);};
+  },[]);
   const savedFinishedGamesRef = useRef(new Set());
   const onlineReviewOpenedRef = useRef(new Set());
   const [chatMessages,setChatMessages] = useState([]);
@@ -728,6 +766,10 @@ function App() {
   async function analyzeReplayMatch(){
     const target=replayMatch;
     if(!target||analysisState.status==="running"||analysisWorkerRef.current)return;
+    if(navigator.onLine===false&&offlineEngineStatus!=="ready"){
+      setAnalysisState({matchId:target.id,status:"error",progress:0,total:0,moves:[],accuracy:null,error:"Çevrimdışı analiz motoru bu cihazda hazır değil. Bir kez internete bağlanıp ftbChess'i aç; Stockfish dosyaları önbelleğe alındıktan sonra maç incelemesi internetsiz çalışır."});
+      return;
+    }
     const moveList=Array.isArray(target.moves)?target.moves:[];
     if(!moveList.length){setAnalysisState({matchId:target.id,status:"error",progress:0,total:0,moves:[],accuracy:null,error:"Bu maçta analiz edilecek hamle yok."});return;}
     setAnalysisState({matchId:target.id,status:"running",progress:0,total:moveList.length+1,moves:[],accuracy:null,error:""});
@@ -980,20 +1022,22 @@ function App() {
     </section>;
   }
   useEffect(()=>{
+    if(offlineEngineStatus==="checking")return;
     if((page!=="history"&&page!=="admin")||!replayMatch||((replayMatch.analysis?.version||0)>=3&&replayMatch.analysis?.moves?.length))return;
     if(analysisState.matchId===replayMatch.id&&(analysisState.status==="running"||analysisState.status==="done"))return;
     analyzeReplayMatch();
-  },[page,replayMatch?.id,replayMatch?.analysis?.createdAt]);
+  },[page,replayMatch?.id,replayMatch?.analysis?.createdAt,offlineEngineStatus]);
   useEffect(()=>{
-    if(page!=="room"||room?.status!=="finished"||!room?.matchId)return;
-    const matchId=String(room.matchId);
+    if(page!=="room"||room?.status!=="finished"||!Array.isArray(room.moves)||!room.moves.length)return;
+    const signature="online|"+String(room.code||"room")+"|"+room.moves.join("|");
+    const matchId=String(room.matchId||("offline-room-"+String(room.code||"room")+"-"+room.moves.length+"-"+signature.slice(-24)));
     if(onlineReviewOpenedRef.current.has(matchId))return;
     onlineReviewOpenedRef.current.add(matchId);
     const localSnapshot={
-      id:matchId,signature:"online-"+matchId,roomCode:room.code,
+      id:matchId,signature:"online-"+matchId,ownerId:user?.id||null,roomCode:room.code,
       white:room.host||{username:"Beyaz"},black:room.guest||{username:"Siyah"},
-      result:room.result||"draw",moves:Array.isArray(room.moves)?[...room.moves]:[],
-      endedAt:new Date().toISOString(),gameType:"online",isLocal:true
+      result:room.result||"draw",moves:[...room.moves],
+      endedAt:room.endedAt||new Date().toISOString(),gameType:"online",isLocal:true
     };
     const key=practiceHistoryKey();
     let cached=[];
@@ -1007,8 +1051,8 @@ function App() {
     setAnalysisState({matchId,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
     setReplayAutoPlay(false);
     setPage("history");
-    if(token&&navigator.onLine!==false)showHistory(matchId);
-  },[page,room?.status,room?.matchId,token]);
+    if(room.matchId&&token&&navigator.onLine!==false)showHistory(matchId);
+  },[page,room?.status,room?.matchId,room?.code,room?.moves,token,user?.id]);
   function evaluationForWhite(fen,info){
     if(!info) return null;
     let side;
