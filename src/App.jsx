@@ -862,7 +862,7 @@ function App() {
         const score=103.1668*Math.exp(-0.04354*averageWinChanceLoss*100)-3.1669;
         return Math.max(0,Math.min(100,Math.round(score)));
       };
-      const analysis={version:3,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",accuracyModel:"Beklenen skor kaybına dayalı yaklaşık doğruluk",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,excellent:results.filter(x=>["Harika","Mükemmel"].includes(x.label)).length,good:results.filter(x=>["En iyi","İyi","Kitabî"].includes(x.label)).length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length,missedMate:results.filter(x=>x.label==="Mat fırsatı kaçtı").length},moves:results};
+      const analysis={version:3,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",accuracyModel:"Beklenen skor kaybına dayalı yaklaşık doğruluk",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,great:results.filter(x=>x.label==="Harika").length,excellent:results.filter(x=>x.label==="Mükemmel").length,best:results.filter(x=>x.label==="En iyi").length,good:results.filter(x=>x.label==="İyi").length,book:results.filter(x=>x.label==="Kitabî").length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length,missedMate:results.filter(x=>x.label==="Mat fırsatı kaçtı").length},moves:results};
       const updatedMatch={...target,analysis};
       setReplayMatch(updatedMatch);
       setAnalysisState({matchId:target.id,status:"done",progress:fens.length,total:fens.length,moves:results,accuracy:analysis.accuracy,error:""});
@@ -927,9 +927,14 @@ function App() {
       {current?.error&&<p className="muted match-analysis-error">{current.error}</p>}
       {selectedGrade?.label==="Parlak"&&<div className="review-brilliant-callout"><span>✦</span><div><b>Parlak hamle!</b><small>Bu hamle güçlü bir fedakârlık ve Stockfish'in en iyi tercihleri arasında.</small></div><span>✦</span></div>}
       {accuracy&&<div className="match-accuracy-grid"><div><small>Beyaz doğruluğu</small><b>{accuracy.white}%</b></div><div><small>Siyah doğruluğu</small><b>{accuracy.black}%</b></div></div>}
+      {items.some(item=>item.label==="Parlak")&&<div className="review-brilliant-notice">✦ Parlak hamle bulundu: {items.filter(item=>item.label==="Parlak").map(item=>item.san).join(", ")}</div>}
       {items.length>0&&<div className="review-summary-grid">
         <div className="review-stat brilliant"><b>{summary.brilliant??items.filter(x=>x.label==="Parlak").length}</b><small>Parlak</small></div>
-        <div className="review-stat great"><b>{summary.excellent??items.filter(x=>["Harika","Mükemmel"].includes(x.label)).length}</b><small>Harika</small></div>
+        <div className="review-stat great"><b>{summary.great??items.filter(x=>x.label==="Harika").length}</b><small>Harika</small></div>
+        <div className="review-stat excellent"><b>{summary.excellent??items.filter(x=>x.label==="Mükemmel").length}</b><small>Mükemmel</small></div>
+        <div className="review-stat best"><b>{summary.best??items.filter(x=>x.label==="En iyi").length}</b><small>En iyi</small></div>
+        <div className="review-stat good"><b>{summary.good??items.filter(x=>x.label==="İyi").length}</b><small>İyi</small></div>
+        <div className="review-stat book"><b>{summary.book??items.filter(x=>x.label==="Kitabî").length}</b><small>Kitabî</small></div>
         <div className="review-stat inaccuracy"><b>{summary.inaccuracy??items.filter(x=>x.label==="Küçük hata").length}</b><small>Küçük hata</small></div>
         <div className="review-stat mistake"><b>{summary.mistake??items.filter(x=>x.label==="Hata").length}</b><small>Hata</small></div>
         <div className="review-stat blunder"><b>{summary.blunder??items.filter(x=>x.label==="Büyük hata").length}</b><small>Büyük hata</small></div>
