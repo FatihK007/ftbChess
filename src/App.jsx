@@ -966,7 +966,7 @@ function App() {
         {item.pv?.length>0&&<small className="review-pv">Devam: {item.pv.join(" ")}</small>}
       </button>)}</div>}
       {!items.length&&!running&&<p className="muted">Hamle kalitesi, değerlendirme grafiği ve Stockfish'in önerdiği devam burada gösterilecek.</p>}
-      <small className="match-analysis-disclaimer">Stockfish 19 Lite ve yerleşik açılış eşleşmeleri kullanılır. Doğruluk yüzdesi yaklaşık göstergedir.</small>
+      <small className="match-analysis-disclaimer">Stockfish 19 Lite tarayıcıda çalışır; bu maçın incelemesi internet bağlantısı olmadan da yapılabilir. Bağlantı geldiğinde kayıt sunucuyla eşitlenir. Doğruluk yüzdesi yaklaşık göstergedir; etiketleme Chess.com'un kapalı algoritmasının birebir kopyası değildir.</small>
     </section>;
   }
   useEffect(()=>{
