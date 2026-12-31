@@ -814,26 +814,41 @@ function App() {
       const updatedMatch={...target,analysis};
       setReplayMatch(updatedMatch);
       setAnalysisState({matchId:target.id,status:"done",progress:fens.length,total:fens.length,moves:results,accuracy:analysis.accuracy,error:""});
-      if(target.isLocal){
-        const key=practiceHistoryKey();let saved=[];
-        try{saved=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(saved))saved=[];}catch{}
-        const next=saved.map(item=>item.id===target.id?updatedMatch:item);
-        try{localStorage.setItem(key,JSON.stringify(next));}catch{}
-        setLocalMatchHistory(next);
-        setMatchHistory(items=>items.map(item=>item.id===target.id?updatedMatch:item));
-      }else{
+      const key=practiceHistoryKey();let saved=[];
+      try{saved=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(saved))saved=[];}catch{}
+      const cached={...updatedMatch,isLocal:!!target.isLocal};
+      const next=[cached,...saved.filter(item=>item.id!==target.id&&item.signature!==target.signature)];
+      try{localStorage.setItem(key,JSON.stringify(next));}catch{}
+      setLocalMatchHistory(next);
+      setMatchHistory(items=>[cached,...items.filter(item=>item.id!==target.id&&item.signature!==target.signature)]);
+      const saveRemoteAnalysis=async(matchId,endpoint,authValue,remoteMatch)=>{
+        const response=await fetch(API+endpoint+encodeURIComponent(matchId)+"/analysis",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+authValue},body:JSON.stringify({analysis})});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"Analiz sunucuya kaydedilemedi.");
+        const stored={...(remoteMatch||updatedMatch),...updatedMatch,id:matchId,isLocal:false,analysis:data.analysis||analysis};
+        const currentLocal=JSON.parse(localStorage.getItem(key)||"[]");
+        const refreshed=[stored,...currentLocal.filter(item=>item.id!==matchId&&item.signature!==target.signature)];
+        try{localStorage.setItem(key,JSON.stringify(refreshed));}catch{}
+        setLocalMatchHistory(refreshed);
+        setReplayMatch(current=>current?.signature===target.signature||current?.id===target.id?stored:current);
+        setMatchHistory(items=>[stored,...items.filter(item=>item.id!==matchId&&item.id!==target.id&&item.signature!==target.signature)]);
+        setAdminMatches(items=>items.map(item=>item.id===matchId?stored:item));
+      };
+      if(target.gameType==="bot"&&target.isLocal&&token&&navigator.onLine!==false){
+        try{
+          const created=await fetch(API+"/api/practice-matches",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({clientId:target.signature||target.id,botName:target.black?.username||"Bilgisayar",result:target.result,moves:target.moves||[]})});
+          const createdData=await created.json();
+          if(!created.ok)throw new Error(createdData.error||"Bilgisayar maçı sunucuya kaydedilemedi.");
+          if(createdData.match?.id)await saveRemoteAnalysis(createdData.match.id,"/api/matches/",token,createdData.match);
+        }catch(error){
+          setAnalysisState(v=>({...v,error:"Analiz cihazda saklandı; sunucu eşitlemesi bekliyor: "+error.message}));
+        }
+      }else if(!target.isLocal){
         const isAdmin=page==="admin",authValue=isAdmin?adminToken:token;
         const endpoint=isAdmin?"/api/admin/matches/":"/api/matches/";
-        try{
-          const response=await fetch(API+endpoint+encodeURIComponent(target.id)+"/analysis",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+authValue},body:JSON.stringify({analysis})});
-          const data=await response.json();
-          if(!response.ok)throw new Error(data.error||"Analiz kaydedilemedi.");
-          const stored={...updatedMatch,analysis:data.analysis||analysis};
-          setReplayMatch(stored);
-          setMatchHistory(items=>items.map(item=>item.id===target.id?stored:item));
-          setAdminMatches(items=>items.map(item=>item.id===target.id?stored:item));
-        }catch(error){
-          setAnalysisState(v=>({...v,error:"Analiz tamamlandı ancak sunucuya kaydedilemedi: "+error.message}));
+        if(authValue&&navigator.onLine!==false){
+          try{await saveRemoteAnalysis(target.id,endpoint,authValue,target);}
+          catch(error){setAnalysisState(v=>({...v,error:"Analiz bu cihazda saklandı; sunucuya gönderilemedi: "+error.message}));}
         }
       }
     }catch(error){
