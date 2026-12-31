@@ -519,6 +519,7 @@ function App() {
   const analysisCancelRef = useRef(false);
   const [localMatchHistory,setLocalMatchHistory] = useState([]);
   const savedFinishedGamesRef = useRef(new Set());
+  const onlineReviewOpenedRef = useRef(new Set());
   const [chatMessages,setChatMessages] = useState([]);
   const [chatText,setChatText] = useState("");
   const game = useMemo(()=>new Chess(board),[board]);
@@ -545,16 +546,26 @@ function App() {
     saved=[entry,...saved].slice(0,100);
     try{localStorage.setItem(key,JSON.stringify(saved));}catch{}
     setLocalMatchHistory(saved);
-    if(page==="game"&&token){
+    setMatchHistory(items=>[entry,...items.filter(item=>item.signature!==signature&&item.id!==entry.id)]);
+    setReplayAutoPlay(false);
+    setReplayMatch(entry);
+    setReplayPly(0);
+    setAnalysisState({matchId:entry.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
+    setPage("history");
+    if(page==="game"&&token&&navigator.onLine!==false){
       fetch(API+"/api/practice-matches",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({clientId:signature,botName:opponent,result,moves:entry.moves})})
         .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"Bilgisayar maçı sunucuya kaydedilemedi.");return data.match;})
         .then(match=>{
           if(!match)return;
-          const synced={...match,signature,gameType:"bot",isLocal:false};
-          const refreshed=saved.map(item=>item.signature===signature?synced:item);
+          let latest=[];
+          try{latest=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(latest))latest=[];}catch{}
+          const localCurrent=latest.find(item=>item.signature===signature);
+          const synced={...match,signature,gameType:"bot",isLocal:false,...(localCurrent?.analysis?{analysis:localCurrent.analysis}:{})};
+          const refreshed=[synced,...latest.filter(item=>item.id!==synced.id&&item.signature!==signature)];
           try{localStorage.setItem(key,JSON.stringify(refreshed));}catch{}
           setLocalMatchHistory(refreshed);
           setMatchHistory(items=>[synced,...items.filter(item=>item.id!==synced.id&&item.signature!==signature)]);
+          setReplayMatch(current=>current?.signature===signature?{...synced,analysis:current.analysis||synced.analysis}:current);
         }).catch(()=>{});
     }
   },[page,board,moves,game,selectedBot,user,token]);
@@ -871,7 +882,7 @@ function App() {
     </section>;
   }
   useEffect(()=>{
-    if((page!=="history"&&page!=="admin")||!replayMatch||replayMatch.analysis?.moves?.length)return;
+    if((page!=="history"&&page!=="admin")||!replayMatch||((replayMatch.analysis?.version||0)>=2&&replayMatch.analysis?.moves?.length))return;
     if(analysisState.matchId===replayMatch.id&&(analysisState.status==="running"||analysisState.status==="done"))return;
     analyzeReplayMatch();
   },[page,replayMatch?.id,replayMatch?.analysis?.createdAt]);
@@ -2501,22 +2512,35 @@ function App() {
     try{const r=await fetch(API+"/api/friends/accept",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({userId})});const d=await r.json();if(!r.ok)throw new Error(d.error);loadFriends();}catch(e){setError(e.message);}
   }
   async function showHistory(openMatchId=null){
-    try{
-      const r=await fetch(API+"/api/matches",{headers:{Authorization:"Bearer "+token}});
-      const d=await r.json();if(!r.ok)throw new Error(d.error||"Maç geçmişi yüklenemedi.");
-      let local=[];
-      try{local=JSON.parse(localStorage.getItem(practiceHistoryKey())||"[]");if(!Array.isArray(local))local=[];}catch{}
-      setLocalMatchHistory(local);
-      const combined=new Map((d.matches||[]).map(item=>[item.id,item]));
-      for(const item of local)if(!combined.has(item.id))combined.set(item.id,item);
-      const all=[...combined.values()].sort((x,y)=>Date.parse(y.endedAt||0)-Date.parse(x.endedAt||0));
-      setMatchHistory(all);
-      setPage("history");
-      if(openMatchId){
-        const target=all.find(item=>item.id===openMatchId);
-        if(target){setReplayMatch(target);setReplayPly(0);}
-      }
-    }catch(e){setError(e.message);}
+    let remote=[],networkError="";
+    if(token&&navigator.onLine!==false){
+      try{
+        const r=await fetch(API+"/api/matches",{headers:{Authorization:"Bearer "+token}});
+        const d=await r.json();
+        if(!r.ok)throw new Error(d.error||"Sunucu geçmişi yüklenemedi.");
+        remote=Array.isArray(d.matches)?d.matches:[];
+      }catch(error){networkError=error.message||"Sunucuya ulaşılamadı.";}
+    }else if(token)networkError="Çevrimdışısın; cihazdaki kayıtlar gösteriliyor.";
+    let local=[];
+    try{local=JSON.parse(localStorage.getItem(practiceHistoryKey())||"[]");if(!Array.isArray(local))local=[];}catch{}
+    setLocalMatchHistory(local);
+    const combined=new Map(local.map(item=>[item.id,item]));
+    for(const item of remote){
+      const cached=combined.get(item.id);
+      combined.set(item.id,{...cached,...item,analysis:item.analysis||cached?.analysis});
+    }
+    const all=[...combined.values()].sort((x,y)=>Date.parse(y.endedAt||0)-Date.parse(x.endedAt||0));
+    setMatchHistory(all);
+    setPage("history");
+    if(openMatchId){
+      const target=all.find(item=>item.id===openMatchId);
+      if(target){
+        setReplayAutoPlay(false);setReplayMatch(target);setReplayPly(0);
+        setAnalysisState({matchId:target.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
+      }else if(networkError)setNotice("Maç sunucu geçmişinde veya cihaz kayıtlarında bulunamadı.");
+    }
+    if(networkError&&all.length)setNotice("Çevrimdışı/bağlantı kısıtlı: cihazda kayıtlı "+all.length+" maç gösteriliyor.");
+    else if(!all.length&&networkError)setError("Maç geçmişi yüklenemedi: "+networkError);
   }
   async function showLeaderboard(){
     try{const r=await fetch(API+"/api/leaderboard");const d=await r.json();setLeaderboard(d.users||[]);setPage("leaderboard");}catch{setError("Sıralama yüklenemedi.");}
