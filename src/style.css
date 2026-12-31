@@ -4398,3 +4398,11 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 .history-review-board .square .review-piece-grade.inaccuracy{background:#d4a32b;color:#211b0b}
 .history-review-board .square .review-piece-grade.mistake{background:#e18a32}
 .history-review-board .square .review-piece-grade.blunder,.history-review-board .square .review-piece-grade.missed-win,.history-review-board .square .review-piece-grade.missed-mate{background:#cf4545}
+
+/* Additional Game Review classifications */
+.review-piece-grade.only-move,.move-cell-grade.only-move{background:#64748b;color:#fff}
+.review-piece-grade.forced,.move-cell-grade.forced{background:#475569;color:#fff}
+.review-piece-grade.great-find,.move-cell-grade.great-find{background:#0e9f9a;color:#fff}
+.review-piece-grade.missed-draw,.move-cell-grade.missed-draw{background:#d69e2e;color:#fff}
+.review-piece-grade.excellent-defense,.move-cell-grade.excellent-defense{background:#27845b;color:#fff}
+.review-piece-grade.checkmate,.move-cell-grade.checkmate{background:#7c3aed;color:#fff}
