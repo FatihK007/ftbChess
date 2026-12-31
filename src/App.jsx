@@ -516,18 +516,22 @@ function App() {
   const analysisWorkerRef = useRef(null);
   const analysisCancelRef = useRef(false);
   const [localMatchHistory,setLocalMatchHistory] = useState([]);
+  const savedFinishedGamesRef = useRef(new Set());
   const [chatMessages,setChatMessages] = useState([]);
   const [chatText,setChatText] = useState("");
   const game = useMemo(()=>new Chess(board),[board]);
   const turn = game.turn() === "w" ? "Beyaz" : "Siyah";
   function practiceHistoryKey(){return "ftbchess_practice_matches_"+(user?.id||user?.username||"guest");}
   useEffect(()=>{
-    if(!["game","local"].includes(page)||!game.isGameOver()||!moves.length)return;
+    if(!["game","local"].includes(page)||!moves.length)return;
+    const gameKey=page+"|"+board;
+    if(!game.isGameOver()){savedFinishedGamesRef.current.delete(page);return;}
+    if(savedFinishedGamesRef.current.has(gameKey))return;
+    savedFinishedGamesRef.current.add(gameKey);
     const key=practiceHistoryKey();
     let saved=[];
     try{saved=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(saved))saved=[];}catch{}
-    const signature=page+"|"+moves.join("|");
-    if(saved.some(item=>item.signature===signature))return;
+    const signature=page+"|"+Date.now().toString(36)+"|"+moves.join("|");
     const result=game.isCheckmate()?(game.turn()==="w"?"black":"white"):"draw";
     const opponent=page==="game"?(selectedBot?.name||"Bilgisayar"):"Siyah";
     const entry={
