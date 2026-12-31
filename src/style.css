@@ -4085,3 +4085,55 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
     white-space: normal !important;
   }
 }
+
+
+/* Post-game Stockfish review: clear move grades, progress and accuracy summaries. */
+.match-analysis-panel{
+  margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;
+  background:var(--panel2);display:flex;flex-direction:column;gap:13px;min-width:0;
+}
+.match-analysis-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.match-analysis-heading>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.match-analysis-heading b{font-size:15px}
+.match-analysis-heading small,.match-analysis-disclaimer{font-size:11px;color:var(--muted)}
+.match-analysis-heading button{flex:0 0 auto}
+.match-analysis-progress{display:grid;gap:7px;color:var(--muted);font-size:12px}
+.match-analysis-progress>div{height:7px;border-radius:99px;background:#101827;overflow:hidden}
+.match-analysis-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d4a54d,#ffe3a0);transition:width .2s ease}
+.match-analysis-error{color:#e7a2a2!important;font-size:12px}
+.match-accuracy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.match-accuracy-grid>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.match-accuracy-grid small{font-size:11px;color:var(--muted)}
+.match-accuracy-grid b{font-size:21px;font-variant-numeric:tabular-nums}
+.match-analysis-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:380px;overflow:auto;padding-right:3px}
+.match-analysis-row{
+  min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px;
+  padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);
+  color:var(--text);text-align:left;
+}
+.match-analysis-row:hover{border-color:var(--accent);background:var(--panel2)}
+.match-analysis-notation{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-analysis-row>small{grid-column:1/-1;color:var(--muted);font-size:10px}
+.move-grade{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:4px 6px;font-size:10px;font-style:normal;font-weight:800;white-space:nowrap;background:#4c5969;color:#edf2f7}
+.move-grade.parlak{background:#7752a6;color:#fff}
+.move-grade.harika{background:#23865c;color:#fff}
+.move-grade.en-iyi{background:#267a93;color:#fff}
+.move-grade.mukemmel{background:#2d8b74;color:#fff}
+.move-grade.iyi{background:#577a62;color:#fff}
+.move-grade.dikkatsizlik{background:#9a7934;color:#fff}
+.move-grade.hata{background:#b36b2b;color:#fff}
+.move-grade.buyuk-hata{background:#a83f48;color:#fff}
+.move-grade.firsat-kacirildi{background:#975d39;color:#fff}
+.analysis-ready-tag{display:inline-flex;align-self:flex-start;padding:4px 8px;border:1px solid #3d8068;border-radius:99px;color:#8ee1bc;font-size:10px;font-weight:700}
+.replay-grade{display:block;margin-top:4px;color:#e7c77f;font-size:9px;font-style:normal;font-weight:800}
+.room-move-grid button{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.room-move-grid button:active{transform:scale(.98)}
+.history-replay .board-with-evaluation,.admin-match-replay .board-with-evaluation{max-width:min(100%,560px);margin:0 auto}
+.history-replay .room-replay-controls,.admin-match-replay .room-replay-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:680px){
+  .match-analysis-heading{align-items:flex-start;flex-direction:column}
+  .match-analysis-heading button{width:100%}
+  .match-analysis-results{grid-template-columns:minmax(0,1fr)}
+  .match-accuracy-grid small{font-size:10px}
+  .match-accuracy-grid b{font-size:18px}
+}
