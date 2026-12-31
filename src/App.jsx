@@ -664,7 +664,7 @@ function App() {
   }
   async function analyzeReplayMatch(){
     const target=replayMatch;
-    if(!target||analysisState.status==="running")return;
+    if(!target||analysisState.status==="running"||analysisWorkerRef.current)return;
     const moveList=Array.isArray(target.moves)?target.moves:[];
     if(!moveList.length){setAnalysisState({matchId:target.id,status:"error",progress:0,total:0,moves:[],accuracy:null,error:"Bu maçta analiz edilecek hamle yok."});return;}
     setAnalysisState({matchId:target.id,status:"running",progress:0,total:moveList.length+1,moves:[],accuracy:null,error:""});
@@ -827,6 +827,11 @@ function App() {
       <small className="match-analysis-disclaimer">Etiketler Stockfish 19 Lite'ın tarayıcı içi analizine dayalıdır; doğruluk yüzdesi yaklaşık göstergedir.</small>
     </section>;
   }
+  useEffect(()=>{
+    if((page!=="history"&&page!=="admin")||!replayMatch||replayMatch.analysis?.moves?.length)return;
+    if(analysisState.matchId===replayMatch.id&&(analysisState.status==="running"||analysisState.status==="done"))return;
+    analyzeReplayMatch();
+  },[page,replayMatch?.id,replayMatch?.analysis?.createdAt]);
   function evaluationForWhite(fen,info){
     if(!info) return null;
     let side;
