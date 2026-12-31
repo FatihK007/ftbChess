@@ -678,17 +678,17 @@ function App() {
         }
         if(line==="readyok"){readyResolve();return;}
         if(line.startsWith("info ")&&line.includes(" score ")){
-          const depth=Number(line.match(/\\bdepth (\\d+)/)?.[1]||0);
-          const cp=line.match(/\\bscore cp (-?\\d+)/);
-          const mate=line.match(/\\bscore mate (-?\\d+)/);
-          const pv=line.match(/\\bpv (.+)$/);
+          const depth=Number(line.match(/\bdepth (\d+)/)?.[1]||0);
+          const cp=line.match(/\bscore cp (-?\d+)/);
+          const mate=line.match(/\bscore mate (-?\d+)/);
+          const pv=line.match(/\bpv (.+)$/);
           if(depth>=1&&(!currentInfo||depth>=currentInfo.depth)){
             currentInfo={depth,cp:cp?Number(cp[1]):null,mate:mate?Number(mate[1]):null,pv:pv?.[1]||""};
           }
           return;
         }
         if(line.startsWith("bestmove")&&activeResolve){
-          const bestMove=line.split(/\\s+/)[1]||"";
+          const bestMove=line.split(/\s+/)[1]||"";
           const resolve=activeResolve;activeResolve=null;activeReject=null;
           resolve({...currentInfo,bestMove});
         }
