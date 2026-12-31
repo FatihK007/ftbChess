@@ -3938,3 +3938,150 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
     max-height: 480px !important;
   }
 }
+
+
+/* Online maç ekranı: yatay tablet ve kompakt ekranlarda tahtayı ve sağ paneli
+   gerçek kullanılabilir alana göre boyutlandır; aradaki boş grid alanını kaldır. */
+@media (orientation: landscape) and (min-width: 1001px) and (max-width: 1800px) and (max-height: 1100px) {
+  html[data-device] body:has(.room-game-layout) {
+    overflow: hidden !important;
+  }
+  html[data-device] body:has(.room-game-layout) .sidebar {
+    width: 200px !important;
+    min-width: 200px !important;
+    max-width: 200px !important;
+  }
+  html[data-device] body:has(.room-game-layout) .main-content {
+    margin-left: 200px !important;
+    width: calc(100% - 200px) !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding: 6px 12px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html[data-device] body:has(.room-game-layout) .page {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html[data-device] .room-game-layout {
+    display: grid !important;
+    grid-template-columns:
+      minmax(0, min(58dvh, 560px))
+      minmax(280px, min(32vw, 380px)) !important;
+    gap: clamp(12px, 1.4vw, 20px) !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    align-content: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 auto !important;
+    padding: 6px 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html[data-device] .room-board-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html[data-device] .room-board-panel > .board-with-evaluation {
+    width: min(100%, 58dvh, 560px) !important;
+    max-width: min(100%, 58dvh, 560px) !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    flex: 0 1 auto !important;
+  }
+  html[data-device] .room-board-panel > .board-with-evaluation .board-and-score {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: 0 !important;
+  }
+  html[data-device] .room-board-panel > .board-with-evaluation .chessboard {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  html[data-device] .room-board-panel > .room-opponent-strip,
+  html[data-device] .room-board-panel > .room-own-strip {
+    width: min(100%, 560px) !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 auto !important;
+    padding: 0 6px !important;
+    box-sizing: border-box !important;
+  }
+  html[data-device] .room-game-info {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: min(76dvh, 720px) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: auto 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html[data-device] .room-game-info .room-move-list,
+  html[data-device] .room-game-info .room-chat-box,
+  html[data-device] .room-game-info .room-info-tab {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+  }
+  html[data-device] .room-game-info .room-bottom-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    flex: 0 0 auto !important;
+    padding: 8px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html[data-device] .room-game-info .room-bottom-actions button {
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 6px 4px !important;
+    font-size: 11px !important;
+    white-space: normal !important;
+  }
+}
