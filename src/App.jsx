@@ -2557,6 +2557,23 @@ function App() {
     if(networkError&&all.length)setNotice("Çevrimdışı/bağlantı kısıtlı: cihazda kayıtlı "+all.length+" maç gösteriliyor.");
     else if(!all.length&&networkError)setError("Maç geçmişi yüklenemedi: "+networkError);
   }
+  useEffect(()=>{
+    if(page!=="room"||room?.status!=="finished"||!room?.matchId||!Array.isArray(room.moves)||!room.moves.length)return;
+    if(onlineReviewOpenedRef.current.has(room.matchId))return;
+    onlineReviewOpenedRef.current.add(room.matchId);
+    const entry={
+      id:room.matchId,roomCode:room.code,gameType:"online",isLocal:false,
+      white:room.host||{username:"Beyaz"},black:room.guest||{username:"Siyah"},
+      result:room.result||"draw",moves:[...room.moves],endedAt:new Date().toISOString()
+    };
+    let local=[];
+    try{local=JSON.parse(localStorage.getItem(practiceHistoryKey())||"[]");if(!Array.isArray(local))local=[];}catch{}
+    const cached=[entry,...local.filter(item=>item.id!==entry.id)].slice(0,100);
+    try{localStorage.setItem(practiceHistoryKey(),JSON.stringify(cached));}catch{}
+    setLocalMatchHistory(cached);
+    setMatchHistory(items=>[entry,...items.filter(item=>item.id!==entry.id)]);
+    showHistory(room.matchId);
+  },[page,room?.status,room?.matchId,room?.moves,room?.host?.id,room?.guest?.id]);
   async function showLeaderboard(){
     try{const r=await fetch(API+"/api/leaderboard");const d=await r.json();setLeaderboard(d.users||[]);setPage("leaderboard");}catch{setError("Sıralama yüklenemedi.");}
   }
