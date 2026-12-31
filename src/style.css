@@ -4471,3 +4471,12 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .app-shell>.main-content>.page{display:block!important;padding-left:0!important;padding-right:0!important}
 @media(max-width:1100px){.app-shell>.main-content{margin-left:205px!important;width:calc(100% - 205px)!important;padding-left:18px!important;padding-right:18px!important}}
 @media(max-width:700px){.app-shell>.main-content{margin-left:66px!important;width:calc(100% - 66px)!important;padding-left:10px!important;padding-right:10px!important}}
+
+/* Structural layout reset: fixed sidebar + normal-flow content; prevents flex width double-counting */
+.app-shell{display:block!important;position:relative!important;width:100%!important;min-height:100vh!important;overflow-x:clip!important}
+.app-shell>.sidebar{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:248px!important;z-index:20!important}
+.app-shell>main.main-content{display:block!important;position:relative!important;margin:0 0 0 248px!important;width:auto!important;max-width:none!important;min-width:0!important;padding:0 24px!important;box-sizing:border-box!important}
+.app-shell>main.main-content>.topbar,.app-shell>main.main-content>.page{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+.app-shell>main.main-content>.page{display:block!important;padding-left:0!important;padding-right:0!important}
+@media(max-width:1100px){.app-shell>.sidebar{width:205px!important}.app-shell>main.main-content{margin-left:205px!important;width:auto!important;padding-left:18px!important;padding-right:18px!important}}
+@media(max-width:700px){.app-shell>.sidebar{width:66px!important}.app-shell>main.main-content{margin-left:66px!important;width:auto!important;padding-left:10px!important;padding-right:10px!important}}
