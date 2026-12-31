@@ -577,7 +577,7 @@ function App() {
   useEffect(()=>{
     if(!["game","local"].includes(page)||!moves.length)return;
     const gameKey=page+"|"+board;
-    if(!game.isGameOver()){savedFinishedGamesRef.current.delete(page);return;}
+    if(!game.isGameOver()){for(const key of [...savedFinishedGamesRef.current])if(key.startsWith(page+"|"))savedFinishedGamesRef.current.delete(key);return;}
     if(savedFinishedGamesRef.current.has(gameKey))return;
     savedFinishedGamesRef.current.add(gameKey);
     const key=practiceHistoryKey();
@@ -850,13 +850,19 @@ function App() {
         else{label="Büyük hata";symbol="??";detail="Bu hamle ciddi bir avantaj kaybına yol açtı.";}
         return {ply:index+1,color:move.color,san:move.san,label,symbol,detail,lossCp:Math.round(lossCp),isBest,bestMoveUci:before.bestMove||"",bestMoveSan:replayUciToSan(fens[index],before.bestMove),beforeCp:Math.round(beforeCp),afterCp:Math.round(-afterCp),scoreWhiteBefore:Math.round(move.color==="w"?beforeCp:-beforeCp),scoreWhiteAfter:Math.round(move.color==="w"?-afterCp:afterCp),pv:pvSan,beforeMate:before.mate??null,afterMate:after.mate??null};
       });
+      const expectedScore=cp=>1/(1+Math.pow(10,-Math.max(-10000,Math.min(10000,cp))/400));
       const accuracyFor=color=>{
         const own=results.filter(item=>item.color===color);
         if(!own.length)return 100;
-        const rms=Math.sqrt(own.reduce((sum,item)=>sum+item.lossCp*item.lossCp,0)/own.length);
-        return Math.max(0,Math.min(100,Math.round(100-rms*0.15)));
+        const averageWinChanceLoss=own.reduce((sum,item)=>{
+          const before=expectedScore(item.beforeCp);
+          const after=expectedScore(item.afterCp);
+          return sum+Math.max(0,before-after);
+        },0)/own.length;
+        const score=103.1668*Math.exp(-0.04354*averageWinChanceLoss*100)-3.1669;
+        return Math.max(0,Math.min(100,Math.round(score)));
       };
-      const analysis={version:2,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,excellent:results.filter(x=>["Harika","Mükemmel"].includes(x.label)).length,good:results.filter(x=>["En iyi","İyi","Kitabî"].includes(x.label)).length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length,missedMate:results.filter(x=>x.label==="Mat fırsatı kaçtı").length},moves:results};
+      const analysis={version:3,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",accuracyModel:"Beklenen skor kaybına dayalı yaklaşık doğruluk",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,excellent:results.filter(x=>["Harika","Mükemmel"].includes(x.label)).length,good:results.filter(x=>["En iyi","İyi","Kitabî"].includes(x.label)).length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length,missedMate:results.filter(x=>x.label==="Mat fırsatı kaçtı").length},moves:results};
       const updatedMatch={...target,analysis};
       setReplayMatch(updatedMatch);
       setAnalysisState({matchId:target.id,status:"done",progress:fens.length,total:fens.length,moves:results,accuracy:analysis.accuracy,error:""});
@@ -946,7 +952,7 @@ function App() {
     </section>;
   }
   useEffect(()=>{
-    if((page!=="history"&&page!=="admin")||!replayMatch||((replayMatch.analysis?.version||0)>=2&&replayMatch.analysis?.moves?.length))return;
+    if((page!=="history"&&page!=="admin")||!replayMatch||((replayMatch.analysis?.version||0)>=3&&replayMatch.analysis?.moves?.length))return;
     if(analysisState.matchId===replayMatch.id&&(analysisState.status==="running"||analysisState.status==="done"))return;
     analyzeReplayMatch();
   },[page,replayMatch?.id,replayMatch?.analysis?.createdAt]);
