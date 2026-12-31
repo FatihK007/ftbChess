@@ -4480,3 +4480,7 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .app-shell>main.main-content>.page{display:block!important;padding-left:0!important;padding-right:0!important}
 @media(max-width:1100px){.app-shell>.sidebar{width:205px!important}.app-shell>main.main-content{margin-left:205px!important;width:auto!important;padding-left:18px!important;padding-right:18px!important}}
 @media(max-width:700px){.app-shell>.sidebar{width:66px!important}.app-shell>main.main-content{margin-left:66px!important;width:auto!important;padding-left:10px!important;padding-right:10px!important}}
+
+.holiday-2027-decoration{position:fixed}
+.holiday-2027-close{position:absolute;z-index:3;top:5px;right:7px;width:25px;height:25px;display:grid;place-items:center;border:1px solid #f3dfb777;border-radius:50%;background:#101b18;color:#f8e8c2;font:700 19px/1 system-ui;cursor:pointer;opacity:.82;pointer-events:auto}
+.holiday-2027-close:hover{opacity:1;background:#a9434d;color:#fff;transform:scale(1.06)}
