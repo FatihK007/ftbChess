@@ -1004,7 +1004,8 @@ function App() {
     const latest=liveMoveReviews.find(item=>item.ply===moves.length);
     const complete=liveMoveReviews.filter(item=>item.status==="done");
     const counts={great:complete.filter(item=>["Parlak","Harika","Mükemmel","En iyi"].includes(item.label)).length,mistake:complete.filter(item=>["Küçük hata","Dikkatsizlik","Hata","Büyük hata"].includes(item.label)).length};
-    return <section className="live-review-card">
+    return <section className={"live-review-card "+(latest?.label==="Parlak"?"is-brilliant":"")}>
+      {latest?.label==="Parlak"&&<div className="live-brilliant-banner">✦ PARLAK HAMLE <span>!!</span></div>}
       <div className="live-review-top"><span>LIVE GAME REVIEW</span><b className={latest?.status==="pending"?"thinking":"ready"}>{latest?.status==="pending"?"◌ Analiz ediliyor":"● Canlı analiz"}</b></div>
       {latest?<div className="live-review-latest">
         <div className="live-review-move"><small>SON HAMLE</small><strong>{latest.san||moves[moves.length-1]}</strong></div>
@@ -1128,6 +1129,16 @@ function App() {
     const bestMoveSan=bestUci?replayUciToSan(previous.fen,bestUci):"—";
     const beforeScore=Math.round(before);
     const afterScore=Math.round(after);
+    let played=null,positionBefore=null;
+    try{
+      positionBefore=new Chess(previous.fen);
+      played=positionBefore.move(movesRef.current[movesRef.current.length-1]);
+    }catch{}
+    const pieceValue={p:1,n:3,b:3,r:5,q:9};
+    const nextPosition=new Chess(fen);
+    const isBest=!!(played&&bestUci===played.from+played.to+(played.promotion||""));
+    const isSacrifice=!!(played&&played.piece!=="p"&&Number(pieceValue[played.piece]||0)>=3&&nextPosition.isAttacked(played.to,mover==="w"?"b":"w"));
+    if(isBest&&isSacrifice&&lossCp<=25) return {label:"Parlak",symbol:"!!",detail:"Hesaplı taş fedası: motor bu hamleyi en iyi seçenek olarak görüyor.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
     if(lossCp<=5) return {label:"En iyi",symbol:"★",detail:"Stockfish'in en güçlü tercihi.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
     if(lossCp<=15) return {label:"Mükemmel",symbol:"!",detail:"Konum avantajını neredeyse tamamen korudun.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
     if(lossCp<=35) return {label:"İyi",symbol:"",detail:"Konumunu büyük ölçüde korudun.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
