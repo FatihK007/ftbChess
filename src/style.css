@@ -4193,3 +4193,19 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 .review-stat.good b{color:#85b48d}.review-stat.book b{color:#9aa9bc}
 .review-brilliant-notice{padding:11px 13px;border:1px solid rgba(155,123,234,.45);border-radius:10px;background:linear-gradient(110deg,rgba(117,79,177,.18),rgba(34,183,122,.08));color:var(--text);font-size:12px;font-weight:800;animation:review-brilliant-glow 1.6s ease-in-out infinite alternate}
 @media(max-width:680px){.review-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.review-result-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;margin-bottom:14px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(125deg,var(--panel2),var(--panel))}
+.review-result-header h2{margin:5px 0 4px;font-size:clamp(20px,3vw,27px)}
+.review-result-header p{margin:0;color:var(--muted);font-size:12px}
+.review-result-header p span{padding:0 5px;color:var(--text)}
+.review-result-progress{flex:0 0 auto;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;font-weight:700;background:var(--panel)}
+.review-brilliant-callout{display:flex;align-items:center;justify-content:center;gap:14px;padding:13px;border:1px solid #8b65ce88;border-radius:11px;background:linear-gradient(110deg,#513b7a55,#9472cc22,#513b7a55);color:#d7c4ff;animation:reviewBrilliantPulse 1.8s ease-in-out infinite}
+.review-brilliant-callout>span{font-size:22px;animation:reviewStarSpin 3.5s linear infinite}
+.review-brilliant-callout>div{display:grid;gap:3px;text-align:center}
+.review-brilliant-callout b{font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.review-brilliant-callout small{font-size:11px;color:var(--text)}
+.review-move-detail{grid-column:1/-1;color:var(--muted);font-size:11px;white-space:normal}
+.review-stat.missed-mate b{color:#c785e6}
+@keyframes reviewBrilliantPulse{0%,100%{box-shadow:0 0 0 0 #9d79de22}50%{box-shadow:0 0 18px 3px #9d79de55}}
+@keyframes reviewStarSpin{to{transform:rotate(360deg)}}
+@media(max-width:640px){.review-result-header{align-items:flex-start;flex-direction:column}.review-result-progress{align-self:flex-start}}
