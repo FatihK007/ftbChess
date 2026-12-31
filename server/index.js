@@ -1101,14 +1101,16 @@ app.get("/api/leaderboard",(_,res)=>{
 });
 app.post("/api/practice-matches",auth,(req,res)=>{
   const clientId=String(req.body?.clientId||"").trim().slice(0,300);
+  const gameType=String(req.body?.gameType||"bot");
   const botName=String(req.body?.botName||"Bilgisayar").trim().slice(0,24)||"Bilgisayar";
   const moves=Array.isArray(req.body?.moves)?req.body.moves.slice(0,250):[];
+  if(!["bot","local"].includes(gameType))return res.status(400).json({error:"Maç türü geçersiz."});
   if(!clientId||!moves.length||moves.some(move=>typeof move!=="string"||move.length>24)){
-    return res.status(400).json({error:"Bilgisayar maçı kaydı geçersiz."});
+    return res.status(400).json({error:"Maç kaydı geçersiz."});
   }
   const db=readDB(),player=findUser(db,req.user.id);
   if(!player)return res.status(404).json({error:"Oyuncu bulunamadı."});
-  const duplicate=(db.matches||[]).find(match=>match.gameType==="bot"&&match.clientId===clientId&&match.white?.id===player.id);
+  const duplicate=(db.matches||[]).find(match=>["bot","local"].includes(match.gameType)&&match.gameType===gameType&&match.clientId===clientId&&match.white?.id===player.id);
   if(duplicate)return res.json({ok:true,match:duplicate,duplicate:true});
   const chess=new Chess();
   try{
@@ -1116,11 +1118,11 @@ app.post("/api/practice-matches",auth,(req,res)=>{
   }catch{
     return res.status(400).json({error:"Maç hamleleri doğrulanamadı."});
   }
-  if(!chess.isGameOver())return res.status(400).json({error:"Yalnızca tamamlanmış bilgisayar maçları kaydedilebilir."});
+  if(!chess.isGameOver())return res.status(400).json({error:"Yalnızca tamamlanmış maçlar kaydedilebilir."});
   const result=chess.isCheckmate()?(chess.turn()==="w"?"black":"white"):"draw";
   const match={
-    id:crypto.randomUUID(),gameType:"bot",clientId,roomCode:null,
-    white:publicPlayer(player),black:{username:botName,isBot:true},
+    id:crypto.randomUUID(),gameType,clientId,roomCode:null,
+    white:publicPlayer(player),black:{username:botName,isBot:gameType==="bot"},
     result,moves,endedAt:new Date().toISOString(),ratingUnchanged:true
   };
   db.matches.unshift(match);db.matches=db.matches.slice(0,5000);writeDB(db);
