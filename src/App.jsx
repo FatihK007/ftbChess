@@ -837,7 +837,7 @@ function App() {
         const response=await fetch(API+endpoint+encodeURIComponent(matchId)+"/analysis",{method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+authValue},body:JSON.stringify({analysis})});
         const data=await response.json();
         if(!response.ok)throw new Error(data.error||"Analiz sunucuya kaydedilemedi.");
-        const stored={...(remoteMatch||updatedMatch),...updatedMatch,id:matchId,isLocal:false,analysis:data.analysis||analysis};
+        const stored={...updatedMatch,...(remoteMatch||{}),id:matchId,isLocal:false,analysis:data.analysis||analysis};
         const currentLocal=JSON.parse(localStorage.getItem(key)||"[]");
         const refreshed=[stored,...currentLocal.filter(item=>item.id!==matchId&&item.signature!==target.signature)];
         try{localStorage.setItem(key,JSON.stringify(refreshed));}catch{}
@@ -2571,7 +2571,7 @@ function App() {
     else if(!all.length&&networkError)setError("Maç geçmişi yüklenemedi: "+networkError);
   }
   useEffect(()=>{
-    if(page!=="room"||room?.status!=="finished"||!room?.matchId||!Array.isArray(room.moves)||!room.moves.length)return;
+    if(page!=="room"||room?.status!=="finished"||!room?.matchId||!Array.isArray(room.moves))return;
     if(onlineReviewOpenedRef.current.has(room.matchId))return;
     onlineReviewOpenedRef.current.add(room.matchId);
     const entry={
