@@ -363,7 +363,7 @@ function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingO
 function roomView(r,includeProfiles=true) {
   return {
     code:r.code, status:r.status, host:includeProfiles?(roomPlayer(r.host?.id)||r.host):r.host, guest:r.guest?(includeProfiles?(roomPlayer(r.guest.id)||r.guest):r.guest):null, fen:r.fen,
-    moves:r.moves, createdAt:r.createdAt, result:r.result||null,
+    moves:r.moves, createdAt:r.createdAt, result:r.result||null, matchId:r.matchId||null,
     timeControlMinutes:r.timeControlMinutes||10,
     clock:r.clock ? {...r.clock} : null
   };
@@ -406,6 +406,7 @@ function updateResult(room, chess, forcedWinner=null) {
   else if(result==="black"){black.wins=(black.wins||0)+1;white.losses=(white.losses||0)+1;}
   else {white.draws=(white.draws||0)+1;black.draws=(black.draws||0)+1;}
   const matchId=crypto.randomUUID();
+  room.matchId=matchId;
   db.matches.unshift({id:matchId,roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString()});
   ensureEconomyData(db);
   const winner=result==="white"?white:result==="black"?black:null;
@@ -956,6 +957,14 @@ app.get("/api/admin/matches",adminAuth,(req,res)=>{
   const limit=Math.min(200,Math.max(1,Number(req.query.limit)||100));
   res.json({matches:(readDB().matches||[]).slice(0,limit)});
 });
+app.put("/api/admin/matches/:id/analysis",adminAuth,(req,res)=>{
+  const db=readDB(),match=(db.matches||[]).find(item=>item.id===req.params.id);
+  if(!match)return res.status(404).json({error:"Maç kaydı bulunamadı."});
+  const saved=storeMatchAnalysis(match,req.body?.analysis);
+  if(saved.error)return res.status(400).json(saved);
+  writeDB(db);recordAdminAction("match_analysis_saved",{matchId:match.id,moveCount:saved.analysis.moves.length});
+  res.json({ok:true,analysis:saved.analysis});
+});
 app.delete("/api/admin/matches/:id",adminAuth,(req,res)=>{
   const db=readDB(),before=(db.matches||[]).length;
   db.matches=(db.matches||[]).filter(match=>match.id!==req.params.id);
@@ -1093,6 +1102,40 @@ app.get("/api/leaderboard",(_,res)=>{
 app.get("/api/matches",auth,(req,res)=>{
   const db=readDB(), matches=db.matches.filter(m=>m.white.id===req.user.id||m.black.id===req.user.id).slice(0,100);
   res.json({matches});
+});
+function storeMatchAnalysis(match,raw){
+  if(!Array.isArray(raw?.moves)||raw.moves.length!==match.moves.length||raw.moves.length>250) {
+    return {error:"Analiz hamle sayısı maç kaydıyla eşleşmiyor."};
+  }
+  const allowed=new Set(["Parlak","Harika","En iyi","Mükemmel","İyi","Fırsat kaçırıldı","Dikkatsizlik","Hata","Büyük hata"]);
+  const moves=raw.moves.map((item,index)=>{
+    const numeric=value=>Number.isFinite(Number(value))?Math.max(-20000,Math.min(20000,Number(value))):0;
+    return {
+      ply:index+1,
+      color:item?.color==="b"?"b":"w",
+      san:String(item?.san||match.moves[index]||"").slice(0,24),
+      label:allowed.has(item?.label)?item.label:"İyi",
+      symbol:String(item?.symbol||"").slice(0,4),
+      detail:String(item?.detail||"").slice(0,180),
+      lossCp:Math.max(0,Math.min(20000,numeric(item?.lossCp))),
+      isBest:!!item?.isBest,
+      bestMoveUci:String(item?.bestMoveUci||"").slice(0,8),
+      bestMoveSan:String(item?.bestMoveSan||"").slice(0,24),
+      beforeCp:numeric(item?.beforeCp),
+      afterCp:numeric(item?.afterCp)
+    };
+  });
+  const accuracy={white:Math.max(0,Math.min(100,Number(raw?.accuracy?.white)||0)),black:Math.max(0,Math.min(100,Number(raw?.accuracy?.black)||0))};
+  match.analysis={version:1,engine:"Stockfish 19 Lite",method:"Tarayıcı içi konum analizi",createdAt:new Date().toISOString(),accuracy,moves};
+  return {analysis:match.analysis};
+}
+app.put("/api/matches/:id/analysis",auth,(req,res)=>{
+  const db=readDB(),match=(db.matches||[]).find(item=>item.id===req.params.id);
+  if(!match)return res.status(404).json({error:"Maç kaydı bulunamadı."});
+  if(match.white?.id!==req.user.id&&match.black?.id!==req.user.id)return res.status(403).json({error:"Bu maçın analizini kaydetme yetkin yok."});
+  const saved=storeMatchAnalysis(match,req.body?.analysis);
+  if(saved.error)return res.status(400).json(saved);
+  writeDB(db);res.json({ok:true,analysis:saved.analysis});
 });
 app.get("/api/users/search",auth,(req,res)=>{
   const normalizeUsername=value=>String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[İı]/g,"i").toLowerCase();
@@ -1437,6 +1480,7 @@ io.on("connection",socket=>{
       black.rating=Math.max(100,Math.round(ratingOf(black)+k*((winner==="black"?1:0)-eb)));
       if(winner==="white"){white.wins=(white.wins||0)+1;black.losses=(black.losses||0)+1;}else{black.wins=(black.wins||0)+1;white.losses=(white.losses||0)+1;}
       const matchId=crypto.randomUUID();
+      room.matchId=matchId;
       db.matches.unshift({id:matchId,roomCode:room.code,white:publicPlayer(white),black:publicPlayer(black),result:winner,whiteRating:white.rating,blackRating:black.rating,moves:room.moves.slice(),endedAt:new Date().toISOString(),resignation:true});
       ensureEconomyData(db);const winnerUser=winner==="white"?white:black,loserUser=winner==="white"?black:white;addCoins(db,winnerUser,Number(db.economy.winReward??80),"match_win",{matchId,roomCode:room.code,resignation:true});addCoins(db,loserUser,Number(db.economy.lossReward??10),"match_loss",{matchId,roomCode:room.code,resignation:true});winnerUser.winStreak=(Number(winnerUser.winStreak)||0)+1;loserUser.winStreak=0;const streakRewards={3:Number(db.economy.streak3Reward)||0,5:Number(db.economy.streak5Reward)||0,10:Number(db.economy.streak10Reward)||0};const streakBonus=streakRewards[winnerUser.winStreak]||0;if(streakBonus)addCoins(db,winnerUser,streakBonus,"win_streak_bonus",{matchId,streak:winnerUser.winStreak,roomCode:room.code,resignation:true});
       writeDB(db);room.result=winner;room.resultSaved=true;
