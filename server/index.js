@@ -1099,6 +1099,33 @@ app.get("/api/leaderboard",(_,res)=>{
   const users=readDB().users.map(safeUser).sort((a,b)=>b.rating-a.rating).slice(0,100);
   res.json({users});
 });
+app.post("/api/practice-matches",auth,(req,res)=>{
+  const clientId=String(req.body?.clientId||"").trim().slice(0,300);
+  const botName=String(req.body?.botName||"Bilgisayar").trim().slice(0,24)||"Bilgisayar";
+  const moves=Array.isArray(req.body?.moves)?req.body.moves.slice(0,250):[];
+  if(!clientId||!moves.length||moves.some(move=>typeof move!=="string"||move.length>24)){
+    return res.status(400).json({error:"Bilgisayar maçı kaydı geçersiz."});
+  }
+  const db=readDB(),player=findUser(db,req.user.id);
+  if(!player)return res.status(404).json({error:"Oyuncu bulunamadı."});
+  const duplicate=(db.matches||[]).find(match=>match.gameType==="bot"&&match.clientId===clientId&&match.white?.id===player.id);
+  if(duplicate)return res.json({ok:true,match:duplicate,duplicate:true});
+  const chess=new Chess();
+  try{
+    for(const san of moves)chess.move(san);
+  }catch{
+    return res.status(400).json({error:"Maç hamleleri doğrulanamadı."});
+  }
+  if(!chess.isGameOver())return res.status(400).json({error:"Yalnızca tamamlanmış bilgisayar maçları kaydedilebilir."});
+  const result=chess.isCheckmate()?(chess.turn()==="w"?"black":"white"):"draw";
+  const match={
+    id:crypto.randomUUID(),gameType:"bot",clientId,roomCode:null,
+    white:publicPlayer(player),black:{username:botName,isBot:true},
+    result,moves,endedAt:new Date().toISOString(),ratingUnchanged:true
+  };
+  db.matches.unshift(match);db.matches=db.matches.slice(0,5000);writeDB(db);
+  res.json({ok:true,match});
+});
 app.get("/api/matches",auth,(req,res)=>{
   const db=readDB(), matches=db.matches.filter(m=>m.white.id===req.user.id||m.black.id===req.user.id).slice(0,100);
   res.json({matches});
