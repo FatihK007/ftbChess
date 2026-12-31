@@ -969,6 +969,52 @@ function App() {
       if(worker){worker.terminate();if(analysisWorkerRef.current===worker)analysisWorkerRef.current=null;}
     }
   }
+  function reviewGradeClass(label){
+    return ({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Dikkatsizlik":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate"}[label]||"pending");
+  }
+  function renderMoveHistory({list=moves,reviews=liveMoveReviews,activePly=list.length,onSelect=null}={}){
+    const rows=Array.from({length:Math.ceil(list.length/2)},(_,index)=>({
+      number:index+1,white:list[index*2],black:list[index*2+1],
+      whiteReview:reviews.find(item=>item.ply===index*2+1),
+      blackReview:reviews.find(item=>item.ply===index*2+2)
+    }));
+    const renderCell=(san,review,ply,color)=>{
+      if(!san)return <div className="move-cell empty" key={color+"-empty"}><span>—</span></div>;
+      const button=<button type="button" className={"move-cell "+(activePly===ply?"active":"")} onClick={()=>onSelect?.(ply)}>
+        <span className="move-cell-san">{formatChessMove(san)}</span>
+        {review&&<span className={"move-cell-grade "+(review.status==="pending"?"pending":reviewGradeClass(review.label))}>{review.status==="pending"?"◌":review.symbol||"·"}</span>}
+      </button>;
+      return <React.Fragment key={color+"-"+ply}>{button}</React.Fragment>;
+    };
+    return <div className="modern-move-history">
+      <div className="modern-move-head"><div><span className="eyebrow">NOTASYON</span><b>Hamle geçmişi</b></div><span className="move-count">{list.length} yarım hamle</span></div>
+      <div className="modern-move-columns"><span>#</span><span>Beyaz</span><span>Siyah</span></div>
+      <div className="modern-move-rows" ref={moveHistoryRef}>
+        {rows.map(row=><div className="modern-move-row" key={row.number}>
+          <span className="move-number">{row.number}.</span>
+          {renderCell(row.white,row.whiteReview,(row.number-1)*2+1,"w")}
+          {renderCell(row.black,row.blackReview,(row.number-1)*2+2,"b")}
+        </div>)}
+        {!rows.length&&<div className="modern-move-empty"><span>♟</span><b>İlk hamleni yap</b><small>Hamleler burada düzenli biçimde görünecek.</small></div>}
+      </div>
+    </div>;
+  }
+  function renderLiveReviewPanel(){
+    if(!moves.length)return <section className="live-review-card idle"><div className="live-review-top"><span>LIVE GAME REVIEW</span><b>● Hazır</b></div><p>Hamle yaptığında Stockfish değerlendirmesi burada görünecek.</p></section>;
+    const latest=liveMoveReviews.find(item=>item.ply===moves.length);
+    const complete=liveMoveReviews.filter(item=>item.status==="done");
+    const counts={great:complete.filter(item=>["Parlak","Harika","Mükemmel","En iyi"].includes(item.label)).length,mistake:complete.filter(item=>["Küçük hata","Dikkatsizlik","Hata","Büyük hata"].includes(item.label)).length};
+    return <section className="live-review-card">
+      <div className="live-review-top"><span>LIVE GAME REVIEW</span><b className={latest?.status==="pending"?"thinking":"ready"}>{latest?.status==="pending"?"◌ Analiz ediliyor":"● Canlı analiz"}</b></div>
+      {latest?<div className="live-review-latest">
+        <div className="live-review-move"><small>SON HAMLE</small><strong>{latest.san||moves[moves.length-1]}</strong></div>
+        <div className={"live-review-grade "+reviewGradeClass(latest.label)}>{latest.status==="pending"?"…":latest.symbol||"·"} <span>{latest.label}</span></div>
+      </div>:<p>Stockfish değerlendirmesi bekleniyor…</p>}
+      {latest&&<p className="live-review-detail">{latest.detail}</p>}
+      {latest?.status==="done"&&<div className="live-review-best"><small>DAHA İYİ SEÇENEK</small><b>{latest.bestMoveSan||"—"}</b><span>{latest.lossCp} cp kayıp · Derinlik {latest.depth||"—"}</span></div>}
+      <div className="live-review-counts"><span><b>{counts.great}</b> güçlü hamle</span><span><b>{counts.mistake}</b> hata</span><span><b>{complete.length}</b> incelenen</span></div>
+    </section>;
+  }
   function renderMatchAnalysis(){
     if(!replayMatch)return null;
     const stored=replayMatch.analysis;
