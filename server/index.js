@@ -1160,7 +1160,7 @@ function storeMatchAnalysis(match,raw){
     };
   });
   const accuracy={white:Math.max(0,Math.min(100,Number(raw?.accuracy?.white)||0)),black:Math.max(0,Math.min(100,Number(raw?.accuracy?.black)||0))};
-  const allowedSummary=["brilliant","excellent","good","inaccuracy","mistake","blunder","missedWin","missedMate"];
+  const allowedSummary=["brilliant","great","excellent","best","good","book","inaccuracy","mistake","blunder","missedWin","missedMate"];
   const summary={};
   for(const key of allowedSummary)summary[key]=Math.max(0,Math.min(moves.length,Number(raw?.summary?.[key])||0));
   match.analysis={version:2,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",createdAt:new Date().toISOString(),opening:String(raw?.opening||"Açılış adı belirlenemedi").slice(0,100),accuracy,summary,moves};
