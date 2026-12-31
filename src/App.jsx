@@ -528,6 +528,10 @@ function App() {
     ];
     const prepare=async()=>{
       try{
+        if(window.location.protocol==="file:"){
+          if(active)setOfflineEngineStatus("ready");
+          return;
+        }
         if(!("caches" in window)||!window.isSecureContext){
           if(active)setOfflineEngineStatus("unavailable");
           return;
@@ -766,7 +770,7 @@ function App() {
   async function analyzeReplayMatch(){
     const target=replayMatch;
     if(!target||analysisState.status==="running"||analysisWorkerRef.current)return;
-    if(navigator.onLine===false&&offlineEngineStatus!=="ready"){
+    if(navigator.onLine===false&&offlineEngineStatus!=="ready"&&window.location.protocol!=="file:"){
       setAnalysisState({matchId:target.id,status:"error",progress:0,total:0,moves:[],accuracy:null,error:"Çevrimdışı analiz motoru bu cihazda hazır değil. Bir kez internete bağlanıp ftbChess'i aç; Stockfish dosyaları önbelleğe alındıktan sonra maç incelemesi internetsiz çalışır."});
       return;
     }
