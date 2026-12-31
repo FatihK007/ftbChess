@@ -2931,6 +2931,7 @@ function App() {
         : "Berabere!"
       : null;
   return <div className="app-shell">
+    <div className="holiday-2027-decoration" aria-hidden="true"><div className="holiday-garland">✦ ❄ ✧ ❄ ✦</div><div className="holiday-tree">🎄</div><div className="holiday-year">HAPPY NEW YEAR <b>2027</b></div><div className="holiday-sparkles">✧　✦　❄</div></div>
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon">♟</div><div><b>ftbChess</b><small>PLAY • THINK • WIN</small></div></div>
       <nav>
