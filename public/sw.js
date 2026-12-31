@@ -53,7 +53,7 @@ self.addEventListener("install", event => {
     const html = shell ? await shell.clone().text().catch(() => "") : "";
 
     // Cache the exact fingerprinted JS/CSS files referenced by the deployed HTML.
-    const bundlePaths = [...html.matchAll(/(?:src|href)=["']([^"']+\\.(?:js|css))(?:\\?[^"']*)?["']/gi)]
+    const bundlePaths = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))(?:\\?[^"']*)?["']/gi)]
       .map(match => new URL(match[1], shellUrl));
 
     const urls = [...new Set([
@@ -114,7 +114,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  const isAppAsset = /\\.(?:js|css|wasm|svg|webmanifest|woff2?)$/i.test(url.pathname) ||
+  const isAppAsset = /\.(?:js|css|wasm|svg|webmanifest|woff2?)$/i.test(url.pathname) ||
     url.pathname.includes("/stockfish/");
   if (!isAppAsset) return;
 
