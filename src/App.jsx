@@ -2821,7 +2821,13 @@ function App() {
     const checkedKing=checkedKingSquare(displayGame);
     // Online maçta siyah oyuncu tahtayı kendi tarafından görür.
     const blackPerspective=(page==="room"&&room?.guest?.id===user?.id)||(page==="local"&&displayGame.turn()==="b");
-    const reviewGrade=replayReviewActive&&replayPly<(replayMatch?.moves||[]).length?replayMatch?.analysis?.moves?.[replayPly]:null;
+    const reviewItems=analysisState.matchId===replayMatch?.id&&analysisState.status==="done"?analysisState.moves:(replayMatch?.analysis?.moves||[]);
+    const reviewGrade=replayReviewActive&&replayPly<(replayMatch?.moves||[]).length?reviewItems[replayPly]:null;
+    const playedReviewGrade=replayReviewActive&&replayPly>0?reviewItems[replayPly-1]:null;
+    let reviewBadgeSquare=null;
+    if(playedReviewGrade&&replayMatch?.moves?.length){
+      try{const replayPosition=new Chess();for(let index=0;index<replayPly;index++){const played=replayPosition.move(replayMatch.moves[index]);if(index===replayPly-1)reviewBadgeSquare=played?.to||null;}}catch{reviewBadgeSquare=null;}
+    }
     const reviewBestMove=reviewGrade?.bestMoveUci&&reviewGrade.bestMoveUci.length>=4?{from:reviewGrade.bestMoveUci.slice(0,2),to:reviewGrade.bestMoveUci.slice(2,4)}:null;
     const promotionVisual=promotionRequest?(()=>{
       const file=promotionRequest.to.charCodeAt(0)-97;
@@ -2855,6 +2861,7 @@ function App() {
         }else clickSquare(sq);
       }} onContextMenu={e=>{if(page==="room")e.preventDefault();}} onMouseDown={e=>{if(page==="room"&&e.button===2){e.preventDefault();roomPlanDragRef.current=sq;}}} onMouseUp={e=>{if(page==="room"&&e.button===2&&roomPlanDragRef.current){e.preventDefault();const from=roomPlanDragRef.current;roomPlanDragRef.current=null;if(from!==sq)setRoomPlanArrows(items=>[...items,{from,to:sq,id:Date.now()+Math.random()}]);}}} aria-label={sq}>
         {p&&!(pieceFlight&&(pieceFlight.from===sq||pieceFlight.to===sq))&&<span className={p.color==="w"?"white-piece":"black-piece"}>{pieceGlyph[p.color+p.type]}</span>}
+        {replayReviewActive&&reviewBadgeSquare===sq&&playedReviewGrade&&<span aria-label={playedReviewGrade.label+" hamlesi"} title={playedReviewGrade.label} className={"review-piece-grade "+(p?.color==="w"?"white-piece":"black-piece")+" "+reviewGradeClass(playedReviewGrade.label)}>{playedReviewGrade.symbol||"·"}</span>}
         {columnIndex===0&&<small className="rank">{rank}</small>}
         {rowIndex===7&&<small className="file">{squareNames[file]}</small>}
       </button>);
