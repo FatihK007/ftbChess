@@ -976,7 +976,25 @@ function App() {
     const matchId=String(room.matchId);
     if(onlineReviewOpenedRef.current.has(matchId))return;
     onlineReviewOpenedRef.current.add(matchId);
-    showHistory(matchId);
+    const localSnapshot={
+      id:matchId,signature:"online-"+matchId,roomCode:room.code,
+      white:room.host||{username:"Beyaz"},black:room.guest||{username:"Siyah"},
+      result:room.result||"draw",moves:Array.isArray(room.moves)?[...room.moves]:[],
+      endedAt:new Date().toISOString(),gameType:"online",isLocal:true
+    };
+    const key=practiceHistoryKey();
+    let cached=[];
+    try{cached=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(cached))cached=[];}catch{}
+    cached=[localSnapshot,...cached.filter(item=>item.id!==matchId)].slice(0,100);
+    try{localStorage.setItem(key,JSON.stringify(cached));}catch{}
+    setLocalMatchHistory(cached);
+    setMatchHistory(items=>[localSnapshot,...items.filter(item=>item.id!==matchId)]);
+    setReplayMatch(localSnapshot);
+    setReplayPly(0);
+    setAnalysisState({matchId,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
+    setReplayAutoPlay(false);
+    setPage("history");
+    if(token&&navigator.onLine!==false)showHistory(matchId);
   },[page,room?.status,room?.matchId,token]);
   function evaluationForWhite(fen,info){
     if(!info) return null;
