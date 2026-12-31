@@ -1134,7 +1134,7 @@ function storeMatchAnalysis(match,raw){
   if(!Array.isArray(raw?.moves)||raw.moves.length!==match.moves.length||raw.moves.length>250) {
     return {error:"Analiz hamle sayısı maç kaydıyla eşleşmiyor."};
   }
-  const allowed=new Set(["Parlak","Harika","En iyi","Mükemmel","İyi","Kitabî","Küçük hata","Kazanma fırsatı kaçtı","Fırsat kaçırıldı","Dikkatsizlik","Hata","Büyük hata"]);
+  const allowed=new Set(["Parlak","Harika","En iyi","Mükemmel","İyi","Kitabî","Küçük hata","Kazanma fırsatı kaçtı","Mat fırsatı kaçtı","Fırsat kaçırıldı","Dikkatsizlik","Hata","Büyük hata"]);
   const moves=raw.moves.map((item,index)=>{
     const numeric=value=>Number.isFinite(Number(value))?Math.max(-20000,Math.min(20000,Number(value))):0;
     return {
@@ -1152,11 +1152,13 @@ function storeMatchAnalysis(match,raw){
       afterCp:numeric(item?.afterCp),
       scoreWhiteBefore:numeric(item?.scoreWhiteBefore),
       scoreWhiteAfter:numeric(item?.scoreWhiteAfter),
-      pv:Array.isArray(item?.pv)?item.pv.slice(0,8).map(move=>String(move).slice(0,8)):[]
+      beforeMate:item?.beforeMate==null?null:numeric(item.beforeMate),
+      afterMate:item?.afterMate==null?null:numeric(item.afterMate),
+      pv:Array.isArray(item?.pv)?item.pv.slice(0,8).map(move=>String(move).slice(0,12)):[]
     };
   });
   const accuracy={white:Math.max(0,Math.min(100,Number(raw?.accuracy?.white)||0)),black:Math.max(0,Math.min(100,Number(raw?.accuracy?.black)||0))};
-  const allowedSummary=["brilliant","excellent","good","inaccuracy","mistake","blunder","missedWin"];
+  const allowedSummary=["brilliant","excellent","good","inaccuracy","mistake","blunder","missedWin","missedMate"];
   const summary={};
   for(const key of allowedSummary)summary[key]=Math.max(0,Math.min(moves.length,Number(raw?.summary?.[key])||0));
   match.analysis={version:2,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",createdAt:new Date().toISOString(),opening:String(raw?.opening||"Açılış adı belirlenemedi").slice(0,100),accuracy,summary,moves};
