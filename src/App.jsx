@@ -435,6 +435,7 @@ function App() {
   const [selected,setSelected] = useState(null);
   const [promotionRequest,setPromotionRequest] = useState(null);
   const [moves,setMoves] = useState([]);
+  const [liveMoveReviews,setLiveMoveReviews] = useState([]);
   const movesRef = useRef(moves);
   movesRef.current=moves;
   const [difficulty,setDifficulty] = useState("easy");
@@ -834,12 +835,12 @@ function App() {
           activeResolve=resolve;activeReject=reject;
           window.setTimeout(()=>{
             if(activeResolve===resolve){activeResolve=null;activeReject=null;resolve({...currentInfo,bestMove:""});}
-          },7000);
+          },1600);
         });
         worker.postMessage("position fen "+fens[i]);
-        worker.postMessage("go movetime 240");
+        worker.postMessage("go movetime 55");
         evaluations.push(await infoPromise);
-        setAnalysisState(v=>({...v,progress:i+1,total:fens.length}));
+        if(i===fens.length-1||i%3===0)setAnalysisState(v=>({...v,progress:i+1,total:fens.length}));
       }
       if(analysisCancelRef.current)throw new Error("Analiz durduruldu.");
       const cpValue=info=>{
@@ -1083,11 +1084,16 @@ function App() {
     if(before===null||after===null) return null;
     const loss=mover==="w"?before-after:after-before;
     const lossCp=Math.max(0,loss);
-    if(lossCp<=10) return {label:"En iyi",detail:"Çok güçlü hamle.",loss:lossCp};
-    if(lossCp<=30) return {label:"İyi",detail:"Konumunu büyük ölçüde korudun.",loss:lossCp};
-    if(lossCp<=70) return {label:"Dikkatsizlik",detail:"Daha güçlü bir seçenek varmış.",loss:lossCp};
-    if(lossCp<=140) return {label:"Hata",detail:"Bu hamle avantajını azalttı.",loss:lossCp};
-    return {label:"Büyük hata",detail:"Bu hamle ciddi bir avantaj kaybına yol açtı.",loss:lossCp};
+    const bestUci=previous.info?.pv?.trim().split(/\s+/)[0]||"";
+    const bestMoveSan=bestUci?replayUciToSan(previous.fen,bestUci):"—";
+    const beforeScore=Math.round(before);
+    const afterScore=Math.round(after);
+    if(lossCp<=5) return {label:"En iyi",symbol:"★",detail:"Stockfish'in en güçlü tercihi.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
+    if(lossCp<=15) return {label:"Mükemmel",symbol:"!",detail:"Konum avantajını neredeyse tamamen korudun.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
+    if(lossCp<=35) return {label:"İyi",symbol:"",detail:"Konumunu büyük ölçüde korudun.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
+    if(lossCp<=80) return {label:"Küçük hata",symbol:"?!",detail:"Daha güçlü bir seçenek vardı.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
+    if(lossCp<=180) return {label:"Hata",symbol:"?",detail:"Bu hamle avantajını belirgin biçimde azalttı.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
+    return {label:"Büyük hata",symbol:"??",detail:"Bu hamle ciddi bir konum kaybına yol açtı.",loss:lossCp,bestMoveSan,bestMoveUci:bestUci,beforeScore,afterScore};
   }
   function engineFeedback(fen,info,quality){
     if(!info) return "Stockfish konumu hızlıca değerlendiriyor…";
@@ -1392,6 +1398,19 @@ function App() {
           }
           const info=latestEngineInfoRef.current;
           const quality=classifyLastMove(fen,info);
+          const latestMovePly=movesRef.current.length;
+          const latestMoveSan=movesRef.current[latestMovePly-1]||"";
+          if(latestMovePly&&latestMoveSan){
+            const review={
+              ply:latestMovePly,san:latestMoveSan,status:quality?"done":"pending",
+              label:quality?.label||"Analiz ediliyor",symbol:quality?.symbol||"…",
+              detail:quality?.detail||"Motor değerlendirmesi bekleniyor.",
+              lossCp:Math.round(quality?.loss||0),bestMoveSan:quality?.bestMoveSan||"—",
+              bestMoveUci:quality?.bestMoveUci||"",depth:info?.depth||0,
+              beforeScore:quality?.beforeScore??null,afterScore:quality?.afterScore??null
+            };
+            setLiveMoveReviews(items=>[...items.filter(item=>item.ply!==latestMovePly),review].slice(-250));
+          }
           lastPositionEvalRef.current={fen,info};
           if(purpose==="coach"){
             const answer=info?presetFeedback(activeCoachPresetRef.current,fen,info,quality):quickCoachFeedback(fen,activeCoachPresetRef.current||"review");
@@ -1600,7 +1619,9 @@ function App() {
         roomPlanDragRef.current=null;
       }
       roomRef.current=r;
-      setRoom(r);setBoard(r.fen);setMoves(r.moves||[]);setSelected(null);
+      const roomMoves=r.moves||[];
+      if(r.lastMove&&roomPositionChanged)setLiveMoveReviews(items=>[...items.filter(item=>item.ply!==roomMoves.length),{ply:roomMoves.length,san:r.lastMove,status:"pending",label:"Analiz ediliyor",symbol:"…",detail:"Stockfish hamleyi inceliyor."}].slice(-250));
+      setRoom(r);setBoard(r.fen);setMoves(roomMoves);setSelected(null);
       if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);
       if(r.status==="finished")fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(response=>response.json()).then(data=>{if(data.user)setUser(data.user);}).catch(()=>{});
     });
@@ -2366,7 +2387,7 @@ function App() {
       setChatText("");
     }catch(e){setError(e.message);}
   }
-  function startLocal(){savedFinishedGamesRef.current.clear();latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
+  function startLocal(){savedFinishedGamesRef.current.clear();setLiveMoveReviews([]);latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
   function startStockfishSearch(fen,analysisOnly=false,coachPreset=null,coachReplyId=null){
     if(!["game","local","room"].includes(pageRef.current)) return;
     if(!analysisOnly&&pageRef.current!=="game") return;
@@ -2428,6 +2449,7 @@ function App() {
       if(!m)return;
       animatePieceMove(m);
       const nextMoves=[...moves,m.san];
+      setLiveMoveReviews(items=>[...items.filter(item=>item.ply!==nextMoves.length),{ply:nextMoves.length,san:m.san,status:"pending",label:"Analiz ediliyor",symbol:"…",detail:"Stockfish hamleyi inceliyor."}].slice(-250));
       setBoard(c.fen());
       setMoves(nextMoves);
       setSelected(null);
@@ -2625,6 +2647,7 @@ function App() {
   }
   function startPractice(bot){
     savedFinishedGamesRef.current.clear();
+    setLiveMoveReviews([]);
     botReactionCacheRef.current={};
     if(bot){setSelectedBot(bot);setDifficulty(bot.level);}
     cancelStockfishSearch();
