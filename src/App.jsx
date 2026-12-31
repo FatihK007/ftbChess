@@ -2253,7 +2253,7 @@ function App() {
       setChatText("");
     }catch(e){setError(e.message);}
   }
-  function startLocal(){latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
+  function startLocal(){savedFinishedGamesRef.current.clear();latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
   function startStockfishSearch(fen,analysisOnly=false,coachPreset=null,coachReplyId=null){
     if(!["game","local","room"].includes(pageRef.current)) return;
     if(!analysisOnly&&pageRef.current!=="game") return;
@@ -2511,6 +2511,7 @@ function App() {
     await joinRoomByCode(invite.roomCode);
   }
   function startPractice(bot){
+    savedFinishedGamesRef.current.clear();
     botReactionCacheRef.current={};
     if(bot){setSelectedBot(bot);setDifficulty(bot.level);}
     cancelStockfishSearch();
@@ -2602,7 +2603,7 @@ function App() {
       const target=all.find(item=>item.id===openMatchId);
       if(target){
         setReplayAutoPlay(false);setReplayMatch(target);setReplayPly(0);
-        setAnalysisState({matchId:target.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
+        setAnalysisState(current=>current.matchId===target.id&&(current.status==="running"||current.status==="done")?current:{matchId:target.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
       }else if(networkError)setNotice("Maç sunucu geçmişinde veya cihaz kayıtlarında bulunamadı.");
     }
     if(networkError&&all.length)setNotice("Çevrimdışı/bağlantı kısıtlı: cihazda kayıtlı "+all.length+" maç gösteriliyor.");
@@ -2623,6 +2624,9 @@ function App() {
     try{localStorage.setItem(practiceHistoryKey(),JSON.stringify(cached));}catch{}
     setLocalMatchHistory(cached);
     setMatchHistory(items=>[entry,...items.filter(item=>item.id!==entry.id)]);
+    setReplayAutoPlay(false);setReplayMatch(entry);setReplayPly(0);
+    setAnalysisState({matchId:entry.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
+    setPage("history");
     showHistory(room.matchId);
   },[page,room?.status,room?.matchId,room?.moves,room?.host?.id,room?.guest?.id]);
   async function showLeaderboard(){
