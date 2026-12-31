@@ -4444,3 +4444,18 @@ footer{border-top-color:color-mix(in srgb,var(--holiday-gold) 22%,var(--line))}
 @keyframes holiday-tree-glow{from{filter:drop-shadow(0 3px 4px #0007) drop-shadow(0 0 3px #e8c56a44)}to{filter:drop-shadow(0 3px 4px #0007) drop-shadow(0 0 12px #e8c56a99)}}
 @media(max-width:700px){.holiday-2027-decoration{right:10px;bottom:78px;width:92px;padding:7px 5px;border-radius:13px}.holiday-garland{font-size:8px;letter-spacing:1px}.holiday-tree{font-size:42px}.holiday-year{font-size:6px;letter-spacing:1px}.holiday-year b{font-size:16px}.holiday-sparkles{font-size:7px;letter-spacing:2px}}
 @media(prefers-reduced-motion:reduce){.holiday-tree{animation:none}}
+
+/* 2027 holiday layout correction + full festive photo-inspired scene */
+html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
+.app-shell{width:100%;max-width:100%;overflow-x:clip}
+.app-shell>.main-content{margin-left:248px!important;margin-right:0!important;width:calc(100% - 248px)!important;max-width:none!important;min-width:0!important;padding-left:clamp(16px,2.6vw,42px)!important;padding-right:clamp(16px,2.6vw,42px)!important;box-sizing:border-box!important}
+.app-shell>.main-content>.topbar,.app-shell>.main-content>.page{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+.holiday-2027-decoration{right:18px;bottom:18px;width:196px;padding:13px 12px 12px;border:1px solid #e2bd6c;background:radial-gradient(circle at 50% 25%,#2b6045 0,#153b2e 44%,#311e27 100%);box-shadow:0 14px 44px #0008,0 0 35px #e5bd6840}
+.holiday-2027-decoration:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 12%,#fff8 0 1px,transparent 2px),radial-gradient(circle at 82% 24%,#f8d98c 0 2px,transparent 3px),radial-gradient(circle at 22% 63%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 88% 77%,#fff8 0 1px,transparent 2px);pointer-events:none}
+.holiday-garland{font-size:15px;letter-spacing:5px;color:#f5dc9e;text-shadow:0 0 9px #f5d77a}
+.holiday-tree{font-size:92px;line-height:1.15;filter:drop-shadow(0 5px 8px #0009)}
+.holiday-year{font-size:9px;letter-spacing:2px}
+.holiday-year b{font-size:30px;letter-spacing:5px}
+.holiday-sparkles{font-size:13px;letter-spacing:8px;color:#f3d58a}
+@media(max-width:1100px){.app-shell>.main-content{margin-left:205px!important;width:calc(100% - 205px)!important}}
+@media(max-width:700px){.app-shell>.main-content{margin-left:66px!important;width:calc(100% - 66px)!important;padding-left:10px!important;padding-right:10px!important}.holiday-2027-decoration{right:8px;bottom:76px;width:112px;padding:7px 6px;border-radius:13px}.holiday-garland{font-size:8px;letter-spacing:2px}.holiday-tree{font-size:48px}.holiday-year{font-size:6px;letter-spacing:1px}.holiday-year b{font-size:17px;letter-spacing:3px}.holiday-sparkles{font-size:8px;letter-spacing:3px}}
