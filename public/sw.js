@@ -1,4 +1,4 @@
-const CACHE_NAME = "ftbchess-offline-v4";
+const CACHE_NAME = "ftbchess-offline-v5";
 const CORE_FILES = [
   "./",
   "./index.html",
