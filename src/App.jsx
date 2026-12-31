@@ -790,10 +790,22 @@ function App() {
         const isBest=!!before.bestMove&&before.bestMove!=="(none)"&&before.bestMove===playedUci;
         const nextMove=played[index+1];
         const sacrifice=!!(nextMove&&nextMove.to===move.to&&nextMove.captured&&Number(pieceValue[move.piece]||0)>=3);
+        const missedMate=before.mate!==null&&before.mate!==undefined&&Number(before.mate)>0&&!afterPosition.isCheckmate()&&(after.mate===null||after.mate===undefined||Number(after.mate)>0);
         const missedWin=beforeCp>=300&&lossCp>=100;
+        const pvSan=[];
+        try{
+          const pvPosition=new Chess(fens[index]);
+          for(const uci of (before.pv||"").split(/\\s+/).slice(0,8)){
+            if(!uci||uci==="(none)"||uci.length<4)continue;
+            const pvMove=pvPosition.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});
+            if(!pvMove)break;
+            pvSan.push(pvMove.san);
+          }
+        }catch{}
         let label,symbol,detail;
         if(index<bookPly&&played[index].san===opening.p[index]){label="Kitabî";symbol="📖";detail=opening.name+" · Açılış teorisi.";}
         else if(sacrifice&&isBest&&lossCp<=35){label="Parlak";symbol="!!";detail="Güçlü bir fedakârlık ve Stockfish'in en iyi tercihi.";}
+        else if(missedMate){label="Mat fırsatı kaçtı";symbol="??";detail="Zorunlu mat fırsatını değerlendiremedin.";}
         else if(missedWin){label="Kazanma fırsatı kaçtı";symbol="?!";detail="Büyük avantajı koruyan daha güçlü bir devam vardı.";}
         else if(lossCp<=5&&isBest){label="En iyi";symbol="";detail="Stockfish'in ilk tercihi.";}
         else if(lossCp<=12){label="Harika";symbol="!";detail="Çok güçlü ve hassas hamle.";}
@@ -802,7 +814,7 @@ function App() {
         else if(lossCp<=100){label="Küçük hata";symbol="?!";detail="Daha güçlü bir seçenek bulunuyordu.";}
         else if(lossCp<=200){label="Hata";symbol="?";detail="Bu hamle konum değerlendirmesini belirgin biçimde düşürdü.";}
         else{label="Büyük hata";symbol="??";detail="Bu hamle ciddi bir avantaj kaybına yol açtı.";}
-        return {ply:index+1,color:move.color,san:move.san,label,symbol,detail,lossCp:Math.round(lossCp),isBest,bestMoveUci:before.bestMove||"",bestMoveSan:replayUciToSan(fens[index],before.bestMove),beforeCp:Math.round(beforeCp),afterCp:Math.round(-afterCp),scoreWhiteBefore:Math.round(move.color==="w"?beforeCp:-beforeCp),scoreWhiteAfter:Math.round(move.color==="w"?-afterCp:afterCp),pv:(before.pv||"").split(/\s+/).slice(0,8)};
+        return {ply:index+1,color:move.color,san:move.san,label,symbol,detail,lossCp:Math.round(lossCp),isBest,bestMoveUci:before.bestMove||"",bestMoveSan:replayUciToSan(fens[index],before.bestMove),beforeCp:Math.round(beforeCp),afterCp:Math.round(-afterCp),scoreWhiteBefore:Math.round(move.color==="w"?beforeCp:-beforeCp),scoreWhiteAfter:Math.round(move.color==="w"?-afterCp:afterCp),pv:pvSan,beforeMate:before.mate??null,afterMate:after.mate??null};
       });
       const accuracyFor=color=>{
         const own=results.filter(item=>item.color===color);
@@ -810,7 +822,7 @@ function App() {
         const rms=Math.sqrt(own.reduce((sum,item)=>sum+item.lossCp*item.lossCp,0)/own.length);
         return Math.max(0,Math.min(100,Math.round(100-rms*0.15)));
       };
-      const analysis={version:2,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,excellent:results.filter(x=>["Harika","Mükemmel"].includes(x.label)).length,good:results.filter(x=>["En iyi","İyi","Kitabî"].includes(x.label)).length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length},moves:results};
+      const analysis={version:2,engine:"Stockfish 19 Lite",method:"Tarayıcı içi Stockfish analizi",createdAt:new Date().toISOString(),opening:opening?.name||"Açılış adı belirlenemedi",accuracy:{white:accuracyFor("w"),black:accuracyFor("b")},summary:{brilliant:results.filter(x=>x.label==="Parlak").length,excellent:results.filter(x=>["Harika","Mükemmel"].includes(x.label)).length,good:results.filter(x=>["En iyi","İyi","Kitabî"].includes(x.label)).length,inaccuracy:results.filter(x=>x.label==="Küçük hata").length,mistake:results.filter(x=>x.label==="Hata").length,blunder:results.filter(x=>x.label==="Büyük hata").length,missedWin:results.filter(x=>x.label==="Kazanma fırsatı kaçtı").length,missedMate:results.filter(x=>x.label==="Mat fırsatı kaçtı").length},moves:results};
       const updatedMatch={...target,analysis};
       setReplayMatch(updatedMatch);
       setAnalysisState({matchId:target.id,status:"done",progress:fens.length,total:fens.length,moves:results,accuracy:analysis.accuracy,error:""});
@@ -865,7 +877,7 @@ function App() {
     const accuracy=current?.status==="done"?current.accuracy:stored?.accuracy;
     const summary=stored?.summary||{};
     const running=current?.status==="running";
-    const gradeClass=label=>({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win"}[label]||"good");
+    const gradeClass=label=>({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate"}[label]||"good");
     return <section className="match-analysis-panel">
       <div className="match-analysis-heading"><div><b>♟ Game Review · Stockfish</b><small>{stored?.engine||"Stockfish 19 Lite"} · {stored?.opening||"Açılış ve hamle analizi"}</small></div>
         {running?<button className="secondary" onClick={cancelReplayAnalysis}>Analizi durdur</button>:<button className="primary" onClick={analyzeReplayMatch}>{items.length?"Yeniden analiz et":"Maçı analiz et"}</button>}
@@ -880,6 +892,7 @@ function App() {
         <div className="review-stat mistake"><b>{summary.mistake??items.filter(x=>x.label==="Hata").length}</b><small>Hata</small></div>
         <div className="review-stat blunder"><b>{summary.blunder??items.filter(x=>x.label==="Büyük hata").length}</b><small>Büyük hata</small></div>
         <div className="review-stat missed"><b>{summary.missedWin??items.filter(x=>x.label==="Kazanma fırsatı kaçtı").length}</b><small>Kaçan fırsat</small></div>
+        <div className="review-stat missed-mate"><b>{summary.missedMate??items.filter(x=>x.label==="Mat fırsatı kaçtı").length}</b><small>Kaçan mat</small></div>
       </div>}
       {items.length>0&&<div className="review-eval-graph">
         <div className="review-graph-title"><b>Değerlendirme grafiği</b><small>Beyaz açısından · centipawn</small></div>
