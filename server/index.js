@@ -1519,7 +1519,7 @@ io.on("connection",socket=>{
     if(!room)return;
     socket.leave(room.code);
     if(room.guest?.id===socket.user.id){
-      room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;
+      room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;room.matchId=null;
       if(room.clock){const fullMs=room.timeControlMinutes*60*1000;room.clock.whiteMs=fullMs;room.clock.blackMs=fullMs;room.clock.running=false;room.clock.turnStartedAt=null;}
       io.to(room.code).emit("room:update",roomView(room));
     }else if(room.host.id===socket.user.id){
@@ -1535,7 +1535,7 @@ io.on("connection",socket=>{
         activeRooms.delete(code);
         io.to(code).emit("room:error","Oda sahibi ayrıldı; oda kapatıldı.");
       }else if(room.guest?.id===socket.user?.id){
-        room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;
+        room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;room.matchId=null;
         if(room.clock){const fullMs=room.timeControlMinutes*60*1000;room.clock.whiteMs=fullMs;room.clock.blackMs=fullMs;room.clock.running=false;room.clock.turnStartedAt=null;}
         io.to(code).emit("room:update",roomView(room));
       }
