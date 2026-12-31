@@ -911,6 +911,7 @@ function App() {
     const accuracy=current?.status==="done"?current.accuracy:stored?.accuracy;
     const summary=stored?.summary||{};
     const running=current?.status==="running";
+    const selectedGrade=items.find(item=>item.ply===replayPly);
     const gradeClass=label=>({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate"}[label]||"good");
     return <section className="match-analysis-panel">
       <div className="match-analysis-heading"><div><b>♟ Game Review · Stockfish</b><small>{stored?.engine||"Stockfish 19 Lite"} · {stored?.opening||"Açılış ve hamle analizi"}</small></div>
@@ -918,6 +919,7 @@ function App() {
       </div>
       {running&&<div className="match-analysis-progress"><span>Konumlar inceleniyor: {current.progress}/{current.total}</span><div><i style={{width:((current.progress/Math.max(1,current.total))*100)+"%"}}/></div></div>}
       {current?.error&&<p className="muted match-analysis-error">{current.error}</p>}
+      {selectedGrade?.label==="Parlak"&&<div className="review-brilliant-callout"><span>✦</span><div><b>Parlak hamle!</b><small>Bu hamle güçlü bir fedakârlık ve Stockfish'in en iyi tercihleri arasında.</small></div><span>✦</span></div>}
       {accuracy&&<div className="match-accuracy-grid"><div><small>Beyaz doğruluğu</small><b>{accuracy.white}%</b></div><div><small>Siyah doğruluğu</small><b>{accuracy.black}%</b></div></div>}
       {items.length>0&&<div className="review-summary-grid">
         <div className="review-stat brilliant"><b>{summary.brilliant??items.filter(x=>x.label==="Parlak").length}</b><small>Parlak</small></div>
