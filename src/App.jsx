@@ -895,6 +895,9 @@ function App() {
         }catch(error){
           setAnalysisState(v=>({...v,error:"Analiz cihazda saklandı; sunucu eşitlemesi bekliyor: "+error.message}));
         }
+      }else if(target.gameType==="online"&&target.isLocal&&token&&navigator.onLine!==false){
+        try{await saveRemoteAnalysis(target.id,"/api/matches/",token,target);}
+        catch(error){setAnalysisState(v=>({...v,error:"Analiz cihazda saklandı; sunucuya gönderilemedi: "+error.message}));}
       }else if(!target.isLocal){
         const isAdmin=page==="admin",authValue=isAdmin?adminToken:token;
         const endpoint=isAdmin?"/api/admin/matches/":"/api/matches/";
