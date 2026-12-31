@@ -4170,3 +4170,5 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
  .review-graph-track{height:92px}
  .review-graph-title{align-items:flex-start;flex-direction:column;gap:3px}
 }
+
+.review-bestmove-overlay{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:21;pointer-events:none;overflow:visible}
