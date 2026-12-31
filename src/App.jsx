@@ -435,7 +435,6 @@ function App() {
   const [selected,setSelected] = useState(null);
   const [promotionRequest,setPromotionRequest] = useState(null);
   const [moves,setMoves] = useState([]);
-  const [liveMoveReviews,setLiveMoveReviews] = useState([]);
   const movesRef = useRef(moves);
   movesRef.current=moves;
   const [difficulty,setDifficulty] = useState("easy");
@@ -972,7 +971,7 @@ function App() {
   function reviewGradeClass(label){
     return ({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Dikkatsizlik":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate"}[label]||"pending");
   }
-  function renderMoveHistory({list=moves,reviews=liveMoveReviews,activePly=list.length,onSelect=null}={}){
+  function renderMoveHistory({list=moves,reviews=[],activePly=list.length,onSelect=null}={}){
     const rows=Array.from({length:Math.ceil(list.length/2)},(_,index)=>({
       number:index+1,white:list[index*2],black:list[index*2+1],
       whiteReview:reviews.find(item=>item.ply===index*2+1),
@@ -998,23 +997,6 @@ function App() {
         {!rows.length&&<div className="modern-move-empty"><span>♟</span><b>İlk hamleni yap</b><small>Hamleler burada düzenli biçimde görünecek.</small></div>}
       </div>
     </div>;
-  }
-  function renderLiveReviewPanel(){
-    if(!moves.length)return <section className="live-review-card idle"><div className="live-review-top"><span>LIVE GAME REVIEW</span><b>● Hazır</b></div><p>Hamle yaptığında Stockfish değerlendirmesi burada görünecek.</p></section>;
-    const latest=liveMoveReviews.find(item=>item.ply===moves.length);
-    const complete=liveMoveReviews.filter(item=>item.status==="done");
-    const counts={great:complete.filter(item=>["Parlak","Harika","Mükemmel","En iyi"].includes(item.label)).length,mistake:complete.filter(item=>["Küçük hata","Dikkatsizlik","Hata","Büyük hata"].includes(item.label)).length};
-    return <section className={"live-review-card "+(latest?.label==="Parlak"?"is-brilliant":"")}>
-      {latest?.label==="Parlak"&&<div className="live-brilliant-banner">✦ PARLAK HAMLE <span>!!</span></div>}
-      <div className="live-review-top"><span>LIVE GAME REVIEW</span><b className={latest?.status==="pending"?"thinking":"ready"}>{latest?.status==="pending"?"◌ Analiz ediliyor":"● Canlı analiz"}</b></div>
-      {latest?<div className="live-review-latest">
-        <div className="live-review-move"><small>SON HAMLE</small><strong>{latest.san||moves[moves.length-1]}</strong></div>
-        <div className={"live-review-grade "+reviewGradeClass(latest.label)}>{latest.status==="pending"?"…":latest.symbol||"·"} <span>{latest.label}</span></div>
-      </div>:<p>Stockfish değerlendirmesi bekleniyor…</p>}
-      {latest&&<p className="live-review-detail">{latest.detail}</p>}
-      {latest?.status==="done"&&<div className="live-review-best"><small>DAHA İYİ SEÇENEK</small><b>{latest.bestMoveSan||"—"}</b><span>{latest.lossCp} cp kayıp · Derinlik {latest.depth||"—"}</span></div>}
-      <div className="live-review-counts"><span><b>{counts.great}</b> güçlü hamle</span><span><b>{counts.mistake}</b> hata</span><span><b>{complete.length}</b> incelenen</span></div>
-    </section>;
   }
   function renderMatchAnalysis(){
     if(!replayMatch)return null;
@@ -1380,7 +1362,7 @@ function App() {
   }
 
   useEffect(()=>{
-    if(!["game","local","room"].includes(page)||stockfishRef.current) return;
+    if(page!=="game"||stockfishRef.current) return;
     let worker;
     try{
       const workerUrl=new URL(`${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`,window.location.href);
@@ -1404,9 +1386,6 @@ function App() {
             const replyId=pendingCoachReplyIdRef.current;
             pendingEngineFenRef.current=null;
             startStockfishSearch(pending,purpose!=="move",preset,replyId);
-          }else{
-            const openingFen=pageRef.current==="room"?(room?.fen||board):board;
-            if(openingFen) startStockfishSearch(openingFen,true);
           }
           return;
         }
@@ -1448,20 +1427,7 @@ function App() {
             return;
           }
           const info=latestEngineInfoRef.current;
-          const quality=classifyLastMove(fen,info);
-          const latestMovePly=movesRef.current.length;
-          const latestMoveSan=movesRef.current[latestMovePly-1]||"";
-          if(latestMovePly&&latestMoveSan){
-            const review={
-              ply:latestMovePly,san:latestMoveSan,status:quality?"done":"pending",
-              label:quality?.label||"Analiz ediliyor",symbol:quality?.symbol||"…",
-              detail:quality?.detail||"Motor değerlendirmesi bekleniyor.",
-              lossCp:Math.round(quality?.loss||0),bestMoveSan:quality?.bestMoveSan||"—",
-              bestMoveUci:quality?.bestMoveUci||"",depth:info?.depth||0,
-              beforeScore:quality?.beforeScore??null,afterScore:quality?.afterScore??null
-            };
-            setLiveMoveReviews(items=>[...items.filter(item=>item.ply!==latestMovePly),review].slice(-250));
-          }
+          const quality=purpose==="coach"?classifyLastMove(fen,info):null;
           lastPositionEvalRef.current={fen,info};
           if(purpose==="coach"){
             const answer=info?presetFeedback(activeCoachPresetRef.current,fen,info,quality):quickCoachFeedback(fen,activeCoachPresetRef.current||"review");
@@ -1513,9 +1479,7 @@ function App() {
               const engineMoves=[...movesRef.current,move.san];
               setBoard(next.fen());
               setMoves(engineMoves);
-              setCoachMessage(engineFeedback(fen,info,quality));
               setEngineStatus("ready");
-              if(!next.isGameOver()) window.setTimeout(()=>startStockfishSearch(next.fen(),true),80);
             }else{
               setEngineStatus("error");
               setError("Stockfish geçerli bir hamle döndürmedi.");
@@ -1671,9 +1635,7 @@ function App() {
       }
       roomRef.current=r;
       const roomMoves=r.moves||[];
-      if(r.lastMove&&roomPositionChanged)setLiveMoveReviews(items=>[...items.filter(item=>item.ply!==roomMoves.length),{ply:roomMoves.length,san:r.lastMove,status:"pending",label:"Analiz ediliyor",symbol:"…",detail:"Stockfish hamleyi inceliyor."}].slice(-250));
       setRoom(r);setBoard(r.fen);setMoves(roomMoves);setSelected(null);
-      if(r.fen&&r.status==="playing") startStockfishSearch(r.fen,true);
       if(r.status==="finished")fetch(API+"/api/me",{headers:{Authorization:"Bearer "+token}}).then(response=>response.json()).then(data=>{if(data.user)setUser(data.user);}).catch(()=>{});
     });
     s.on("friend-invite:new",invite=>{
@@ -2438,7 +2400,7 @@ function App() {
       setChatText("");
     }catch(e){setError(e.message);}
   }
-  function startLocal(){savedFinishedGamesRef.current.clear();setLiveMoveReviews([]);latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
+  function startLocal(){savedFinishedGamesRef.current.clear();latestEngineInfoRef.current=null;lastPositionEvalRef.current=null;setRoom(null);setBoard(new Chess().fen());setMoves([]);setSelected(null);setPage("local");}
   function startStockfishSearch(fen,analysisOnly=false,coachPreset=null,coachReplyId=null){
     if(!["game","local","room"].includes(pageRef.current)) return;
     if(!analysisOnly&&pageRef.current!=="game") return;
@@ -2500,12 +2462,10 @@ function App() {
       if(!m)return;
       animatePieceMove(m);
       const nextMoves=[...moves,m.san];
-      setLiveMoveReviews(items=>[...items.filter(item=>item.ply!==nextMoves.length),{ply:nextMoves.length,san:m.san,status:"pending",label:"Analiz ediliyor",symbol:"…",detail:"Stockfish hamleyi inceliyor."}].slice(-250));
       setBoard(c.fen());
       setMoves(nextMoves);
       setSelected(null);
       if(page==="game"&&!c.isGameOver())setTimeout(()=>aiMove(c),250);
-      else if(page==="local"&&!c.isGameOver())startStockfishSearch(c.fen(),true);
     }catch{}
   }
   function aiMove(current){
@@ -2698,7 +2658,6 @@ function App() {
   }
   function startPractice(bot){
     savedFinishedGamesRef.current.clear();
-    setLiveMoveReviews([]);
     botReactionCacheRef.current={};
     if(bot){setSelectedBot(bot);setDifficulty(bot.level);}
     cancelStockfishSearch();
@@ -3249,9 +3208,9 @@ function App() {
         <div className="panel game-info room-game-info">
           <div className="room-side-nav"><button className={roomPanelTab==="moves"?"active":""} onClick={()=>setRoomPanelTab("moves")}>Hamleler</button><button className={roomPanelTab==="chat"?"active":""} onClick={()=>setRoomPanelTab("chat")}>Sohbet</button><button className={roomPanelTab==="info"?"active":""} onClick={()=>setRoomPanelTab("info")}>Bilgi</button></div>
           {roomPanelTab==="moves"&&<div className="room-live-moves-panel">
-            {renderLiveReviewPanel()}
+            
             <div className="room-replay-controls room-replay-controls-modern"><button disabled={!moves.length||roomReviewPly===0} onClick={()=>setRoomReviewStep(0)}>⏮</button><button disabled={(roomReviewPly??moves.length)===0} onClick={()=>setRoomReviewStep((roomReviewPly??moves.length)-1)}>‹</button><button className="room-replay-live" onClick={()=>setRoomReviewPly(null)}>Canlı</button><button disabled={(roomReviewPly??moves.length)>=moves.length} onClick={()=>setRoomReviewStep((roomReviewPly??moves.length)+1)}>›</button><button disabled={!moves.length||roomReviewPly===null} onClick={()=>setRoomReviewStep(moves.length)}>⏭</button></div>
-            {renderMoveHistory({list:moves,reviews:liveMoveReviews,activePly:roomReviewPly??moves.length,onSelect:setRoomReviewStep})}
+            {renderMoveHistory({list:moves,activePly:roomReviewPly??moves.length,onSelect:setRoomReviewStep})}
           </div>}
           {roomPanelTab==="chat"&&<div className="chat-box room-chat-box"><div className="room-chat-heading"><b>Oda sohbeti</b><small>{socketStatus==="connected"?"● Bağlı":"○ Bağlantı bekleniyor"}</small></div><div className="chat-messages" ref={roomChatRef}>{chatMessages.map((m,i)=><p key={i}><strong>{m.username}</strong> {m.message}</p>)}</div><form onSubmit={sendRoomChat}><input value={chatText} onChange={e=>setChatText(e.target.value)} placeholder="Mesaj yaz..." disabled={socketStatus!=="connected"}/><button className="primary" disabled={socketStatus!=="connected"||!chatText.trim()}>Gönder</button></form></div>}
           {roomPanelTab==="info"&&<div className="room-info-tab"><h3>Maç bilgisi</h3><p>Oda: <b>{room?.code||roomCode}</b></p><p>Süre: <b>{room?.timeControlMinutes||10} dakika</b></p><p>Durum: <b>{room?.status==="playing"?"Devam ediyor":room?.status==="finished"?"Tamamlandı":"Rakip bekleniyor"}</b></p>{!room?.guest&&<><button className="secondary full" onClick={()=>navigator.clipboard?.writeText(room?.code||roomCode)}>Oda kodunu kopyala</button><div className="room-invite room-info-invite"><small>Arkadaşlarını bu bağlantıyla davet et</small><a href={roomInviteUrl} target="_blank" rel="noreferrer">{roomInviteUrl}</a><button className="primary" onClick={copyRoomInviteLink}>Bağlantıyı kopyala</button></div></>}</div>}
@@ -3266,17 +3225,17 @@ function App() {
       </div>}
       {(page==="game"||page==="local")&&<div className="game-layout game-layout-modern">
         <div className="board-panel game-board-modern">
-          <div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{page==="game"?selectedBot.name+" ile maç":status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setLiveMoveReviews([]);setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>
+          <div className="board-top"><div><span className="eyebrow">{page==="local"?"ÇEVRİMDIŞI 1V1":"YAPAY ZEKÂ PRATİĞİ"}</span><h2>{page==="game"?selectedBot.name+" ile maç":status}</h2></div><button className="secondary" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Yeni oyun</button></div>
           {boardResultMessage&&<div className={"game-result-banner "+(user?.equipped?.effect||"")}>{boardResultMessage}</div>}
           {renderBoard(true)}{renderMaterialScore()}
           <div className="board-footer"><span>{turn} sırası</span><span>{game.isGameOver()?"Oyun bitti":game.isCheck()?"Şah çekildi":`${moves.length} hamle`}</span></div>
         </div>
         <aside className="panel game-info game-info-modern">
-          {renderLiveReviewPanel()}
+          
           {renderMoveHistory()}
           {page==="game"&&coachPanel()}
-          {page==="local"&&<div className="local-game-note"><b>Çevrimdışı 1v1</b><small>İki oyuncu aynı cihazda oynar. Stockfish her hamleyi değerlendirir.</small></div>}
-          <button className="secondary full" onClick={()=>{cancelStockfishSearch();setLiveMoveReviews([]);setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>
+          {page==="local"&&<div className="local-game-note"><b>Çevrimdışı 1v1</b><small>Maç bittikten sonra Game Review bölümünde tüm hamleleri Stockfish ile inceleyebilirsin.</small></div>}
+          <button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>
           <small className="engine-status-line">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle değerlendiriliyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}.</small>
         </aside>
       </div>}
