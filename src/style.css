@@ -4178,3 +4178,12 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 .move-grade.missed-mate{background:#7652a6;color:#fff}
 .review-stat.brilliant{animation:review-brilliant-glow 1.6s ease-in-out infinite alternate}
 @keyframes review-brilliant-glow{from{box-shadow:0 0 0 rgba(155,123,234,0)}to{box-shadow:0 0 16px rgba(155,123,234,.28)}}
+
+.review-brilliant-callout{display:flex;align-items:center;justify-content:center;gap:12px;padding:13px;border:1px solid #9b7bea88;border-radius:12px;background:linear-gradient(110deg,#7654b522,#b08cff30,#7654b522);text-align:center;animation:review-brilliant-pop .55s cubic-bezier(.2,.8,.25,1),review-brilliant-glow 1.8s ease-in-out infinite alternate}
+.review-brilliant-callout>span{font-size:24px;color:#c5a8ff;animation:review-brilliant-spark 1.4s ease-in-out infinite}
+.review-brilliant-callout>div{display:grid;gap:3px}
+.review-brilliant-callout b{font-size:14px;color:#d6c3ff}
+.review-brilliant-callout small{font-size:11px;color:var(--muted)}
+@keyframes review-brilliant-pop{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes review-brilliant-glow{from{box-shadow:0 0 0 #9b7bea00}to{box-shadow:0 0 20px #9b7bea28}}
+@keyframes review-brilliant-spark{50%{transform:rotate(25deg) scale(1.2)}}
