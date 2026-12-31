@@ -2577,12 +2577,15 @@ function App() {
     if(token&&navigator.onLine!==false)syncPendingPracticeMatches();
     let remote=[],networkError="";
     if(token&&navigator.onLine!==false){
+      const controller=new AbortController();
+      const timeout=window.setTimeout(()=>controller.abort(),5000);
       try{
-        const r=await fetch(API+"/api/matches",{headers:{Authorization:"Bearer "+token}});
+        const r=await fetch(API+"/api/matches",{headers:{Authorization:"Bearer "+token},signal:controller.signal});
         const d=await r.json();
         if(!r.ok)throw new Error(d.error||"Sunucu geçmişi yüklenemedi.");
         remote=Array.isArray(d.matches)?d.matches:[];
-      }catch(error){networkError=error.message||"Sunucuya ulaşılamadı.";}
+      }catch(error){networkError=error.name==="AbortError"?"Sunucu yanıt vermedi; cihazdaki kayıtlar gösteriliyor.":(error.message||"Sunucuya ulaşılamadı.");}
+      finally{window.clearTimeout(timeout);}
     }else if(token)networkError="Çevrimdışısın; cihazdaki kayıtlar gösteriliyor.";
     let local=[];
     try{local=JSON.parse(localStorage.getItem(practiceHistoryKey())||"[]");if(!Array.isArray(local))local=[];}catch{}
