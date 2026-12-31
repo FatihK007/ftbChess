@@ -980,7 +980,7 @@ function App() {
     }));
     const renderCell=(san,review,ply,color)=>{
       if(!san)return <div className="move-cell empty" key={color+"-empty"}><span>—</span></div>;
-      const button=<button type="button" className={"move-cell "+(activePly===ply?"active":"")} onClick={()=>onSelect?.(ply)}>
+      const button=<button type="button" disabled={!onSelect} className={"move-cell "+(activePly===ply?"active":"")} onClick={()=>onSelect?.(ply)}>
         <span className="move-cell-san">{formatChessMove(san)}</span>
         {review&&<span className={"move-cell-grade "+(review.status==="pending"?"pending":reviewGradeClass(review.label))}>{review.status==="pending"?"◌":review.symbol||"·"}</span>}
       </button>;
