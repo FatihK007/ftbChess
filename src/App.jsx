@@ -518,6 +518,7 @@ function App() {
   const analysisWorkerRef = useRef(null);
   const analysisCancelRef = useRef(false);
   const [localMatchHistory,setLocalMatchHistory] = useState([]);
+  const pendingMatchSyncRef = useRef(false);
   const savedFinishedGamesRef = useRef(new Set());
   const onlineReviewOpenedRef = useRef(new Set());
   const [chatMessages,setChatMessages] = useState([]);
@@ -525,6 +526,54 @@ function App() {
   const game = useMemo(()=>new Chess(board),[board]);
   const turn = game.turn() === "w" ? "Beyaz" : "Siyah";
   function practiceHistoryKey(){return "ftbchess_practice_matches_"+(user?.id||user?.username||"guest");}
+  async function syncPendingPracticeMatches(){
+    if(!token||navigator.onLine===false||pendingMatchSyncRef.current)return;
+    pendingMatchSyncRef.current=true;
+    const key=practiceHistoryKey();
+    let saved=[];
+    try{saved=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(saved))saved=[];}catch{}
+    try{
+      const pending=saved.filter(item=>item?.isLocal&&["bot","local"].includes(item.gameType)&&Array.isArray(item.moves)&&item.moves.length>0);
+      for(const item of pending){
+        try{
+          const created=await fetch(API+"/api/practice-matches",{
+            method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+            body:JSON.stringify({clientId:item.signature||item.id,gameType:item.gameType,botName:item.black?.username||"Bilgisayar",result:item.result,moves:item.moves})
+          });
+          const createdData=await created.json();
+          if(!created.ok||!createdData.match?.id)throw new Error(createdData.error||"Maç eşitlenemedi.");
+          let synced={...createdData.match,signature:item.signature,isLocal:false,gameType:item.gameType||"bot"};
+          if(item.analysis){
+            const analyzed=await fetch(API+"/api/matches/"+encodeURIComponent(synced.id)+"/analysis",{
+              method:"PUT",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+              body:JSON.stringify({analysis:item.analysis})
+            });
+            const analysisData=await analyzed.json();
+            if(!analyzed.ok)throw new Error(analysisData.error||"Maç analizi eşitlenemedi.");
+            synced.analysis=analysisData.analysis||item.analysis;
+          }else if(item.analysis){
+            synced.analysis=item.analysis;
+          }
+          saved=[synced,...saved.filter(entry=>entry.id!==item.id&&entry.id!==synced.id&&entry.signature!==item.signature)];
+          try{localStorage.setItem(key,JSON.stringify(saved.slice(0,100)));}catch{}
+          setLocalMatchHistory(saved);
+          setMatchHistory(current=>[synced,...current.filter(entry=>entry.id!==item.id&&entry.id!==synced.id&&entry.signature!==item.signature)]);
+          setReplayMatch(current=>current&&(current.id===item.id||current.signature===item.signature)?{...synced,analysis:current.analysis||synced.analysis}:current);
+        }catch(error){
+          setNotice("Çevrimdışı maç cihazda korundu; sunucu eşitlemesi tekrar denenecek.");
+        }
+      }
+    }finally{
+      pendingMatchSyncRef.current=false;
+    }
+  }
+  useEffect(()=>{
+    if(!token)return;
+    const sync=()=>syncPendingPracticeMatches();
+    window.addEventListener("online",sync);
+    if(navigator.onLine!==false)sync();
+    return ()=>window.removeEventListener("online",sync);
+  },[token]);
   useEffect(()=>{
     if(!["game","local"].includes(page)||!moves.length)return;
     const gameKey=page+"|"+board;
@@ -552,22 +601,7 @@ function App() {
     setReplayPly(0);
     setAnalysisState({matchId:entry.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
     setPage("history");
-    if(page==="game"&&token&&navigator.onLine!==false){
-      fetch(API+"/api/practice-matches",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({clientId:signature,botName:opponent,result,moves:entry.moves})})
-        .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"Bilgisayar maçı sunucuya kaydedilemedi.");return data.match;})
-        .then(match=>{
-          if(!match)return;
-          let latest=[];
-          try{latest=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(latest))latest=[];}catch{}
-          const localCurrent=latest.find(item=>item.signature===signature);
-          const synced={...match,signature,gameType:"bot",isLocal:false,...(localCurrent?.analysis?{analysis:localCurrent.analysis}:{})};
-          const refreshed=[synced,...latest.filter(item=>item.id!==synced.id&&item.signature!==signature)];
-          try{localStorage.setItem(key,JSON.stringify(refreshed));}catch{}
-          setLocalMatchHistory(refreshed);
-          setMatchHistory(items=>[synced,...items.filter(item=>item.id!==synced.id&&item.signature!==signature)]);
-          setReplayMatch(current=>current?.signature===signature?{...synced,analysis:current.analysis||synced.analysis}:current);
-        }).catch(()=>{});
-    }
+    if(token&&navigator.onLine!==false)syncPendingPracticeMatches();
   },[page,board,moves,game,selectedBot,user,token]);
   function formatChessMove(notation){
     const symbols={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘"};
@@ -846,9 +880,9 @@ function App() {
         setMatchHistory(items=>[stored,...items.filter(item=>item.id!==matchId&&item.id!==target.id&&item.signature!==target.signature)]);
         setAdminMatches(items=>items.map(item=>item.id===matchId?stored:item));
       };
-      if(target.gameType==="bot"&&target.isLocal&&token&&navigator.onLine!==false){
+      if(["bot","local"].includes(target.gameType)&&target.isLocal&&token&&navigator.onLine!==false){
         try{
-          const created=await fetch(API+"/api/practice-matches",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({clientId:target.signature||target.id,botName:target.black?.username||"Bilgisayar",result:target.result,moves:target.moves||[]})});
+          const created=await fetch(API+"/api/practice-matches",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({clientId:target.signature||target.id,gameType:target.gameType,botName:target.black?.username||"Bilgisayar",result:target.result,moves:target.moves||[]})});
           const createdData=await created.json();
           if(!created.ok)throw new Error(createdData.error||"Bilgisayar maçı sunucuya kaydedilemedi.");
           if(createdData.match?.id)await saveRemoteAnalysis(createdData.match.id,"/api/matches/",token,createdData.match);
@@ -2540,6 +2574,7 @@ function App() {
     try{const r=await fetch(API+"/api/friends/accept",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({userId})});const d=await r.json();if(!r.ok)throw new Error(d.error);loadFriends();}catch(e){setError(e.message);}
   }
   async function showHistory(openMatchId=null){
+    if(token&&navigator.onLine!==false)syncPendingPracticeMatches();
     let remote=[],networkError="";
     if(token&&navigator.onLine!==false){
       try{
