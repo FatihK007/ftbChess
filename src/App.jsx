@@ -372,6 +372,7 @@ function App() {
   const [user,setUser] = useState(null);
   const [page,setPage] = useState(()=>{const pathname=window.location.pathname.replace(/\/+$/,"");if(pathname==="/yavuz")return sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login";return localStorage.getItem(TOKEN_KEY)?"home":"auth";});
   const [theme,setTheme] = useState(localStorage.getItem("ftbchess_theme") || "dark");
+  const [holidayBannerVisible,setHolidayBannerVisible] = useState(()=>localStorage.getItem("ftbchess_holiday2027_hidden")!=="1");
   const [authMode,setAuthMode] = useState("login");
   const [authSubmitting,setAuthSubmitting] = useState(false);
   const authSubmittingRef = useRef(false);
@@ -2931,7 +2932,7 @@ function App() {
         : "Berabere!"
       : null;
   return <div className="app-shell">
-    <div className="holiday-2027-decoration" aria-hidden="true"><div className="holiday-garland">✦ ❄ ✧ ❄ ✦</div><div className="holiday-tree">🎄</div><div className="holiday-year">HAPPY NEW YEAR <b>2027</b></div><div className="holiday-sparkles">✧　✦　❄</div></div>
+    {holidayBannerVisible&&<div className="holiday-2027-decoration"><button type="button" className="holiday-2027-close" aria-label="Yılbaşı dekorunu kapat" title="Kapat" onClick={()=>{localStorage.setItem("ftbchess_holiday2027_hidden","1");setHolidayBannerVisible(false);}}>×</button><div className="holiday-garland">✦ ❄ ✧ ❄ ✦</div><div className="holiday-tree">🎄</div><div className="holiday-year">HAPPY NEW YEAR <b>2027</b></div><div className="holiday-sparkles">✧　✦　❄</div></div>}
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon">♟</div><div><b>ftbChess</b><small>PLAY • THINK • WIN</small></div></div>
       <nav>
