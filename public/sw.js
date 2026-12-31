@@ -1,4 +1,4 @@
-const CACHE_NAME = "ftbchess-offline-v3";
+const CACHE_NAME = "ftbchess-offline-v4";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -8,18 +8,37 @@ const CORE_FILES = [
   "./stockfish/stockfish-19-lite-single.wasm"
 ];
 
+async function cacheUrl(cache, url) {
+  try {
+    const response = await fetch(url, { cache: "reload" });
+    if (response.ok && response.type !== "opaque") {
+      await cache.put(url, response.clone());
+      return response;
+    }
+  } catch {
+    // Keep previously cached resources when the network is unavailable.
+  }
+  return null;
+}
+
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await Promise.all(CORE_FILES.map(async path => {
-      try {
-        const url = new URL(path, self.registration.scope);
-        const response = await fetch(url, { cache: "reload" });
-        if (response.ok && response.type !== "opaque") await cache.put(url, response);
-      } catch {
-        // A missing optional asset must not prevent the app shell from installing.
-      }
-    }));
+    const shellUrl = new URL("./", self.registration.scope);
+    const shell = await cacheUrl(cache, shellUrl);
+    const html = shell ? await shell.clone().text().catch(() => "") : "";
+
+    // Vite fingerprints the production JS and CSS names. Discover those exact
+    // files from the deployed HTML so a first-time install can work offline
+    // without hard-coding build hashes.
+    const bundlePaths = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))(?:\?[^"']*)?["']/gi)]
+      .map(match => new URL(match[1], shellUrl).href);
+
+    await Promise.all([
+      ...CORE_FILES.map(path => cacheUrl(cache, new URL(path, self.registration.scope))),
+      ...bundlePaths.map(path => cacheUrl(cache, path))
+    ]);
+
     await self.skipWaiting();
   })());
 });
@@ -27,7 +46,9 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("ftbchess-offline-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys
+      .filter(key => key.startsWith("ftbchess-offline-") && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -62,7 +83,15 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     const cached = await caches.match(request);
-    if (cached) return cached;
+    if (cached) {
+      event.waitUntil(fetch(request).then(async response => {
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+      }).catch(() => {}));
+      return cached;
+    }
     try {
       const response = await fetch(request);
       if (response.ok) {
