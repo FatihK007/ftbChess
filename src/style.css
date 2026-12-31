@@ -4209,3 +4209,18 @@ html[data-device="tablet"] .auth-card{width:min(100%,600px)}
 @keyframes reviewBrilliantPulse{0%,100%{box-shadow:0 0 0 0 #9d79de22}50%{box-shadow:0 0 18px 3px #9d79de55}}
 @keyframes reviewStarSpin{to{transform:rotate(360deg)}}
 @media(max-width:640px){.review-result-header{align-items:flex-start;flex-direction:column}.review-result-progress{align-self:flex-start}}
+
+/* Full move explanation inside Game Review */
+.review-selected-move{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+.review-selected-head{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.review-selected-head>small,.review-move-compare small,.review-selected-pv small{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.04em}
+.review-selected-head .move-grade{justify-self:start}
+.review-selected-move>p{margin:0;font-size:12px;line-height:1.5;color:var(--text)}
+.review-move-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.review-move-compare>div{display:grid;gap:4px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);min-width:0}
+.review-move-compare b{font-size:15px;overflow-wrap:anywhere}
+.review-score-compare{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--muted);font-size:11px}
+.review-score-compare b{color:var(--text);font-variant-numeric:tabular-nums}
+.review-selected-pv{display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--line)}
+.review-selected-pv b{font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:560px){.review-move-compare{grid-template-columns:1fr}.review-score-compare{gap:6px 10px}}
