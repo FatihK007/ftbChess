@@ -1,11 +1,15 @@
 const CACHE_NAME = "ftbchess-offline-v6";
+const CACHE_PREFIX = "ftbchess-offline-";
+const ENGINE_FILES = [
+  "./stockfish/stockfish-19-lite-single.js",
+  "./stockfish/stockfish-19-lite-single.wasm"
+];
 const CORE_FILES = [
   "./",
   "./index.html",
   "./site.webmanifest",
   "./favicon.svg",
-  "./stockfish/stockfish-19-lite-single.js",
-  "./stockfish/stockfish-19-lite-single.wasm"
+  ...ENGINE_FILES
 ];
 
 async function cacheUrl(cache, url) {
@@ -16,7 +20,23 @@ async function cacheUrl(cache, url) {
       return response;
     }
   } catch {
-    // Keep previously cached resources when the network is unavailable.
+    // If offline, the resource may still be available in a previous cache.
+  }
+  return null;
+}
+
+async function copyPreviousCache(cache, url, previousNames) {
+  for (const name of previousNames) {
+    try {
+      const previous = await caches.open(name);
+      const response = await previous.match(url);
+      if (response) {
+        await cache.put(url, response.clone());
+        return response;
+      }
+    } catch {
+      // Continue checking older caches.
+    }
   }
   return null;
 }
@@ -24,20 +44,28 @@ async function cacheUrl(cache, url) {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
+    const previousNames = (await caches.keys()).filter(name =>
+      name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME
+    );
     const shellUrl = new URL("./", self.registration.scope);
-    const shell = await cacheUrl(cache, shellUrl);
+    const shell = await cacheUrl(cache, shellUrl) ||
+      await copyPreviousCache(cache, shellUrl, previousNames);
     const html = shell ? await shell.clone().text().catch(() => "") : "";
 
-    // Vite fingerprints the production JS and CSS names. Discover those exact
-    // files from the deployed HTML so a first-time install can work offline
-    // without hard-coding build hashes.
-    const bundlePaths = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))(?:\?[^"']*)?["']/gi)]
-      .map(match => new URL(match[1], shellUrl).href);
+    // Cache the exact fingerprinted JS/CSS files referenced by the deployed HTML.
+    const bundlePaths = [...html.matchAll(/(?:src|href)=["']([^"']+\\.(?:js|css))(?:\\?[^"']*)?["']/gi)]
+      .map(match => new URL(match[1], shellUrl));
 
-    await Promise.all([
-      ...CORE_FILES.map(path => cacheUrl(cache, new URL(path, self.registration.scope))),
-      ...bundlePaths.map(path => cacheUrl(cache, path))
-    ]);
+    const urls = [...new Set([
+      ...CORE_FILES.map(path => new URL(path, self.registration.scope).href),
+      ...bundlePaths.map(url => url.href)
+    ])];
+
+    await Promise.all(urls.map(async value => {
+      const url = new URL(value);
+      const downloaded = await cacheUrl(cache, url);
+      if (!downloaded) await copyPreviousCache(cache, url, previousNames);
+    }));
 
     await self.skipWaiting();
   })());
@@ -45,10 +73,19 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter(key => key.startsWith("ftbchess-offline-") && key !== CACHE_NAME)
-      .map(key => caches.delete(key)));
+    const cache = await caches.open(CACHE_NAME);
+    const engineReady = (await Promise.all(
+      ENGINE_FILES.map(path => cache.match(new URL(path, self.registration.scope)))
+    )).every(Boolean);
+
+    // Never delete a previously working offline engine until the replacement
+    // cache contains both Stockfish files.
+    if (engineReady) {
+      const keys = await caches.keys();
+      await Promise.all(keys
+        .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .map(key => caches.delete(key)));
+    }
     await self.clients.claim();
   })());
 });
@@ -77,13 +114,21 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  const isAppAsset = /\.(?:js|css|wasm|svg|webmanifest|woff2?)$/i.test(url.pathname) ||
+  const isAppAsset = /\\.(?:js|css|wasm|svg|webmanifest|woff2?)$/i.test(url.pathname) ||
     url.pathname.includes("/stockfish/");
   if (!isAppAsset) return;
 
   event.respondWith((async () => {
     const cached = await caches.match(request);
-    if (cached) return cached;
+    if (cached) {
+      event.waitUntil(fetch(request).then(async response => {
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+      }).catch(() => {}));
+      return cached;
+    }
     try {
       const response = await fetch(request);
       if (response.ok) {
