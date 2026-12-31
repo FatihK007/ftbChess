@@ -4484,3 +4484,11 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .holiday-2027-decoration{position:fixed}
 .holiday-2027-close{position:absolute;z-index:3;top:5px;right:7px;width:25px;height:25px;display:grid;place-items:center;border:1px solid #f3dfb777;border-radius:50%;background:#101b18;color:#f8e8c2;font:700 19px/1 system-ui;cursor:pointer;opacity:.82;pointer-events:auto}
 .holiday-2027-close:hover{opacity:1;background:#a9434d;color:#fff;transform:scale(1.06)}
+
+/* Compact notation rows: keep more half-moves visible beside the board */
+.modern-move-head{padding:9px 11px 7px}
+.modern-move-columns{padding:4px 9px;font-size:8px}
+.modern-move-row{padding:2px 8px;min-height:31px}
+.move-cell{min-height:25px;padding:2px 6px;gap:4px;font-size:11px;border-radius:6px}
+.move-number{font-size:9px}
+.move-cell-grade{min-width:16px;font-size:9px;padding:1px 3px;border-radius:4px}
