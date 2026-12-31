@@ -976,7 +976,11 @@ function App() {
     const gradeClass=label=>({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate"}[label]||"good");
     return <section className="match-analysis-panel">
       <div className="match-analysis-heading"><div><b>♟ Game Review · Stockfish</b><small>{stored?.engine||"Stockfish 19 Lite"} · {stored?.opening||"Açılış ve hamle analizi"}</small></div>
-        {running?<button className="secondary" onClick={cancelReplayAnalysis}>Analizi durdur</button>:<button className="primary" onClick={analyzeReplayMatch}>{items.length?"Yeniden analiz et":"Maçı analiz et"}</button>}
+        {running?<button className="secondary" onClick={cancelReplayAnalysis}>Analizi durdur</button>:<button className="primary" disabled={navigator.onLine===false&&offlineEngineStatus!=="ready"} onClick={analyzeReplayMatch}>{items.length?"Yeniden analiz et":"Maçı analiz et"}</button>}
+      </div>
+      <div className={"review-offline-status "+(offlineEngineStatus==="ready"?"ready":"pending")}>
+        <span>{offlineEngineStatus==="ready"?"● Çevrimdışı inceleme hazır":offlineEngineStatus==="checking"?"◌ Stockfish çevrimdışı motoru hazırlanıyor…":navigator.onLine===false?"○ Çevrimdışı motor bu cihazda henüz kayıtlı değil":"◌ Çevrimdışı motor önbelleğe alınamadı"}</span>
+        <small>{offlineEngineStatus==="ready"?"İnternet bağlantısı kesilse bile maç incelemesi ve geçmiş kayıtları açılabilir.":offlineEngineStatus==="checking"?"Motor dosyaları cihazın önbelleğine alınıyor.":"Çevrimdışı kullanım için bir kez bağlantı açıkken ftbChess'i açıp motorun indirilmesini bekle."}</small>
       </div>
       {running&&<div className="match-analysis-progress"><span>Konumlar inceleniyor: {current.progress}/{current.total}</span><div><i style={{width:((current.progress/Math.max(1,current.total))*100)+"%"}}/></div></div>}
       {current?.error&&<p className="muted match-analysis-error">{current.error}</p>}
