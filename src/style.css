@@ -5112,3 +5112,38 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     width:calc(var(--ftb-shared-board) + 18px)!important;max-width:calc(var(--ftb-shared-board) + 18px)!important;
   }
 }
+
+
+/* Keep both online and offline boards comfortably inside the visible screen. */
+:root{
+  --ftb-shared-board:min(500px,calc(100vw - 248px - 320px - 80px),calc(100dvh - 300px));
+  --ftb-shared-panel:300px;
+}
+.online-lobby-page{
+  grid-template-columns:var(--ftb-shared-board) var(--ftb-shared-panel)!important;
+  width:min(100%,calc(var(--ftb-shared-board) + var(--ftb-shared-panel) + 42px))!important;
+  gap:20px!important;
+}
+.online-lobby-board-column .lobby-board-wrap,
+.online-lobby-board-column .chessboard,
+.game-layout-modern .game-board-modern .board-with-evaluation .board-and-score,
+.game-layout-modern .game-board-modern .board-with-evaluation .chessboard,
+.room-board-panel .chessboard{
+  width:var(--ftb-shared-board)!important;
+  max-width:var(--ftb-shared-board)!important;
+}
+.game-layout-modern .game-board-modern .board-with-evaluation,
+.room-board-panel>.board-with-evaluation{
+  width:calc(var(--ftb-shared-board) + 18px)!important;
+  max-width:calc(var(--ftb-shared-board) + 18px)!important;
+}
+@media(max-width:1000px){
+  :root{
+    --ftb-shared-board:min(500px,calc(100vw - 66px - 36px),calc(100dvh - 280px));
+    --ftb-shared-panel:min(500px,calc(100vw - 66px - 36px));
+  }
+  .online-lobby-page{
+    grid-template-columns:minmax(0,var(--ftb-shared-board))!important;
+    width:100%!important;max-width:540px!important;
+  }
+}
