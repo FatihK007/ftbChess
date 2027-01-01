@@ -317,7 +317,7 @@ function renderAvatarFrame(frameId){
 function ChessPiece({code,className=""}){
   const pieceCode=String(code||"wp").toLowerCase();
   const label=({k:"Şah",q:"Vezir",r:"Kale",b:"Fil",n:"At",p:"Piyon"})[pieceCode[1]]||"Satranç taşı";
-  return <img className={"chess-piece-svg "+className} src={"/pieces/"+pieceCode+".svg"} alt={(pieceCode[0]==="w"?"Beyaz ":"Siyah ")+label} draggable="false" loading="eager"/>;
+  return <img className={"chess-piece-svg "+className} src={"https://raw.githubusercontent.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces/main/chess/"+pieceCode+".svg"} alt={(pieceCode[0]==="w"?"Beyaz ":"Siyah ")+label} draggable="false" loading="eager"/>;
 }
 
 const squareNames = "abcdefgh";
