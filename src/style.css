@@ -7503,3 +7503,94 @@ html body:has(.game-layout-modern) .game-layout-modern {
   max-height: none !important;
   overflow: visible !important;
 }
+
+
+/* News detail modal: contained media and a scrollable dialog on touch devices. */
+.news-detail-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 12000 !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: clamp(10px, 2.5vw, 28px) !important;
+  background: rgba(3, 8, 16, .82) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  box-sizing: border-box !important;
+}
+.news-detail-modal {
+  display: grid !important;
+  gap: 14px !important;
+  width: min(100%, 860px) !important;
+  min-width: 0 !important;
+  max-height: min(90dvh, 920px) !important;
+  margin: auto !important;
+  padding: clamp(14px, 2.4vw, 26px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  box-sizing: border-box !important;
+}
+.news-detail-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+.news-detail-close {
+  flex: 0 0 auto !important;
+  padding: 8px 12px !important;
+  white-space: nowrap !important;
+}
+.news-detail-image {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: min(48dvh, 520px) !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  justify-self: center !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 11px !important;
+  background: var(--bg) !important;
+  box-sizing: border-box !important;
+}
+.news-detail-date {
+  color: var(--muted) !important;
+  font-size: 11px !important;
+}
+.news-detail-modal > h2 {
+  margin: 0 !important;
+  font: 800 clamp(19px, 2.4vw, 26px)/1.25 Manrope, sans-serif !important;
+  overflow-wrap: anywhere !important;
+}
+.news-detail-body {
+  margin: 0 !important;
+  color: var(--text) !important;
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+}
+@media (max-width: 700px) {
+  .news-detail-backdrop {
+    place-items: start center !important;
+    padding: 8px !important;
+  }
+  .news-detail-modal {
+    width: 100% !important;
+    max-height: calc(100dvh - 16px) !important;
+    gap: 11px !important;
+    padding: 13px !important;
+  }
+  .news-detail-image {
+    max-height: 38dvh !important;
+  }
+}
