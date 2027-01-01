@@ -363,7 +363,7 @@ function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingO
 function roomView(r,includeProfiles=true) {
   return {
     code:r.code, status:r.status, host:includeProfiles?(roomPlayer(r.host?.id)||r.host):r.host, guest:r.guest?(includeProfiles?(roomPlayer(r.guest.id)||r.guest):r.guest):null, fen:r.fen,
-    moves:r.moves, createdAt:r.createdAt, result:r.result||null, matchId:r.matchId||null,
+    moves:r.moves, createdAt:r.createdAt, result:r.result||null, matchId:r.matchId||null, resignedBy:r.resignedBy||null, finishReason:r.finishReason||null,
     timeControlMinutes:r.timeControlMinutes||10,
     clock:r.clock ? {...r.clock} : null
   };
@@ -395,7 +395,7 @@ function updateResult(room, chess, forcedWinner=null) {
   if (!white || !black) return;
   let result;
   if (forcedWinner) result = forcedWinner;
-  else if (chess.isCheckmate()) result = chess.turn()==="w" ? "black" : "white";
+  else if (chess.isCheckmate()) { result = chess.turn()==="w" ? "black" : "white"; room.finishReason="checkmate"; }
   else result = "draw";
   const expectedW=1/(1+Math.pow(10,((ratingOf(black)-ratingOf(white)))/400));
   const expectedB=1-expectedW, k=24;
@@ -1508,7 +1508,7 @@ io.on("connection",socket=>{
     const chess=new Chess(room.fen);
     // A resignation is recorded as a decisive result; rating/stat updates share the normal result path.
     chess.load("8/8/8/8/8/8/4k3/4K3 w - - 0 1");
-    room.status="finished";room.resignedBy=socket.user.id;
+    room.status="finished";room.resignedBy=socket.user.id;room.finishReason="resignation";
     if(room.clock){room.clock.running=false;room.clock.turnStartedAt=null;}
     const db=readDB(),white=findUser(db,room.host.id),black=findUser(db,room.guest.id);
     if(white&&black){
