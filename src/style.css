@@ -6303,3 +6303,54 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     max-height: var(--ftb-shared-chess-board) !important;
   }
 }
+
+
+/* Use one shared centered two-column frame so the lobby and live room boards
+   occupy the exact same horizontal position, not merely the same size. */
+@media (orientation:landscape) and (min-width:700px) and (max-height:1100px) {
+  :root {
+    --ftb-shared-board-size: min(520px, calc(100dvh - 260px), calc(100vw - 232px - 350px - 120px));
+    --ftb-shared-side-width: 350px;
+    --ftb-shared-board-gap: 36px;
+  }
+  body:has(.online-lobby-page) .online-lobby-page,
+  body:has(.room-game-layout) .room-game-layout {
+    display:grid!important;
+    grid-template-columns:var(--ftb-shared-board-size) var(--ftb-shared-side-width)!important;
+    column-gap:var(--ftb-shared-board-gap)!important;
+    width:calc(var(--ftb-shared-board-size) + var(--ftb-shared-side-width) + var(--ftb-shared-board-gap))!important;
+    max-width:none!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    justify-content:start!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .online-lobby-page {
+    margin-top:12px!important;
+  }
+  body:has(.online-lobby-page) .online-lobby-board-column,
+  body:has(.room-game-layout) .room-board-panel {
+    width:var(--ftb-shared-board-size)!important;
+    min-width:var(--ftb-shared-board-size)!important;
+    max-width:var(--ftb-shared-board-size)!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .lobby-board-wrap,
+  body:has(.online-lobby-page) .lobby-board,
+  body:has(.room-game-layout) .room-board-panel>.board-with-evaluation {
+    width:var(--ftb-shared-board-size)!important;
+    min-width:var(--ftb-shared-board-size)!important;
+    max-width:var(--ftb-shared-board-size)!important;
+    height:var(--ftb-shared-board-size)!important;
+    min-height:var(--ftb-shared-board-size)!important;
+    max-height:var(--ftb-shared-board-size)!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  body:has(.online-lobby-page) .online-lobby-actions,
+  body:has(.room-game-layout) .room-game-info {
+    width:var(--ftb-shared-side-width)!important;
+    min-width:var(--ftb-shared-side-width)!important;
+    max-width:var(--ftb-shared-side-width)!important;
+  }
+}
