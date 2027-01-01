@@ -4767,3 +4767,136 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
   .room-board-panel .room-player-strip{height:52px!important;min-height:52px!important;max-height:52px!important}
   .room-game-info{position:static!important;left:auto!important}
 }
+
+
+/* FINAL: one shared board scale and one shared board surface across ftbChess. */
+:root{
+  --ftb-board-light:#eeeed2;
+  --ftb-board-dark:#769656;
+  --ftb-board-shadow:0 8px 26px #0004;
+  --ftb-board-radius:5px;
+  --ftb-piece-scale:90%;
+  --ftb-panel-bg:#262522;
+  --ftb-panel-border:#35332f;
+}
+.lobby-board,.chessboard{
+  border:0!important;
+  border-radius:var(--ftb-board-radius)!important;
+  overflow:hidden!important;
+  box-shadow:var(--ftb-board-shadow)!important;
+}
+.lobby-light,.chessboard .square.light{background:var(--ftb-board-light)!important}
+.lobby-dark,.chessboard .square.dark{background:var(--ftb-board-dark)!important}
+.lobby-square .chess-piece-svg,.chessboard .square .chess-piece-svg{
+  width:var(--ftb-piece-scale)!important;
+  height:var(--ftb-piece-scale)!important;
+  object-fit:contain!important;
+  filter:drop-shadow(0 1px 1px #0007)!important;
+}
+.lobby-rank,.lobby-file,.chessboard .rank,.chessboard .file{
+  font-weight:800!important;
+  line-height:1!important;
+}
+
+/* The lobby and live game share the exact same board and side-panel tokens. */
+@media (orientation:landscape) and (min-width:1001px) and (max-width:1800px) and (max-height:1100px){
+  :root[data-device="tablet"]{
+    --ftb-shared-board:min(520px,58dvh,calc(100vw - 200px - 320px - 72px));
+    --ftb-shared-panel:320px;
+    --ftb-shared-panel-height:min(76dvh,720px);
+  }
+  html[data-device="tablet"] .online-lobby-page{
+    display:grid!important;
+    grid-template-columns:var(--ftb-shared-board) var(--ftb-shared-panel)!important;
+    gap:24px!important;
+    width:max-content!important;
+    max-width:100%!important;
+    margin:12px auto 24px!important;
+    align-items:center!important;
+  }
+  html[data-device="tablet"] .online-lobby-board-column,
+  html[data-device="tablet"] .lobby-board-wrap{
+    width:var(--ftb-shared-board)!important;
+    max-width:var(--ftb-shared-board)!important;
+  }
+  html[data-device="tablet"] .lobby-board{
+    width:100%!important;
+    max-width:100%!important;
+    aspect-ratio:1/1!important;
+  }
+  html[data-device="tablet"] .online-lobby-actions{
+    width:var(--ftb-shared-panel)!important;
+    max-width:var(--ftb-shared-panel)!important;
+    height:var(--ftb-shared-panel-height)!important;
+    min-height:0!important;
+    max-height:var(--ftb-shared-panel-height)!important;
+    align-self:center!important;
+    background:var(--ftb-panel-bg)!important;
+    border:1px solid var(--ftb-panel-border)!important;
+    border-radius:10px!important;
+  }
+  html[data-device="tablet"] body:has(.room-game-layout) .room-game-layout{
+    display:grid!important;
+    grid-template-columns:calc(var(--ftb-shared-board) + 8px) var(--ftb-shared-panel)!important;
+    gap:24px!important;
+    justify-content:center!important;
+    align-items:center!important;
+    align-content:center!important;
+    width:max-content!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:8px 0 18px!important;
+    overflow:visible!important;
+  }
+  html[data-device="tablet"] body:has(.room-game-layout) .room-board-panel{
+    width:calc(var(--ftb-shared-board) + 8px)!important;
+    max-width:calc(var(--ftb-shared-board) + 8px)!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  html[data-device="tablet"] body:has(.room-game-layout) .room-board-panel>.board-with-evaluation{
+    width:calc(var(--ftb-shared-board) + 8px)!important;
+    max-width:calc(var(--ftb-shared-board) + 8px)!important;
+    height:auto!important;
+    max-height:none!important;
+    flex:0 0 auto!important;
+    margin:0!important;
+  }
+  html[data-device="tablet"] body:has(.room-game-layout) .room-board-panel>.board-with-evaluation .board-and-score{
+    width:var(--ftb-shared-board)!important;
+    max-width:var(--ftb-shared-board)!important;
+    flex:0 0 var(--ftb-shared-board)!important;
+    min-width:0!important;
+  }
+  html[data-device="tablet"] body:has(.room-game-layout) .room-board-panel>.board-with-evaluation .chessboard{
+    width:var(--ftb-shared-board)!important;
+    max-width:var(--ftb-shared-board)!important;
+    height:auto!important;
+    aspect-ratio:1/1!important;
+  }
+  html[data-device="tablet"] body:has(.room-game-layout) .room-game-info{
+    grid-column:auto!important;
+    grid-row:auto!important;
+    width:var(--ftb-shared-panel)!important;
+    max-width:var(--ftb-shared-panel)!important;
+    height:var(--ftb-shared-panel-height)!important;
+    min-height:0!important;
+    max-height:var(--ftb-shared-panel-height)!important;
+    margin:0!important;
+    align-self:center!important;
+    background:var(--ftb-panel-bg)!important;
+    border:1px solid var(--ftb-panel-border)!important;
+    border-radius:10px!important;
+  }
+}
+
+/* All other breakpoints also inherit identical board colors and piece proportions. */
+@media(max-width:1000px){
+  .online-lobby-board-column,.lobby-board-wrap{max-width:min(100%,520px)!important}
+  .lobby-board,.chessboard{aspect-ratio:1/1!important}
+}
