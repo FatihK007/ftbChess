@@ -7023,3 +7023,62 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     max-width: 340px !important;
   }
 }
+
+
+/* 2027-01-01: leaderboard matches the online lobby width and scrolls internally. */
+.leaderboard-page {
+  width: min(100%, 1120px) !important;
+  margin: 18px auto 34px !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+.leaderboard-page > .leaderboard {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: min(720px, calc(100dvh - 155px)) !important;
+  min-height: 260px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+.leaderboard-page .leaderboard h2 {
+  flex: 0 0 auto !important;
+  margin: 8px 16px 18px !important;
+}
+.leaderboard-page .leaderboard > .eyebrow {
+  flex: 0 0 auto !important;
+  margin: 16px 16px 0 !important;
+}
+.leaderboard-page .leader-head {
+  flex: 0 0 auto !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 2 !important;
+  background: var(--panel) !important;
+}
+.leaderboard-page .leader-list {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+@media (max-width: 700px) {
+  .leaderboard-page {
+    margin: 12px auto 20px !important;
+  }
+  .leaderboard-page > .leaderboard {
+    height: calc(100dvh - 125px) !important;
+    min-height: 220px !important;
+  }
+  .leaderboard-page .leader-head,
+  .leaderboard-page .leader-row {
+    grid-template-columns: 32px minmax(0, 1fr) 58px 66px !important;
+    gap: 6px !important;
+    padding: 10px 9px !important;
+    font-size: 11px !important;
+  }
+}
