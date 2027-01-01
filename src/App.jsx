@@ -319,16 +319,20 @@ function ChessPiece({code,className=""}){
   const label=({k:"Şah",q:"Vezir",r:"Kale",b:"Fil",n:"At",p:"Piyon"})[pieceCode[1]]||"Satranç taşı";
   return <img className={"chess-piece-svg "+className} src={"https://raw.githubusercontent.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces/main/chess/"+pieceCode+".svg"} alt={(pieceCode[0]==="w"?"Beyaz ":"Siyah ")+label} draggable="false" loading="eager"/>;
 }
-function OnlineLobbyBoard(){
+function OnlineLobbyBoard({user}){
   const files="abcdefgh";
   const back=["r","n","b","q","k","b","n","r"];
+  const pieceStyle=(typeof user?.equipped?.pieces==="string"?"pieces-black-"+user.equipped.pieces.replace(/^pieces-/,""):"")
+    +" "+(user?.equipped?.pieces?.white?"pieces-white-"+user.equipped.pieces.white.replace(/^pieces-/,""):"")
+    +" "+(user?.equipped?.pieces?.black?"pieces-black-"+user.equipped.pieces.black.replace(/^pieces-/,""):"");
+  const boardClass="lobby-board chessboard "+(user?.equipped?.board||"")+" "+pieceStyle;
   const cells=Array.from({length:64},(_,index)=>{
     const row=Math.floor(index/8),col=index%8;
     const type=row===0?back[col]:row===1?"p":row===6?"p":row===7?back[col]:null;
     const color=row<2?"b":row>5?"w":null;
     return {row,col,type,color};
   });
-  return <div className="lobby-board-wrap"><div className="lobby-board" aria-label="Başlangıç satranç konumu">{cells.map(({row,col,type,color})=><div key={row+"-"+col} className={"lobby-square "+((row+col)%2===0?"lobby-light":"lobby-dark")}>{col===0&&<small className="lobby-rank">{8-row}</small>}{row===7&&<small className="lobby-file">{files[col]}</small>}{type&&<ChessPiece code={color+type} className={color==="w"?"white-piece":"black-piece"}/>}</div>)}</div></div>;
+  return <div className="lobby-board-wrap"><div className={boardClass} aria-label="Başlangıç satranç konumu">{cells.map(({row,col,type,color})=><div key={row+"-"+col} className={"square lobby-square "+((row+col)%2===0?"light":"dark")}>{col===0&&<small className="lobby-rank rank">{8-row}</small>}{row===7&&<small className="lobby-file file">{files[col]}</small>}{type&&<ChessPiece code={color+type} className={color==="w"?"white-piece":"black-piece"}/>}</div>)}</div></div>;
 }
 
 
@@ -3238,7 +3242,7 @@ function App() {
       {page==="online"&&<div className="online-lobby-page">
         <section className="online-lobby-board-column">
           <div className="lobby-opponent"><div className="lobby-avatar">♟</div><div><b>Rakip</b><small>Rakip aramaya hazır</small></div><span className="lobby-rating">— ELO</span></div>
-          <OnlineLobbyBoard/>
+          <OnlineLobbyBoard user={user}/>
           <div className="lobby-self"><div className="lobby-avatar self">♙</div><div><b>{user?.username||"Misafir"}</b><small>{user?.rating||400} ELO</small></div><span className="lobby-clock">10:00</span></div>
         </section>
         <aside className="online-lobby-actions">
