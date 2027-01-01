@@ -5354,29 +5354,48 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Tablet landscape: fit the chess workspace to the viewport like a desktop game. */
 @media (orientation:landscape) and (min-width:1000px) and (max-height:1100px){
-  html,body,#root{
+  /* Lock scrolling only while an actual chess workspace is open.
+     Ordinary sections (home, profile, practice, community, market, etc.)
+     must use the document's natural vertical scrolling. */
+  html:has(.online-lobby-page),
+  html:has(.room-game-layout),
+  html:has(.game-layout-modern),
+  body:has(.online-lobby-page),
+  body:has(.room-game-layout),
+  body:has(.game-layout-modern),
+  #root:has(.online-lobby-page),
+  #root:has(.room-game-layout),
+  #root:has(.game-layout-modern){
     height:100%!important;
     min-height:0!important;
     overflow:hidden!important;
   }
-  .app-shell{
+  .app-shell:has(.online-lobby-page),
+  .app-shell:has(.room-game-layout),
+  .app-shell:has(.game-layout-modern){
     height:100dvh!important;
     min-height:0!important;
     overflow:hidden!important;
   }
-  .app-shell>.main-content{
+  .app-shell:has(.online-lobby-page)>.main-content,
+  .app-shell:has(.room-game-layout)>.main-content,
+  .app-shell:has(.game-layout-modern)>.main-content{
     height:100dvh!important;
     min-height:0!important;
     overflow:hidden!important;
     display:flex!important;
     flex-direction:column!important;
   }
-  .app-shell>.main-content>.topbar{
+  .app-shell:has(.online-lobby-page)>.main-content>.topbar,
+  .app-shell:has(.room-game-layout)>.main-content>.topbar,
+  .app-shell:has(.game-layout-modern)>.main-content>.topbar{
     height:68px!important;
     min-height:68px!important;
     flex:0 0 68px!important;
   }
-  .app-shell>.main-content>.page{
+  .app-shell:has(.online-lobby-page)>.main-content>.page,
+  .app-shell:has(.room-game-layout)>.main-content>.page,
+  .app-shell:has(.game-layout-modern)>.main-content>.page{
     height:calc(100dvh - 68px)!important;
     min-height:0!important;
     flex:1 1 auto!important;
