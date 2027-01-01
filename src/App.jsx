@@ -671,10 +671,9 @@ function App() {
     try{localStorage.setItem(key,JSON.stringify(saved));}catch{}
     setLocalMatchHistory(saved);
     setMatchHistory(items=>[entry,...items.filter(item=>item.signature!==signature&&item.id!==entry.id)]);
+    // Save the completed game, but do not open Game Review automatically.
+    // The player can choose "Maçı analiz et" from the finished-game prompt.
     setReplayAutoPlay(false);
-    setReplayMatch(entry);
-    setReplayPly(0);
-    setAnalysisState({matchId:entry.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
     setShowFinishedReviewPrompt(true);
     if(token&&navigator.onLine!==false)syncPendingPracticeMatches();
   },[page,board,moves,game,selectedBot,user,token]);
