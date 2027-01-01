@@ -7450,3 +7450,62 @@ html[data-device] .leaderboard-page .leader-list {
   .news-detail-backdrop { padding: 12px !important; }
   .news-detail-modal { max-height: calc(100dvh - 24px) !important; }
 }
+
+
+/* Keep the online-lobby navigation readable on wide tablets. */
+body:has(.online-lobby-page) {
+  --ftb-online-sidebar-width: clamp(154px, 14vw, 190px);
+}
+html body:has(.online-lobby-page) .app-shell > .sidebar {
+  width: var(--ftb-online-sidebar-width) !important;
+  min-width: var(--ftb-online-sidebar-width) !important;
+  max-width: var(--ftb-online-sidebar-width) !important;
+  padding: 20px 10px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+html body:has(.online-lobby-page) .app-shell > main.main-content {
+  margin-left: var(--ftb-online-sidebar-width) !important;
+  width: calc(100% - var(--ftb-online-sidebar-width)) !important;
+}
+html body:has(.online-lobby-page) .sidebar .brand {
+  gap: 8px !important;
+  padding: 0 4px 26px !important;
+}
+html body:has(.online-lobby-page) .sidebar .brand > div:last-child {
+  display: block !important;
+  min-width: 0 !important;
+}
+html body:has(.online-lobby-page) .sidebar .brand small {
+  font-size: 8px !important;
+  letter-spacing: .8px !important;
+  white-space: nowrap !important;
+}
+html body:has(.online-lobby-page) .sidebar nav button,
+html body:has(.online-lobby-page) .sidebar-bottom > button {
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 10px 8px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+html body:has(.online-lobby-page) .sidebar nav span,
+html body:has(.online-lobby-page) .sidebar-bottom > button span,
+html body:has(.online-lobby-page) .sidebar .user-info {
+  display: block !important;
+}
+html body:has(.online-lobby-page) .sidebar .user-info b,
+html body:has(.online-lobby-page) .sidebar .user-info small {
+  white-space: nowrap !important;
+}
+.chess-piece-fallback {
+  display: grid !important;
+  place-items: center !important;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif !important;
+  font-size: clamp(22px, min(5.2vw, 6vh), 56px) !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  user-select: none !important;
+  pointer-events: none !important;
+}
