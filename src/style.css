@@ -5486,8 +5486,8 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     display:flex!important;flex-direction:column!important;align-items:stretch!important;
   }
   .online-lobby-board-column .lobby-board-wrap{
-    width:min(100%,480px,calc(100dvh - 310px))!important;
-    min-width:0!important;max-width:min(100%,480px,calc(100dvh - 310px))!important;
+    width:min(100%,480px,calc(100dvh - 220px))!important;
+    min-width:0!important;max-width:min(100%,480px,calc(100dvh - 220px))!important;
     margin:0 auto!important;
   }
   .online-lobby-board-column .lobby-board{
@@ -5509,8 +5509,8 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     overflow:visible!important;
   }
   .room-board-panel>.board-with-evaluation{
-    width:min(100%,480px,calc(100dvh - 310px))!important;
-    max-width:min(100%,480px,calc(100dvh - 310px))!important;
+    width:min(100%,480px,calc(100dvh - 220px))!important;
+    max-width:min(100%,480px,calc(100dvh - 220px))!important;
     min-width:0!important;flex:0 1 auto!important;
   }
   .room-board-panel .board-and-score,
