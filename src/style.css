@@ -5053,12 +5053,20 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .game-result-flag.winner{color:#39df83;font-size:clamp(17px,2.7vw,27px);text-shadow:0 0 8px #20d477aa}
 
 .game-review-finish-prompt{
- display:flex;align-items:center;justify-content:space-between;gap:16px;
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;
+ width:100%;min-width:0;box-sizing:border-box;
  margin:0 0 14px;padding:16px 18px;border:1px solid rgba(220,190,105,.34);
  border-radius:15px;background:linear-gradient(135deg,rgba(24,39,61,.98),rgba(17,28,45,.96));
  box-shadow:0 12px 30px rgba(0,0,0,.2)
 }
-.game-review-finish-prompt h3{margin:4px 0 5px;font-size:1.05rem}
-.game-review-finish-prompt p{margin:0;color:var(--muted,#aab6c7);font-size:.88rem}
-.game-review-finish-actions{display:flex;gap:8px;flex-shrink:0}
-@media(max-width:700px){.game-review-finish-prompt{align-items:stretch;flex-direction:column}.game-review-finish-actions{display:grid;grid-template-columns:1fr 1fr}}
+.game-review-finish-prompt>div:first-child{width:100%;min-width:0}
+.game-review-finish-prompt h3{margin:4px 0 5px;font-size:1.05rem;line-height:1.35;overflow-wrap:anywhere}
+.game-review-finish-prompt p{margin:0;color:var(--muted,#aab6c7);font-size:.88rem;line-height:1.5;overflow-wrap:anywhere}
+.game-review-finish-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0}
+.game-review-finish-actions button{min-width:0;width:100%;white-space:normal;line-height:1.25;padding:11px 8px;font-size:clamp(12px,1vw,14px)}
+.game-result-flag{position:absolute!important;z-index:20!important;top:2px!important;right:2px!important;display:grid!important;place-items:center!important;width:clamp(21px,3vw,29px)!important;height:clamp(21px,3vw,29px)!important;border-radius:6px!important;font-weight:950!important;line-height:1!important;background:rgba(10,15,25,.84)!important;box-shadow:0 1px 5px #0009!important;pointer-events:none!important}
+.game-result-flag.mate{color:#ff465b!important;font-size:clamp(18px,2.5vw,25px)!important}
+.game-result-flag.resigned{color:#ff465b!important;font-size:clamp(16px,2.3vw,22px)!important}
+.game-result-flag.winner{color:#20d477!important;font-size:clamp(17px,2.6vw,25px)!important}
+.game-result-flag.draw{color:#e5bd55!important;font-size:clamp(16px,2.4vw,24px)!important}
+
