@@ -7195,3 +7195,201 @@ body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-l
   min-height: 100dvh !important;
   overflow: visible !important;
 }
+
+
+/* 2027-01-01 HOTFIX: restore document scrolling on ordinary pages in
+   landscape tablet browsers. The broad tablet-workspace media query above
+   accidentally locks html/body/#root and every page to one viewport. Keep
+   that fixed-height behavior only for the actual chess workspaces. */
+@media (orientation: landscape) and (min-width: 1000px) and (max-height: 1100px) {
+  html:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) {
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  html:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) body {
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    position: relative !important;
+  }
+
+  html:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) #root {
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .app-shell {
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .app-shell > main.main-content {
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .app-shell > main.main-content > .page {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: initial !important;
+    overflow: visible !important;
+  }
+}
+
+/* Social/news pages: prevent uploaded or announcement images from taking
+   over the whole page; retain their aspect ratio and keep cards readable. */
+.social-page {
+  width: min(100%, 1120px) !important;
+  margin: 0 auto !important;
+  display: grid !important;
+  gap: 18px !important;
+  align-content: start !important;
+}
+
+.social-page-heading {
+  margin: 0 0 2px !important;
+}
+
+.social-page-heading h2 {
+  margin: 8px 0 !important;
+  font-size: clamp(22px, 2.2vw, 30px) !important;
+}
+
+.news-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  padding: 18px !important;
+}
+
+.news-card > img {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 360px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  background: #080e19 !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+}
+
+.news-card-copy {
+  display: grid !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+}
+
+.news-card-copy h3 {
+  margin: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.news-read-button {
+  justify-self: start !important;
+}
+
+.community-composer,
+.community-post {
+  display: grid !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+
+.community-composer-user,
+.community-post-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+
+.community-avatar {
+  position: relative !important;
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  font-size: 20px !important;
+}
+
+.community-composer textarea {
+  display: block !important;
+  width: 100% !important;
+  min-height: 96px !important;
+  resize: vertical !important;
+  padding: 12px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+.community-tools {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  align-items: center !important;
+}
+
+.community-feed {
+  display: grid !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+}
+
+.community-post-text {
+  overflow-wrap: anywhere !important;
+  white-space: pre-wrap !important;
+}
+
+.community-post-image {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  border-radius: 12px !important;
+}
+
+.community-post-image img,
+.community-image-preview img {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 520px !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+@media (max-width: 700px) {
+  .news-card { padding: 12px !important; }
+  .news-card > img { max-height: 240px !important; }
+  .community-avatar {
+    flex-basis: 38px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+  }
+}
