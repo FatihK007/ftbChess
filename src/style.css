@@ -5048,6 +5048,6 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .room-rematch-panel{display:grid;gap:9px}
 .room-rematch-panel .room-review-dismiss{opacity:.9}
 
-.game-result-flag.mate{color:#f1f3f6;font-weight:950;font-family:Arial,sans-serif;font-size:clamp(16px,2.5vw,25px);text-shadow:0 1px 3px #000,0 0 5px #fff7}
+.game-result-flag.mate{color:#ff465b;font-weight:950;font-family:Arial,sans-serif;font-size:clamp(17px,2.7vw,27px);text-shadow:0 1px 3px #000,0 0 7px #ff304c99}
 .game-result-flag.resigned{color:#ff465b;font-size:clamp(16px,2.5vw,25px);text-shadow:0 0 8px #ff304c99;filter:drop-shadow(0 1px 2px #000b)}
 .game-result-flag.winner{color:#39df83;font-size:clamp(17px,2.7vw,27px);text-shadow:0 0 8px #20d477aa}
