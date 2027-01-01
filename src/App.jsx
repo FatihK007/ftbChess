@@ -325,7 +325,7 @@ function OnlineLobbyBoard({user}){
   const pieceStyle=(typeof user?.equipped?.pieces==="string"?"pieces-black-"+user.equipped.pieces.replace(/^pieces-/,""):"")
     +" "+(user?.equipped?.pieces?.white?"pieces-white-"+user.equipped.pieces.white.replace(/^pieces-/,""):"")
     +" "+(user?.equipped?.pieces?.black?"pieces-black-"+user.equipped.pieces.black.replace(/^pieces-/,""):"");
-  const boardClass="lobby-board chessboard "+(user?.equipped?.board||"")+" "+pieceStyle;
+  const boardClass="lobby-board chessboard ftb-unified-board "+(user?.equipped?.board||"")+" "+pieceStyle;
   const cells=Array.from({length:64},(_,index)=>{
     const row=Math.floor(index/8),col=index%8;
     const type=row===0?back[col]:row===1?"p":row===6?"p":row===7?back[col]:null;
