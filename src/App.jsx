@@ -1072,7 +1072,7 @@ function App() {
       </div>}
       {items.length>0&&<div className="review-eval-graph">
         <div className="review-graph-title"><b>Değerlendirme grafiği</b><small>Beyaz açısından · centipawn</small></div>
-        <div className="review-graph-track">{items.map((item,index)=>{const score=Math.max(-800,Math.min(800,Number(item.scoreWhiteAfter)||0));const height=Math.max(4,Math.min(100,50+score/16));return <button type="button" key={item.ply||index} title={`${item.ply}. hamle · ${item.label} · ${score} cp`} className={`review-graph-bar ${gradeClass(item.label)} ${replayPly===item.ply?"active":""}`} style={{height:height+"%"}} onClick={()=>setReplayStep(replayMatch,item.ply-1)}/>;})}</div>
+        <div className="review-graph-track">{items.map((item,index)=>{const score=Math.max(-800,Math.min(800,Number(item.scoreWhiteAfter)||0));const height=Math.max(4,Math.min(100,50+score/16));return <button type="button" key={item.ply||index} title={`${item.ply}. hamle · ${item.label} · ${score} cp`} className={`review-graph-bar ${gradeClass(item.label)} ${replayPly===item.ply?"active":""}`} style={{height:height+"%"}} onClick={()=>setReplayStep(replayMatch,item.ply)}/>;})}</div>
         <div className="review-graph-axis"><span>Siyah avantajlı</span><span>Eşit</span><span>Beyaz avantajlı</span></div>
       </div>}
       {selectedGrade&&<div className="review-selected-move">
