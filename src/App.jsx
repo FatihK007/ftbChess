@@ -2860,10 +2860,21 @@ function App() {
     const reviewGrade=replayReviewActive&&replayPly<(replayMatch?.moves||[]).length?reviewItems[replayPly]:null;
     const playedReviewGrade=replayReviewActive&&replayPly>0?reviewItems[replayPly-1]:null;
     let reviewBadgeSquare=null;
+    let reviewPlayedMove=null;
     if(playedReviewGrade&&replayMatch?.moves?.length){
-      try{const replayPosition=new Chess();for(let index=0;index<replayPly;index++){const played=replayPosition.move(replayMatch.moves[index]);if(index===replayPly-1)reviewBadgeSquare=played?.to||null;}}catch{reviewBadgeSquare=null;}
+      try{
+        const replayPosition=new Chess();
+        for(let index=0;index<replayPly;index++){
+          const played=replayPosition.move(replayMatch.moves[index]);
+          if(index===replayPly-1&&played){
+            reviewBadgeSquare=played.to;
+            reviewPlayedMove={from:played.from,to:played.to};
+          }
+        }
+      }catch{reviewBadgeSquare=null;reviewPlayedMove=null;}
     }
-    const reviewBestMove=reviewGrade?.bestMoveUci&&reviewGrade.bestMoveUci.length>=4?{from:reviewGrade.bestMoveUci.slice(0,2),to:reviewGrade.bestMoveUci.slice(2,4)}:null;
+    // The board arrow marks the selected, already-played move, never the next ply's engine suggestion.
+    const reviewBestMove=reviewPlayedMove;
     const promotionVisual=promotionRequest?(()=>{
       const file=promotionRequest.to.charCodeAt(0)-97;
       return {col:blackPerspective?7-file:file};
