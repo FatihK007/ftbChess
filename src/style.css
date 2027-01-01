@@ -7412,3 +7412,94 @@ body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-l
     min-height: 38px !important;
   }
 }
+
+
+/* 2027-01-01: one dependable touch-scroll surface for every ftbChess section.
+   The main content scrolls; the sidebar remains fixed. Older page-specific
+   viewport locks are intentionally neutralized below. */
+html, body, #root {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+body {
+  position: relative !important;
+  overscroll-behavior: none !important;
+}
+.app-shell {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+.app-shell > .sidebar {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  min-height: 0 !important;
+}
+.app-shell > .sidebar nav {
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+.app-shell > main.main-content {
+  display: block !important;
+  position: relative !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+  scrollbar-gutter: stable;
+  box-sizing: border-box !important;
+}
+.app-shell > main.main-content > .page {
+  display: block !important;
+  flex: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+/* Keep long workspaces in the same scroll surface instead of clipping them. */
+html body:has(.online-lobby-page) .app-shell > main.main-content,
+html body:has(.room-game-layout) .app-shell > main.main-content,
+html body:has(.game-layout-modern) .app-shell > main.main-content {
+  display: block !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+html body:has(.online-lobby-page) .app-shell > main.main-content > .online-lobby-page,
+html body:has(.room-game-layout) .app-shell > main.main-content > .page,
+html body:has(.game-layout-modern) .app-shell > main.main-content > .page {
+  display: block !important;
+  flex: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html body:has(.online-lobby-page) .online-lobby-page,
+html body:has(.room-game-layout) .room-game-layout,
+html body:has(.game-layout-modern) .game-layout-modern {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
