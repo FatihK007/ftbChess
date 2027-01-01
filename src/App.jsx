@@ -2907,15 +2907,16 @@ function App() {
         }else clickSquare(sq);
       }} onContextMenu={e=>{if(page==="room")e.preventDefault();}} onMouseDown={e=>{if(page==="room"&&e.button===2){e.preventDefault();roomPlanDragRef.current=sq;}}} onMouseUp={e=>{if(page==="room"&&e.button===2&&roomPlanDragRef.current){e.preventDefault();const from=roomPlanDragRef.current;roomPlanDragRef.current=null;if(from!==sq)setRoomPlanArrows(items=>[...items,{from,to:sq,id:Date.now()+Math.random()}]);}}} aria-label={sq}>
         {p&&!(pieceFlight&&(pieceFlight.from===sq||pieceFlight.to===sq))&&<ChessPiece code={p.color+p.type} className={p.color==="w"?"white-piece":"black-piece"}/>}
-        {page==="room"&&room?.status==="finished"&&p?.type==="k"&&(()=>{
-          const winnerColor=room.result==="white"?"w":room.result==="black"?"b":null;
+        {(page==="room"&&room?.status==="finished"||page==="game"||page==="local")&&p?.type==="k"&&(()=>{
+          const isRoom=page==="room";
+          const isCheckmate=isRoom?displayGame.isCheckmate():game.isCheckmate();
+          const isDraw=isRoom?room.result==="draw":game.isDraw();
+          const winnerColor=isRoom?(room.result==="white"?"w":room.result==="black"?"b":null):(isCheckmate?(game.turn()==="w"?"b":"w"):null);
           const loserColor=winnerColor?(winnerColor==="w"?"b":"w"):null;
-          const finishReason=String(room.finishReason||room.endReason||room.termination||room.reason||room.resultReason||room.endedBy||"").toLowerCase();
-          let isCheckmate=finishReason.includes("mate")||finishReason.includes("check");
-          try{isCheckmate=isCheckmate||displayGame.isCheckmate();}catch{}
-          const isResignation=finishReason.includes("resign")||finishReason.includes("terk")||finishReason.includes("forfeit")||finishReason.includes("abandon");
-          const resignedColor=room.resignedColor==="white"?"w":room.resignedColor==="black"?"b":room.resignedByColor==="white"?"w":room.resignedByColor==="black"?"b":room.resignedByColor||(room.resignedBy?(room.resignedBy===room.host?.id?"w":room.resignedBy===room.guest?.id?"b":null):null)||loserColor;
-          const marker=room.result==="draw"?"½":isCheckmate&&p.color===loserColor?"#":isResignation&&p.color===resignedColor?"🚩":winnerColor&&p.color===winnerColor?"♛":null;
+          const finishReason=String(room?.finishReason||room?.endReason||room?.termination||room?.reason||room?.resultReason||room?.endedBy||"").toLowerCase();
+          const isResignation=isRoom&&(finishReason.includes("resign")||finishReason.includes("terk")||finishReason.includes("forfeit")||finishReason.includes("abandon"));
+          const resignedColor=room?.resignedColor==="white"?"w":room?.resignedColor==="black"?"b":room?.resignedByColor==="white"?"w":room?.resignedByColor==="black"?"b":room?.resignedByColor||(room?.resignedBy?(room.resignedBy===room.host?.id?"w":room.resignedBy===room.guest?.id?"b":null):null)||loserColor;
+          const marker=isDraw?"½":isCheckmate&&p.color===(isRoom?loserColor:game.turn())?"#":isResignation&&p.color===resignedColor?"🚩":winnerColor&&p.color===winnerColor?"♛":null;
           if(!marker)return null;
           const markerClass=marker==="½"?"draw":marker==="#"?"mate":marker==="🚩"?"resigned":"winner";
           const label=marker==="½"?"Beraberlik":marker==="#"?"Şah mat":marker==="🚩"?"Maçı terk etti":"Kazanan";
