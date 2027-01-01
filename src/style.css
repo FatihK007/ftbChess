@@ -6596,7 +6596,7 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 
   body:has(.room-game-layout) .room-game-layout {
     --ftb-room-info-width: clamp(230px, 34vw, 350px);
-    --ftb-room-board-fit: min(560px, calc(100dvh - 230px));
+    --ftb-room-board-fit: min(600px, calc(100dvh - 210px));
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) var(--ftb-room-info-width) !important;
     grid-template-rows: minmax(0, 1fr) !important;
