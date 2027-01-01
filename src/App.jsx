@@ -2915,7 +2915,7 @@ function App() {
           let isCheckmate=finishReason.includes("mate")||finishReason.includes("check");
           try{isCheckmate=isCheckmate||displayGame.isCheckmate();}catch{}
           const isResignation=finishReason.includes("resign")||finishReason.includes("terk")||finishReason.includes("forfeit")||finishReason.includes("abandon");
-          const resignedColor=room.resignedColor==="white"?"w":room.resignedColor==="black"?"b":room.resignedByColor==="white"?"w":room.resignedByColor==="black"?"b":room.resignedByColor||loserColor;
+          const resignedColor=room.resignedColor==="white"?"w":room.resignedColor==="black"?"b":room.resignedByColor==="white"?"w":room.resignedByColor==="black"?"b":room.resignedByColor||(room.resignedBy?(room.resignedBy===room.host?.id?"w":room.resignedBy===room.guest?.id?"b":null):null)||loserColor;
           const marker=isCheckmate&&p.color===loserColor?"#":isResignation&&p.color===resignedColor?"⚑":winnerColor&&p.color===winnerColor?"♛":null;
           if(!marker)return null;
           const markerClass=marker==="#"?"mate":marker==="⚑"?"resigned":"winner";
