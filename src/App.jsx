@@ -317,7 +317,10 @@ function renderAvatarFrame(frameId){
 function ChessPiece({code,className=""}){
   const pieceCode=String(code||"wp").toLowerCase();
   const label=({k:"Şah",q:"Vezir",r:"Kale",b:"Fil",n:"At",p:"Piyon"})[pieceCode[1]]||"Satranç taşı";
-  return <img className={"chess-piece-svg "+className} src={"https://raw.githubusercontent.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces/main/chess/"+pieceCode+".svg"} alt={(pieceCode[0]==="w"?"Beyaz ":"Siyah ")+label} draggable="false" loading="eager"/>;
+  const glyph=({wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"})[pieceCode]||"♟";
+  const [imageFailed,setImageFailed]=useState(false);
+  if(imageFailed)return <span className={"chess-piece-svg chess-piece-fallback "+className} role="img" aria-label={(pieceCode[0]==="w"?"Beyaz ":"Siyah ")+label}>{glyph}</span>;
+  return <img className={"chess-piece-svg "+className} src={"https://raw.githubusercontent.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces/main/chess/"+pieceCode+".svg"} alt={(pieceCode[0]==="w"?"Beyaz ":"Siyah ")+label} draggable="false" loading="eager" onError={()=>setImageFailed(true)}/>;
 }
 function OnlineLobbyBoard({user}){
   const files="abcdefgh";
