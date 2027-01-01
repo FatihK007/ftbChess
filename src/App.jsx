@@ -1120,7 +1120,6 @@ function App() {
     setReplayAutoPlay(false);
     setShowFinishedReviewPrompt(true);
     // Keep the finished board visible; let the player choose whether to start Game Review.
-    if(room.matchId&&token&&navigator.onLine!==false)showHistory(matchId);
   },[page,room?.status,room?.matchId,room?.code,room?.moves,token,user?.id]);
   function evaluationForWhite(fen,info){
     if(!info) return null;
