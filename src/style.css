@@ -5114,10 +5114,10 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
-/* Keep both online and offline boards comfortably inside the visible screen. */
+/* Balanced shared board size: larger than compact mode, while staying on-screen. */
 :root{
-  --ftb-shared-board:min(500px,calc(100vw - 248px - 320px - 80px),calc(100dvh - 300px));
-  --ftb-shared-panel:300px;
+  --ftb-shared-board:min(560px,calc(100vw - 248px - 320px - 80px),calc(100dvh - 250px));
+  --ftb-shared-panel:320px;
 }
 .online-lobby-page{
   grid-template-columns:var(--ftb-shared-board) var(--ftb-shared-panel)!important;
@@ -5139,11 +5139,11 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 }
 @media(max-width:1000px){
   :root{
-    --ftb-shared-board:min(500px,calc(100vw - 66px - 36px),calc(100dvh - 280px));
-    --ftb-shared-panel:min(500px,calc(100vw - 66px - 36px));
+    --ftb-shared-board:min(560px,calc(100vw - 66px - 36px),calc(100dvh - 250px));
+    --ftb-shared-panel:min(560px,calc(100vw - 66px - 36px));
   }
   .online-lobby-page{
     grid-template-columns:minmax(0,var(--ftb-shared-board))!important;
-    width:100%!important;max-width:540px!important;
+    width:100%!important;max-width:600px!important;
   }
 }
