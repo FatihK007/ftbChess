@@ -4565,3 +4565,21 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .lobby-live-count{text-align:center;color:#a8aaa2;font-size:10px;margin:18px 12px 0}
 @media(max-width:900px){.online-lobby-page{grid-template-columns:minmax(0,1fr) 300px;gap:16px}.online-lobby-board-column{padding:0}.lobby-start-button{font-size:19px}}
 @media(max-width:700px){.online-lobby-page{grid-template-columns:minmax(0,1fr);gap:16px;margin:4px auto 24px}.online-lobby-board-column{max-width:560px;width:100%;margin:auto}.online-lobby-actions{width:100%;max-width:560px;margin:auto}.lobby-board-wrap{max-width:560px}.lobby-time-select{margin-top:14px}}
+
+/* Keep the lobby board and action panel balanced on tablet and desktop. */
+.online-lobby-page{width:min(100%,1010px);grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:center;margin:12px auto 28px}
+.online-lobby-board-column{width:100%;max-width:570px;margin:0 auto;padding:0 8px}
+.lobby-board-wrap{width:min(100%,520px);max-width:520px;margin:0 auto}
+.lobby-opponent,.lobby-self{min-height:54px}
+.online-lobby-actions{width:100%;max-width:330px;justify-self:center}
+@media(min-width:701px) and (max-width:1100px){
+ .online-lobby-page{width:min(100%,900px);grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+ .lobby-board-wrap{max-width:470px}
+ .online-lobby-actions{max-width:300px}
+}
+@media(max-width:700px){
+ .online-lobby-page{width:100%;grid-template-columns:minmax(0,1fr);gap:14px}
+ .lobby-board-wrap{max-width:min(100%,520px)}
+ .online-lobby-board-column{max-width:560px}
+ .online-lobby-actions{max-width:560px}
+}
