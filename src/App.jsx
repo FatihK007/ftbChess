@@ -315,18 +315,9 @@ function renderAvatarFrame(frameId){
   </svg>;
 }
 function ChessPiece({code,className=""}){
-  const uid=React.useId().replace(/:/g,"");
-  const white=code[0]==="w", type=code[1];
-  const main=white?"#fff8e8":"#263244", mid=white?"#e9d8b5":"#101927", edge=white?"#92764e":"#080d16", shine=white?"#ffffff":"#a9c0dc";
-  const bodyFill="url(#"+uid+"-body)";
-  let shape;
-  if(type==="p") shape=<><path d="M50 10C37 10 31 21 34 32C36 41 43 44 50 44C57 44 64 41 66 32C69 21 63 10 50 10Z" fill={bodyFill} stroke={edge} strokeWidth="2.5"/><path d="M37 48Q50 53 63 48L69 73H31Z" fill={bodyFill} stroke={edge} strokeWidth="2.5"/></>;
-  else if(type==="r") shape=<><path d="M27 17H38V27H45V17H55V27H62V17H73V40L66 46V72H34V46L27 40Z" fill={bodyFill} stroke={edge} strokeWidth="2.7" strokeLinejoin="round"/><path d="M35 45H65M40 51V68M50 51V68M60 51V68" stroke={shine} strokeOpacity=".65" strokeWidth="2"/></>;
-  else if(type==="b") shape=<><path d="M50 9C38 21 31 33 36 45Q40 54 50 57Q60 54 64 45C69 33 62 21 50 9Z" fill={bodyFill} stroke={edge} strokeWidth="2.7"/><path d="M50 13L43 38L55 45" fill="none" stroke={shine} strokeWidth="3" strokeLinecap="round"/><path d="M38 55L31 73H69L62 55" fill={bodyFill} stroke={edge} strokeWidth="2.5"/></>;
-  else if(type==="n") shape=<><path d="M29 71Q25 55 31 42L24 30Q22 25 29 22L42 15L49 23Q59 17 67 27L74 40L66 48L70 71Z" fill={bodyFill} stroke={edge} strokeWidth="2.8" strokeLinejoin="round"/><path d="M30 34Q42 34 47 45Q52 56 66 55L68 70H33Z" fill={mid} stroke={edge} strokeWidth="1.7"/><path d="M47 28L55 32" stroke={shine} strokeWidth="2.5" strokeLinecap="round"/><circle cx="58" cy="27" r="2.6" fill={white?"#49351f":"#f3d28a"}/><path d="M29 40L23 37L28 49" fill="none" stroke={shine} strokeWidth="2.2" strokeLinecap="round"/></>;
-  else if(type==="q") shape=<><path d="M31 25L37 46H63L69 25L76 18L72 52L66 73H34L28 52L24 18Z" fill={bodyFill} stroke={edge} strokeWidth="2.6" strokeLinejoin="round"/><path d="M24 18L21 12L28 9L33 15L38 8L43 15L50 6L57 15L62 8L67 15L73 9L79 12L76 18" fill="none" stroke={edge} strokeWidth="3" strokeLinejoin="round"/><g fill={white?"#b88b3d":"#d9e5f4"}><circle cx="21" cy="12" r="3.2"/><circle cx="38" cy="8" r="3.2"/><circle cx="50" cy="6" r="3.2"/><circle cx="62" cy="8" r="3.2"/><circle cx="79" cy="12" r="3.2"/></g></>;
-  else shape=<><path d="M43 23H57V36L68 44L64 72H36L32 44L43 36Z" fill={bodyFill} stroke={edge} strokeWidth="2.6" strokeLinejoin="round"/><path d="M50 6V27M40 16H60" stroke={edge} strokeWidth="7" strokeLinecap="round"/><path d="M50 6V27M40 16H60" stroke={shine} strokeWidth="3.5" strokeLinecap="round"/><path d="M39 48H61M40 58H60" stroke={shine} strokeOpacity=".7" strokeWidth="2"/></>;
-  return <svg className={"chess-piece-svg "+className} viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id={uid+"-body"} x1="0" y1="0" x2="1" y2="1"><stop stopColor={shine}/><stop offset=".22" stopColor={main}/><stop offset=".72" stopColor={main}/><stop offset="1" stopColor={mid}/></linearGradient></defs><ellipse cx="50" cy="91" rx="28" ry="4.5" fill="#000" opacity=".22"/>{shape}<path d="M23 83Q19 79 24 75L30 71Q35 66 34 59L31 51Q28 44 35 39L41 36L41 30Q34 26 37 20Q40 15 46 19L50 12L54 19Q61 15 64 21Q66 27 59 30L59 37L66 41Q72 46 68 53L65 61Q65 67 72 72L78 76Q81 80 76 84L72 87H28Z" fill={bodyFill} stroke={edge} strokeWidth="2.3" strokeLinejoin="round" opacity={type==="p"||type==="r"||type==="b"||type==="n"||type==="q"?"0":"1"}/><path d="M29 77Q50 82 71 77M35 69Q50 73 65 69" fill="none" stroke={shine} strokeOpacity=".65" strokeWidth="2" strokeLinecap="round"/></svg>;
+  const pieceCode=String(code||"wp").toLowerCase();
+  const label=({k:"Şah",q:"Vezir",r:"Kale",b:"Fil",n:"At",p:"Piyon"})[pieceCode[1]]||"Satranç taşı";
+  return <img className={"chess-piece-svg "+className} src={"/pieces/"+pieceCode+".svg"} alt={(pieceCode[0]==="w"?"Beyaz ":"Siyah ")+label} draggable="false" loading="eager"/>;
 }
 
 const squareNames = "abcdefgh";
