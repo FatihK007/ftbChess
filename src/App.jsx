@@ -319,6 +319,18 @@ function ChessPiece({code,className=""}){
   const label=({k:"Şah",q:"Vezir",r:"Kale",b:"Fil",n:"At",p:"Piyon"})[pieceCode[1]]||"Satranç taşı";
   return <img className={"chess-piece-svg "+className} src={"https://raw.githubusercontent.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces/main/chess/"+pieceCode+".svg"} alt={(pieceCode[0]==="w"?"Beyaz ":"Siyah ")+label} draggable="false" loading="eager"/>;
 }
+function OnlineLobbyBoard(){
+  const files="abcdefgh";
+  const back=["r","n","b","q","k","b","n","r"];
+  const cells=Array.from({length:64},(_,index)=>{
+    const row=Math.floor(index/8),col=index%8;
+    const type=row===0?back[col]:row===1?"p":row===6?"p":row===7?back[col]:null;
+    const color=row<2?"b":row>5?"w":null;
+    return {row,col,type,color};
+  });
+  return <div className="lobby-board-wrap"><div className="lobby-board" aria-label="Başlangıç satranç konumu">{cells.map(({row,col,type,color})=><div key={row+"-"+col} className={"lobby-square "+((row+col)%2===0?"lobby-light":"lobby-dark")}>{col===0&&<small className="lobby-rank">{8-row}</small>}{row===7&&<small className="lobby-file">{files[col]}</small>}{type&&<ChessPiece code={color+type} className={color==="w"?"white-piece":"black-piece"}/>}</div>)}</div></div>;
+}
+
 
 const squareNames = "abcdefgh";
 const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
@@ -3223,7 +3235,24 @@ function App() {
           <div className="auth-footnote"><span>🔒</span> Şifren güvenli biçimde şifrelenerek saklanır.</div>
         </section>
       </main>}
-      {page==="online"&&<div className="center-page"><div className="panel online-panel"><span className="eyebrow">ÇOK OYUNCULU</span><h2>Rakibini bul.</h2><p>Yeni bir oda aç, açık odaları keşfet veya arkadaşının gönderdiği kodla katıl.</p><div className="time-control-picker"><b>Maç süresi · Her oyuncu</b><div className="time-control-options">{[5,10,15,20].map(minutes=><button type="button" key={minutes} className={roomTimeControl===minutes?"time-control-option selected":"time-control-option"} onClick={()=>setRoomTimeControl(minutes)}>{minutes} dk</button>)}</div></div><button className="primary full" onClick={createRoom}>＋ {roomTimeControl} dakikalık oda oluştur</button><button className="secondary full" onClick={findRoomAutomatically} disabled={autoMatchLoading}>{autoMatchLoading?"Rakip aranıyor…":"♟ Otomatik rakip bul"}</button><div className="or"><span>ODA BUL</span></div><div className="open-rooms-head"><b>Açık odalar</b><button className="secondary refresh-rooms" onClick={()=>loadPublicRooms()} disabled={roomsLoading}>{roomsLoading?"Yükleniyor…":"↻ Yenile"}</button></div><div className="open-room-list">{!publicRooms.length?<p className="muted room-empty">{roomsLoading?"Açık odalar aranıyor…":"Şu anda katılabileceğin açık oda yok."}</p>:publicRooms.map(item=><div className="open-room-item" key={item.code}><div className="open-room-meta"><b>{item.host.username}</b><small>{item.code} · {item.timeControlMinutes||10} dk · Bekliyor</small></div><button className="primary join-open-room" onClick={()=>joinRoomByCode(item.code)}>Katıl</button></div>)}</div><div className="or"><span>KODLA KATIL</span></div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button><div className="info-line">● Açık odalar otomatik olarak 8 saniyede bir yenilenir.</div></div></div>}
+      {page==="online"&&<div className="online-lobby-page">
+        <section className="online-lobby-board-column">
+          <div className="lobby-opponent"><div className="lobby-avatar">♟</div><div><b>Rakip</b><small>Rakip aramaya hazır</small></div><span className="lobby-rating">— ELO</span></div>
+          <OnlineLobbyBoard/>
+          <div className="lobby-self"><div className="lobby-avatar self">♙</div><div><b>{user?.username||"Misafir"}</b><small>{user?.rating||400} ELO</small></div><span className="lobby-clock">10:00</span></div>
+        </section>
+        <aside className="online-lobby-actions">
+          <div className="lobby-tabs"><span className="active">✚ <small>Yeni Oyun</small></span><span>▦ <small>Oyunlar</small></span><span>♟ <small>Oyuncular</small></span></div>
+          <div className="lobby-time-select"><span>◴</span><select aria-label="Maç süresi" value={roomTimeControl} onChange={e=>setRoomTimeControl(Number(e.target.value))}>{[5,10,15,20].map(minutes=><option key={minutes} value={minutes}>{minutes} dk (Hızlı)</option>)}</select><span>⌄</span></div>
+          <button className="lobby-start-button" onClick={createRoom}>Oyunu Başlatın</button>
+          <button className="lobby-action-button" onClick={()=>setRoomTimeControl(10)}><span>⚙️</span> Özelleştirilmiş<br/>Meydan Okuma</button>
+          <button className="lobby-action-button" onClick={()=>setPage("friends")}><span>🤝</span> Bir Arkadaşa Karşı<br/>Oyna</button>
+          <button className="lobby-action-button" onClick={()=>setPage("tournaments")}><span>🏅</span> Turnuvalar</button>
+          <button className="lobby-find-button" onClick={findRoomAutomatically} disabled={autoMatchLoading}>{autoMatchLoading?"Rakip aranıyor…":"♟ Otomatik rakip bul"}</button>
+          <div className="lobby-room-tools"><div className="open-rooms-head"><b>Açık odalar</b><button className="secondary refresh-rooms" onClick={()=>loadPublicRooms()} disabled={roomsLoading}>{roomsLoading?"Yükleniyor…":"↻ Yenile"}</button></div><div className="open-room-list">{!publicRooms.length?<p className="muted room-empty">{roomsLoading?"Açık odalar aranıyor…":"Şu anda katılabileceğin açık oda yok."}</p>:publicRooms.map(item=><div className="open-room-item" key={item.code}><div className="open-room-meta"><b>{item.host.username}</b><small>{item.code} · {item.timeControlMinutes||10} dk · Bekliyor</small></div><button className="primary join-open-room" onClick={()=>joinRoomByCode(item.code)}>Katıl</button></div>)}</div><label>Oda kodu<input placeholder="FTB-12345" value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())}/></label><button className="secondary full" onClick={joinRoom}>Odaya katıl →</button></div>
+          <div className="lobby-live-count">● ŞU ANDA ftbChess'te çevrimiçi oyunlar</div>
+        </aside>
+      </div>}
       {page==="room"&&<div className="game-layout room-game-layout">
         <div className="board-panel room-board-panel">
           <div className="room-player-strip room-opponent-strip">{renderRoomPlayer(room?.host?.username===user?.username?room?.guest:room?.host,room?.host?.username===user?.username?"♚ Siyah":"♔ Beyaz","🧸")}<div className={room?.fen&&new Chess(room.fen).turn()===(room?.host?.username===user?.username?"b":"w")&&room?.status==="playing"?"room-clock active":"room-clock"}><strong>{formatClock(roomTimeRemaining(room?.host?.username===user?.username?"black":"white"))}</strong></div></div>
