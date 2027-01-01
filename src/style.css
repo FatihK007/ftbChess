@@ -7509,3 +7509,49 @@ html body:has(.online-lobby-page) .sidebar .user-info small {
   user-select: none !important;
   pointer-events: none !important;
 }
+
+
+
+/* Market equipment must win over the unified-board default square colors. */
+/* The unified board skin sets square backgrounds with !important. These
+   category-specific rules are intentionally later and equally important. */
+.chessboard.theme-wood .square.light,
+.lobby-board.theme-wood .square.light{background:#ead1a4!important;background-image:repeating-linear-gradient(4deg,transparent 0 7px,#a8784930 8px,#fff4d520 10px,transparent 14px),linear-gradient(135deg,#f2dfba,#c99a63)!important}
+.chessboard.theme-wood .square.dark,
+.lobby-board.theme-wood .square.dark{background:#80512f!important;background-image:repeating-linear-gradient(3deg,transparent 0 6px,#f1c18c20 7px,#27170d30 9px,transparent 13px),linear-gradient(135deg,#a16b40,#60391f)!important}
+.chessboard.theme-neon .square.light,.lobby-board.theme-neon .square.light{background:linear-gradient(135deg,#ffe3fb 0%,#ff9ce9 48%,#d77aff 100%)!important}
+.chessboard.theme-neon .square.dark,.lobby-board.theme-neon .square.dark{background:linear-gradient(135deg,#35105d 0%,#17102f 55%,#071c38 100%)!important}
+.chessboard.theme-marble .square.light,.lobby-board.theme-marble .square.light{background:repeating-linear-gradient(145deg,transparent 0 13px,#9ca6b222 14px,transparent 16px),linear-gradient(135deg,#fff,#d6dce2)!important}
+.chessboard.theme-marble .square.dark,.lobby-board.theme-marble .square.dark{background:repeating-linear-gradient(145deg,transparent 0 15px,#ffffff19 16px,transparent 18px),linear-gradient(135deg,#8b96a4,#4f5b6b)!important}
+.chessboard.theme-sunset .square.light,.lobby-board.theme-sunset .square.light{background:linear-gradient(135deg,#ffe0b4,#eaa06f)!important}
+.chessboard.theme-sunset .square.dark,.lobby-board.theme-sunset .square.dark{background:linear-gradient(135deg,#a64d4c,#63364f)!important}
+.chessboard.theme-emerald .square.light,.lobby-board.theme-emerald .square.light{background:linear-gradient(135deg,#e1f2ce,#a9d19f)!important}
+.chessboard.theme-emerald .square.dark,.lobby-board.theme-emerald .square.dark{background:linear-gradient(135deg,#4c986b,#20543f)!important}
+.chessboard.theme-arctic .square.light,.lobby-board.theme-arctic .square.light{background:linear-gradient(135deg,#fff,#c7eafa)!important}
+.chessboard.theme-arctic .square.dark,.lobby-board.theme-arctic .square.dark{background:linear-gradient(135deg,#8ac5df,#416f9a)!important}
+.chessboard.theme-ocean .square.light,.lobby-board.theme-ocean .square.light{background:linear-gradient(135deg,#d8f5ff,#83c8df)!important}
+.chessboard.theme-ocean .square.dark,.lobby-board.theme-ocean .square.dark{background:linear-gradient(135deg,#247b9d,#123e65)!important}
+.chessboard.theme-rose .square.light,.lobby-board.theme-rose .square.light{background:linear-gradient(135deg,#ffe5ed,#e8aabd)!important}
+.chessboard.theme-rose .square.dark,.lobby-board.theme-rose .square.dark{background:linear-gradient(135deg,#a94f72,#632d50)!important}
+
+/* Pieces are external SVG images, so color/text-shadow do not recolor them.
+   Apply visible image filters for each equipped set on both board types. */
+.chessboard.pieces-white-crystal .white-piece{filter:brightness(1.18) saturate(.62) sepia(.12) hue-rotate(145deg) drop-shadow(0 0 6px #7ceaff)!important}
+.chessboard.pieces-black-crystal .black-piece{filter:brightness(.78) saturate(1.65) hue-rotate(155deg) drop-shadow(0 0 7px #7ceaff)!important}
+.chessboard.pieces-white-royal .white-piece{filter:sepia(.62) saturate(1.45) brightness(1.08) hue-rotate(350deg) drop-shadow(0 0 5px #e7bd5d)!important}
+.chessboard.pieces-black-royal .black-piece{filter:sepia(.82) saturate(1.6) brightness(.72) hue-rotate(350deg) drop-shadow(0 0 6px #e0a83f)!important}
+.chessboard.pieces-white-obsidian .white-piece{filter:grayscale(.42) brightness(.88) contrast(1.2) drop-shadow(0 0 6px #a9c2e6)!important}
+.chessboard.pieces-black-obsidian .black-piece{filter:grayscale(.7) brightness(.48) contrast(1.45) drop-shadow(0 0 6px #8da2c2)!important}
+.chessboard.pieces-white-silver .white-piece{filter:grayscale(.7) brightness(1.24) contrast(.94) drop-shadow(0 0 6px #dceeff)!important}
+.chessboard.pieces-black-silver .black-piece{filter:grayscale(.8) brightness(.82) contrast(1.2) drop-shadow(0 0 5px #c9d8ea)!important}
+.chessboard.pieces-white-amethyst .white-piece{filter:sepia(.45) saturate(1.65) hue-rotate(225deg) brightness(1.12) drop-shadow(0 0 6px #d5a5ff)!important}
+.chessboard.pieces-black-amethyst .black-piece{filter:sepia(.65) saturate(1.8) hue-rotate(225deg) brightness(.7) drop-shadow(0 0 6px #d5a5ff)!important}
+.chessboard.pieces-white-wood .white-piece{filter:sepia(.62) saturate(1.55) hue-rotate(350deg) brightness(1.02) drop-shadow(0 0 4px #d7a56a)!important}
+.chessboard.pieces-black-wood .black-piece{filter:sepia(.78) saturate(1.65) hue-rotate(350deg) brightness(.62) drop-shadow(0 0 5px #c18b50)!important}
+.chessboard.pieces-white-duo-aurora .white-piece{filter:brightness(1.2) saturate(.75) hue-rotate(150deg) drop-shadow(0 0 7px #8ef5ff)!important}
+.chessboard.pieces-black-duo-aurora .black-piece{filter:brightness(.62) saturate(1.5) hue-rotate(190deg) drop-shadow(0 0 7px #8ef5ff)!important}
+.chessboard.pieces-white-duo-royal .white-piece{filter:sepia(.58) saturate(1.5) brightness(1.1) drop-shadow(0 0 6px #ffe08a)!important}
+.chessboard.pieces-black-duo-royal .black-piece{filter:sepia(.6) saturate(1.7) hue-rotate(225deg) brightness(.68) drop-shadow(0 0 6px #ffe08a)!important}
+.chessboard.pieces-white-duo-ember .white-piece{filter:sepia(.52) saturate(1.7) hue-rotate(335deg) brightness(1.12) drop-shadow(0 0 6px #ffad7d)!important}
+.chessboard.pieces-black-duo-ember .black-piece{filter:sepia(.7) saturate(1.8) hue-rotate(305deg) brightness(.68) drop-shadow(0 0 6px #ffad7d)!important}
+
