@@ -4521,3 +4521,10 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .chessboard.pieces-black-duo-royal .black-piece{color:#3c234f;-webkit-text-stroke:1.2px #ffe08a;text-shadow:0 2px 2px #0008,0 0 6px #ffe08a}
 .chessboard.pieces-white-duo-ember .white-piece{color:#ffe0c2;-webkit-text-stroke:1.2px #9a3f22;text-shadow:0 2px 2px #0008,0 0 6px #9a3f22}
 .chessboard.pieces-black-duo-ember .black-piece{color:#482039;-webkit-text-stroke:1.2px #ffad7d;text-shadow:0 2px 2px #0008,0 0 6px #ffad7d}
+
+
+/* Original premium vector Staunton pieces. */
+.chess-piece-svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;overflow:visible;filter:drop-shadow(0 2px 1.5px #0007);pointer-events:none}
+.square .chess-piece-svg{width:88%;height:92%;z-index:1;align-self:center;justify-self:center}
+.piece-flight .chess-piece-svg{width:100%;height:100%;filter:drop-shadow(0 4px 3px #0009)}
+.promotion-board-picker>button .chess-piece-svg{width:76%;height:76%;min-height:0}
