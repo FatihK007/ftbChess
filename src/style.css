@@ -6028,3 +6028,48 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 @media (orientation:landscape) and (min-width:900px) and (max-height:800px) {
   :root { --ftb-chesscom-board:min(500px,calc(100dvh - 250px),calc(100vw - 248px - 350px - 100px)); }
 }
+
+
+/* Fix online lobby clipping: reserve real space for both player strips and the board. */
+@media (orientation: landscape) and (min-width: 900px) {
+  body:has(.online-lobby-page) .main-content {
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body:has(.online-lobby-page) .main-content > .page {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-top: 12px !important;
+    padding-bottom: 24px !important;
+  }
+  body:has(.online-lobby-page) .online-lobby-page {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    align-items: center !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  body:has(.online-lobby-page) .online-lobby-board-column {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+  body:has(.online-lobby-page) .online-lobby-board-column .lobby-opponent,
+  body:has(.online-lobby-page) .online-lobby-board-column .lobby-self {
+    display: flex !important;
+    flex: 0 0 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    overflow: visible !important;
+  }
+}
