@@ -5032,3 +5032,18 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     height:auto!important;min-height:420px!important;max-height:none!important;
   }
 }
+
+.game-result-flag{
+ position:absolute;z-index:8;top:2px;right:2px;
+ width:clamp(17px,2.6vw,27px);height:clamp(17px,2.6vw,27px);
+ display:grid;place-items:center;border-radius:5px;
+ font-size:clamp(15px,2.2vw,23px);line-height:1;
+ filter:drop-shadow(0 1px 2px #0009);
+ pointer-events:none;
+}
+.game-result-flag.winner{color:#20d477;text-shadow:0 0 8px #20d47788}
+.game-result-flag.loser{color:#ff4e5d;text-shadow:0 0 8px #ff4e5d88}
+.game-result-flag.draw{color:#e5bd55}
+.room-board-panel .square{position:relative}
+.room-rematch-panel{display:grid;gap:9px}
+.room-rematch-panel .room-review-dismiss{opacity:.9}
