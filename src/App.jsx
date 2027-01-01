@@ -675,7 +675,8 @@ function App() {
     setReplayMatch(entry);
     setReplayPly(0);
     setAnalysisState({matchId:entry.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});
-    setPage("history");
+    if(page==="game")setShowFinishedReviewPrompt(true);
+    else setPage("history");
     if(token&&navigator.onLine!==false)syncPendingPracticeMatches();
   },[page,board,moves,game,selectedBot,user,token]);
   function formatChessMove(notation){
@@ -3319,7 +3320,8 @@ function App() {
         <aside className="panel game-info game-info-modern">
           
           {renderMoveHistory()}
-          {page==="game"&&coachPanel()}
+          {page==="game"&&game.isGameOver()&&showFinishedReviewPrompt&&<div className="game-review-finish-prompt"><div><span className="eyebrow">MAÇ TAMAMLANDI</span><h3>Maçını analiz etmek ister misin?</h3><p>Stockfish ile hamle doğruluğunu, hatalarını ve kaçan fırsatları inceleyebilirsin.</p></div><div className="game-review-finish-actions"><button className="primary" onClick={()=>{setShowFinishedReviewPrompt(false);setPage("history");}}>♟ Maçı analiz et</button><button className="secondary" onClick={()=>setShowFinishedReviewPrompt(false)}>Şimdi değil</button></div></div>}
+          {page==="game"&&!game.isGameOver()&&coachPanel()}
           {page==="local"&&<div className="local-game-note"><b>Çevrimdışı 1v1</b><small>Maç bittikten sonra Game Review bölümünde tüm hamleleri Stockfish ile inceleyebilirsin.</small></div>}
           <button className="secondary full" onClick={()=>{cancelStockfishSearch();setBoard(new Chess().fen());setMoves([]);}}>Oyunu sıfırla</button>
           <small className="engine-status-line">Stockfish 19 · {engineStatus==="ready"?"Motor hazır":engineStatus==="thinking"?"Hamle değerlendiriliyor…":engineStatus==="loading"?"Motor yükleniyor…":"Motor hatası"}.</small>
