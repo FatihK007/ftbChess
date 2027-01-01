@@ -5070,3 +5070,45 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .game-result-flag.winner{color:#20d477!important;font-size:clamp(17px,2.6vw,25px)!important}
 .game-result-flag.draw{color:#e5bd55!important;font-size:clamp(16px,2.4vw,24px)!important}
 
+
+
+/* Match the online lobby board to the offline/computer board dimensions. */
+:root{
+  --ftb-shared-board:min(620px,calc(100vw - 248px - 320px - 80px));
+  --ftb-shared-panel:320px;
+}
+.online-lobby-page{
+  grid-template-columns:var(--ftb-shared-board) var(--ftb-shared-panel)!important;
+  width:min(100%,calc(var(--ftb-shared-board) + var(--ftb-shared-panel) + 42px))!important;
+  gap:24px!important;
+}
+.online-lobby-board-column .lobby-board-wrap,
+.online-lobby-board-column .chessboard{
+  width:var(--ftb-shared-board)!important;
+  max-width:var(--ftb-shared-board)!important;
+}
+.game-layout-modern .game-board-modern .board-with-evaluation{
+  width:calc(var(--ftb-shared-board) + 18px)!important;
+  max-width:calc(var(--ftb-shared-board) + 18px)!important;
+}
+.game-layout-modern .game-board-modern .board-with-evaluation .board-and-score,
+.game-layout-modern .game-board-modern .board-with-evaluation .chessboard{
+  width:var(--ftb-shared-board)!important;
+  max-width:var(--ftb-shared-board)!important;
+}
+@media(max-width:1000px){
+  :root{--ftb-shared-board:min(620px,calc(100vw - 66px - 36px));--ftb-shared-panel:min(620px,calc(100vw - 66px - 36px))}
+  .online-lobby-page{
+    grid-template-columns:minmax(0,var(--ftb-shared-board))!important;
+    width:100%!important;max-width:660px!important;
+  }
+  .online-lobby-board-column .lobby-board-wrap,
+  .online-lobby-board-column .chessboard,
+  .game-layout-modern .game-board-modern .board-with-evaluation .board-and-score,
+  .game-layout-modern .game-board-modern .board-with-evaluation .chessboard{
+    width:var(--ftb-shared-board)!important;max-width:var(--ftb-shared-board)!important;
+  }
+  .game-layout-modern .game-board-modern .board-with-evaluation{
+    width:calc(var(--ftb-shared-board) + 18px)!important;max-width:calc(var(--ftb-shared-board) + 18px)!important;
+  }
+}
