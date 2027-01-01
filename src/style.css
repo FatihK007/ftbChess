@@ -5582,3 +5582,108 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     overflow-y:auto!important;
   }
 }
+
+/* 2027 responsive chess workspace fix — keep lobby and live board inside the viewport. */
+@media (orientation: landscape) and (min-width: 900px) and (max-height: 1100px) {
+  :root {
+    --ftb-responsive-board: min(500px, calc(100vw - 232px - 350px - 100px), calc(100dvh - 230px));
+    --ftb-responsive-panel: 350px;
+  }
+
+  .online-lobby-page {
+    display: grid !important;
+    grid-template-columns: minmax(0, var(--ftb-responsive-board)) var(--ftb-responsive-panel) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 22px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .online-lobby-board-column {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: var(--ftb-responsive-board) !important;
+    padding: 0 !important;
+  }
+  .online-lobby-board-column .lobby-board-wrap,
+  .online-lobby-board-column .lobby-board,
+  .online-lobby-board-column .chessboard {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  .online-lobby-actions {
+    width: var(--ftb-responsive-panel) !important;
+    min-width: 0 !important;
+    max-width: var(--ftb-responsive-panel) !important;
+    max-height: calc(100dvh - 110px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+
+  .room-game-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, calc(var(--ftb-responsive-board) + 18px)) minmax(0, var(--ftb-responsive-panel)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 22px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .room-board-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .room-board-panel > .board-with-evaluation {
+    display: flex !important;
+    width: calc(var(--ftb-responsive-board) + 18px) !important;
+    min-width: 0 !important;
+    max-width: calc(var(--ftb-responsive-board) + 18px) !important;
+    flex: 0 1 auto !important;
+  }
+  .room-board-panel .board-and-score,
+  .room-board-panel .board-with-evaluation .chessboard {
+    width: var(--ftb-responsive-board) !important;
+    min-width: 0 !important;
+    max-width: var(--ftb-responsive-board) !important;
+    flex: 0 1 var(--ftb-responsive-board) !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  .room-board-panel .board-with-evaluation .chessboard {
+    display: grid !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+  }
+  .room-board-panel .square {
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+  .room-game-info {
+    width: var(--ftb-responsive-panel) !important;
+    min-width: 0 !important;
+    max-width: var(--ftb-responsive-panel) !important;
+    max-height: calc(100dvh - 110px) !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 900px) and (max-height: 1100px) and (max-width: 1150px) {
+  :root {
+    --ftb-responsive-panel: 310px;
+    --ftb-responsive-board: min(440px, calc(100vw - 232px - 310px - 90px), calc(100dvh - 230px));
+  }
+}
