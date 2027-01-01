@@ -4497,3 +4497,27 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 .modern-move-history{min-height:0;max-height:260px;flex:0 1 auto}
 .modern-move-rows{height:124px;max-height:124px;min-height:124px;flex:0 1 124px;overflow-y:auto;overscroll-behavior:contain}
 .modern-move-row{height:31px;min-height:31px;max-height:31px}
+
+
+/* Dolu taşlar: net kontur, hacimli gölge ve mağaza taş setleri. */
+.square span,.piece-flight span,.promotion-board-picker>button>span{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;font-variant-emoji:text}
+.chessboard .white-piece,.promotion-board-picker .white-piece{color:#fffaf0;-webkit-text-stroke:1.2px #2b2f38;text-shadow:0 2px 2px #0008}
+.chessboard .black-piece,.promotion-board-picker .black-piece{color:#222a38;-webkit-text-stroke:1.2px #aeb8c8;text-shadow:0 2px 2px #0008}
+.chessboard.pieces-white-crystal .white-piece{color:#dffaff;-webkit-text-stroke:1.2px #1f6f99;text-shadow:0 2px 2px #0008,0 0 6px #1f6f99}
+.chessboard.pieces-black-crystal .black-piece{color:#256f99;-webkit-text-stroke:1.2px #b8f3ff;text-shadow:0 2px 2px #0008,0 0 6px #b8f3ff}
+.chessboard.pieces-white-royal .white-piece{color:#ffe7a0;-webkit-text-stroke:1.2px #7a4d12;text-shadow:0 2px 2px #0008,0 0 6px #7a4d12}
+.chessboard.pieces-black-royal .black-piece{color:#5c3512;-webkit-text-stroke:1.2px #f0c768;text-shadow:0 2px 2px #0008,0 0 6px #f0c768}
+.chessboard.pieces-white-obsidian .white-piece{color:#c9d3e3;-webkit-text-stroke:1.2px #2b3547;text-shadow:0 2px 2px #0008,0 0 6px #2b3547}
+.chessboard.pieces-black-obsidian .black-piece{color:#111827;-webkit-text-stroke:1.2px #8da2c2;text-shadow:0 2px 2px #0008,0 0 6px #8da2c2}
+.chessboard.pieces-white-silver .white-piece{color:#f4f8fc;-webkit-text-stroke:1.2px #5b6b82;text-shadow:0 2px 2px #0008,0 0 6px #5b6b82}
+.chessboard.pieces-black-silver .black-piece{color:#52637a;-webkit-text-stroke:1.2px #e3edf8;text-shadow:0 2px 2px #0008,0 0 6px #e3edf8}
+.chessboard.pieces-white-amethyst .white-piece{color:#ecd6ff;-webkit-text-stroke:1.2px #6b359a;text-shadow:0 2px 2px #0008,0 0 6px #6b359a}
+.chessboard.pieces-black-amethyst .black-piece{color:#4d2570;-webkit-text-stroke:1.2px #d5a5ff;text-shadow:0 2px 2px #0008,0 0 6px #d5a5ff}
+.chessboard.pieces-white-wood .white-piece{color:#efcf9a;-webkit-text-stroke:1.2px #6b3f1c;text-shadow:0 2px 2px #0008,0 0 6px #6b3f1c}
+.chessboard.pieces-black-wood .black-piece{color:#5a321b;-webkit-text-stroke:1.2px #e6b878;text-shadow:0 2px 2px #0008,0 0 6px #e6b878}
+.chessboard.pieces-white-duo-aurora .white-piece{color:#c8f8ff;-webkit-text-stroke:1.2px #1d5f86;text-shadow:0 2px 2px #0008,0 0 6px #1d5f86}
+.chessboard.pieces-black-duo-aurora .black-piece{color:#182d59;-webkit-text-stroke:1.2px #8ef5ff;text-shadow:0 2px 2px #0008,0 0 6px #8ef5ff}
+.chessboard.pieces-white-duo-royal .white-piece{color:#fff0bd;-webkit-text-stroke:1.2px #8a621f;text-shadow:0 2px 2px #0008,0 0 6px #8a621f}
+.chessboard.pieces-black-duo-royal .black-piece{color:#3c234f;-webkit-text-stroke:1.2px #ffe08a;text-shadow:0 2px 2px #0008,0 0 6px #ffe08a}
+.chessboard.pieces-white-duo-ember .white-piece{color:#ffe0c2;-webkit-text-stroke:1.2px #9a3f22;text-shadow:0 2px 2px #0008,0 0 6px #9a3f22}
+.chessboard.pieces-black-duo-ember .black-piece{color:#482039;-webkit-text-stroke:1.2px #ffad7d;text-shadow:0 2px 2px #0008,0 0 6px #ffad7d}
