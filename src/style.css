@@ -6354,3 +6354,51 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     max-width:var(--ftb-shared-side-width)!important;
   }
 }
+
+
+/* Emergency containment: prevent the live board and its inner wrappers from
+   escaping the viewport on zoomed/tablet landscape displays. */
+@media (orientation:landscape) and (min-width:600px) {
+  body:has(.room-game-layout) { overflow-x:hidden!important; }
+  body:has(.room-game-layout) .room-game-layout {
+    width:calc(100% - 24px)!important;
+    max-width:1120px!important;
+    margin:12px auto 0!important;
+    padding:0!important;
+    grid-template-columns:minmax(0, min( min(42vw, 58dvh), 550px)) minmax(250px, 350px)!important;
+    gap:24px!important;
+    justify-content:center!important;
+    align-items:start!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.room-game-layout) .room-board-panel {
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:visible!important;
+  }
+  body:has(.room-game-layout) .room-board-panel>.board-with-evaluation,
+  body:has(.room-game-layout) .room-board-panel .board-and-score,
+  body:has(.room-game-layout) .room-board-panel .board-with-evaluation .chessboard {
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:1/1!important;
+    flex:0 1 auto!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.room-game-layout) .room-board-panel .board-with-evaluation .chessboard {
+    display:grid!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-rows:repeat(8,minmax(0,1fr))!important;
+  }
+  body:has(.room-game-layout) .room-game-info {
+    width:100%!important;
+    min-width:0!important;
+    max-width:350px!important;
+  }
+}
