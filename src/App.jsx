@@ -2916,10 +2916,10 @@ function App() {
           try{isCheckmate=isCheckmate||displayGame.isCheckmate();}catch{}
           const isResignation=finishReason.includes("resign")||finishReason.includes("terk")||finishReason.includes("forfeit")||finishReason.includes("abandon");
           const resignedColor=room.resignedColor==="white"?"w":room.resignedColor==="black"?"b":room.resignedByColor==="white"?"w":room.resignedByColor==="black"?"b":room.resignedByColor||(room.resignedBy?(room.resignedBy===room.host?.id?"w":room.resignedBy===room.guest?.id?"b":null):null)||loserColor;
-          const marker=isCheckmate&&p.color===loserColor?"#":isResignation&&p.color===resignedColor?"🚩":winnerColor&&p.color===winnerColor?"♛":null;
+          const marker=room.result==="draw"?"½":isCheckmate&&p.color===loserColor?"#":isResignation&&p.color===resignedColor?"🚩":winnerColor&&p.color===winnerColor?"♛":null;
           if(!marker)return null;
-          const markerClass=marker==="#"?"mate":marker==="🚩"?"resigned":"winner";
-          const label=marker==="#"?"Şah mat":marker==="🚩"?"Maçı terk etti":"Kazanan";
+          const markerClass=marker==="½"?"draw":marker==="#"?"mate":marker==="🚩"?"resigned":"winner";
+          const label=marker==="½"?"Beraberlik":marker==="#"?"Şah mat":marker==="🚩"?"Maçı terk etti":"Kazanan";
           return <span className={"game-result-flag "+markerClass} aria-label={label} title={label}>{marker}</span>;
         })()}
         {replayReviewActive&&reviewBadgeSquare===sq&&playedReviewGrade&&<span aria-label={playedReviewGrade.label+" hamlesi"} title={playedReviewGrade.label} className={"review-piece-grade "+reviewGradeClass(playedReviewGrade.label)}>{playedReviewGrade.symbol||({"En iyi":"★","İyi":"✓","Kitabî":"▤","Kazanma fırsatı kaçtı":"×","Mat fırsatı kaçtı":"×"}[playedReviewGrade.label]||"·")}</span>}
