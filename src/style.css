@@ -6098,3 +6098,80 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
  body:has(.room-game-layout) .room-game-layout{grid-template-columns:minmax(0,calc(var(--ftb-chesscom-board) + 18px)) var(--ftb-chesscom-rail)!important;gap:36px!important;max-width:1120px!important}
  body:has(.room-game-layout) .room-board-panel .board-and-score,body:has(.room-game-layout) .room-board-panel .board-with-evaluation .chessboard{width:var(--ftb-chesscom-board)!important;min-width:var(--ftb-chesscom-board)!important;max-width:var(--ftb-chesscom-board)!important;height:var(--ftb-chesscom-board)!important;min-height:var(--ftb-chesscom-board)!important;max-height:var(--ftb-chesscom-board)!important}
 }
+
+/* FINAL Chess.com-matched lobby geometry; supersedes prior experimental layout rules. */
+@media (orientation:landscape) and (min-width:900px) {
+  :root{
+    --ftb-chesscom-board:min(430px,calc(100dvh - 190px),calc(100vw - 140px - 48px - 302px - 31px - 36px));
+    --ftb-chesscom-rail:302px;
+  }
+  body:has(.online-lobby-page){overflow:hidden!important}
+  body:has(.online-lobby-page) .sidebar{
+    position:fixed!important;inset:0 auto 0 0!important;width:140px!important;min-width:140px!important;max-width:140px!important;
+    height:100dvh!important;overflow-y:auto!important;padding:18px 8px!important;box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .brand{gap:8px!important;padding:0 4px 24px!important}
+  body:has(.online-lobby-page) .brand-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;font-size:22px!important}
+  body:has(.online-lobby-page) .brand b{font-size:17px!important}
+  body:has(.online-lobby-page) .brand small{font-size:7px!important;letter-spacing:1px!important}
+  body:has(.online-lobby-page) .sidebar nav button,
+  body:has(.online-lobby-page) .sidebar-bottom>button{gap:8px!important;padding:10px 8px!important;font-size:12px!important;white-space:nowrap!important}
+  body:has(.online-lobby-page) .main-content{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    margin-left:140px!important;width:calc(100% - 140px)!important;max-width:none!important;
+    height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+    padding:0 18px!important;overflow:hidden!important;box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .main-content>.topbar{display:none!important}
+  body:has(.online-lobby-page) .main-content>.online-lobby-page{
+    flex:0 0 auto!important;display:grid!important;
+    grid-template-columns:var(--ftb-chesscom-board) var(--ftb-chesscom-rail)!important;
+    gap:31px!important;align-items:start!important;justify-content:start!important;
+    width:calc(var(--ftb-chesscom-board) + var(--ftb-chesscom-rail) + 31px)!important;
+    max-width:none!important;min-width:0!important;height:calc(100dvh - 28px)!important;
+    min-height:0!important;max-height:calc(100dvh - 28px)!important;
+    margin:14px 0 0 48px!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .online-lobby-board-column{
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    gap:8px!important;width:var(--ftb-chesscom-board)!important;min-width:var(--ftb-chesscom-board)!important;
+    max-width:var(--ftb-chesscom-board)!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .lobby-opponent,
+  body:has(.online-lobby-page) .lobby-self{
+    display:flex!important;flex:0 0 48px!important;align-items:center!important;width:100%!important;
+    height:48px!important;min-height:48px!important;max-height:48px!important;margin:0!important;padding:0 2px!important;
+    overflow:visible!important;box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .lobby-avatar{
+    flex:0 0 46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;
+  }
+  body:has(.online-lobby-page) .lobby-board-wrap,
+  body:has(.online-lobby-page) .lobby-board{
+    display:grid!important;width:var(--ftb-chesscom-board)!important;min-width:var(--ftb-chesscom-board)!important;
+    max-width:var(--ftb-chesscom-board)!important;height:var(--ftb-chesscom-board)!important;
+    min-height:var(--ftb-chesscom-board)!important;max-height:var(--ftb-chesscom-board)!important;aspect-ratio:1/1!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;grid-template-rows:repeat(8,minmax(0,1fr))!important;
+    margin:0 auto!important;overflow:hidden!important;box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .lobby-board>.square{
+    width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
+  }
+  body:has(.online-lobby-page) .online-lobby-actions{
+    display:flex!important;flex-direction:column!important;align-self:start!important;
+    width:var(--ftb-chesscom-rail)!important;min-width:var(--ftb-chesscom-rail)!important;max-width:var(--ftb-chesscom-rail)!important;
+    height:min(620px,calc(100dvh - 28px))!important;min-height:0!important;max-height:calc(100dvh - 28px)!important;
+    margin:0!important;padding:0 0 12px!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .lobby-tabs{flex:0 0 72px!important;min-height:72px!important}
+  body:has(.online-lobby-page) .lobby-time-select{min-height:58px!important;margin:14px 14px 10px!important}
+  body:has(.online-lobby-page) .lobby-start-button{min-height:58px!important;margin:4px 14px 12px!important}
+  body:has(.online-lobby-page) .lobby-action-button{min-height:58px!important;margin:0 14px 8px!important}
+  body:has(.online-lobby-page) .lobby-find-button,
+  body:has(.online-lobby-page) .lobby-tournament-button{min-height:52px!important;margin:0 14px 8px!important}
+  body:has(.online-lobby-page) .lobby-room-tools{margin:0 14px!important}
+  body:has(.online-lobby-page) .lobby-live-count{
+    margin:auto 14px 8px!important;padding-top:12px!important;border-top:1px solid var(--line)!important;text-align:left!important;
+  }
+}
