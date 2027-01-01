@@ -7082,3 +7082,34 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     font-size: 11px !important;
   }
 }
+
+
+/* 2027-01-01: make the top-50 leaderboard reliably touch-scrollable. */
+.leaderboard-page {
+  width: min(100%, 1120px) !important;
+  max-width: 1120px !important;
+}
+.leaderboard-page > .leaderboard {
+  display: flex !important;
+  flex-direction: column !important;
+  height: min(620px, calc(100dvh - 170px)) !important;
+  min-height: 240px !important;
+  overflow: hidden !important;
+}
+.leaderboard-page .leader-list {
+  display: block !important;
+  flex: 1 1 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow-y: scroll !important;
+  overflow-x: hidden !important;
+  touch-action: pan-y !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+@media (max-width: 700px) {
+  .leaderboard-page > .leaderboard {
+    height: calc(100dvh - 145px) !important;
+    min-height: 220px !important;
+  }
+}
