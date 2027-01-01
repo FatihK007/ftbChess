@@ -6305,13 +6305,15 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
-/* Use one shared centered two-column frame so the lobby and live room boards
-   occupy the exact same horizontal position, not merely the same size. */
+/* Keep the original ftbChess room styling: centered, larger, and shared board geometry. */
 @media (orientation:landscape) and (min-width:700px) and (max-height:1100px) {
   :root {
-    --ftb-shared-board-size: min(520px, calc(100dvh - 260px), calc(100vw - 232px - 350px - 120px));
+    --ftb-shared-board-size: min(570px, calc(100dvh - 190px), calc(100vw - 232px - 350px - 100px));
+    --ftb-shared-chess-board: var(--ftb-shared-board-size);
+    --ftb-chesscom-board: var(--ftb-shared-board-size) !important;
+    --ftb-room-board-size: var(--ftb-shared-board-size) !important;
     --ftb-shared-side-width: 350px;
-    --ftb-shared-board-gap: 36px;
+    --ftb-shared-board-gap: 32px;
   }
   body:has(.online-lobby-page) .online-lobby-page,
   body:has(.room-game-layout) .room-game-layout {
@@ -6324,9 +6326,6 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     margin-right:auto!important;
     justify-content:start!important;
     box-sizing:border-box!important;
-  }
-  body:has(.online-lobby-page) .online-lobby-page {
-    margin-top:12px!important;
   }
   body:has(.online-lobby-page) .online-lobby-board-column,
   body:has(.room-game-layout) .room-board-panel {
