@@ -7103,93 +7103,162 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
-/* 2027-01-01: make the top-50 leaderboard reliably touch-scrollable. */
-.leaderboard-page {
-  width: min(100%, 1120px) !important;
-  max-width: 1120px !important;
+
+/* Unified responsive scrolling: the document is the only page-level scroll surface.
+   Sidebar stays fixed; page content grows naturally on tablets, phones and desktop. */
+html,
+html[data-device],
+html[data-device="tablet"],
+html[data-device="phone"],
+html[data-device="desktop"] {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
 }
-.leaderboard-page > .leaderboard {
-  display: flex !important;
-  flex-direction: column !important;
-  height: min(620px, calc(100dvh - 170px)) !important;
-  min-height: 240px !important;
+
+html body,
+html[data-device] body,
+html[data-device="tablet"] body,
+html[data-device="phone"] body,
+html[data-device="desktop"] body {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+  position: relative !important;
+  overscroll-behavior-y: auto !important;
+}
+
+html #root,
+html[data-device] #root {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html .app-shell,
+html[data-device] .app-shell {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html[data-device] body .app-shell > .sidebar {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
   overflow: hidden !important;
 }
-.leaderboard-page .leader-list {
-  display: block !important;
-  flex: 1 1 0 !important;
-  height: 0 !important;
+
+html[data-device] body .app-shell > .sidebar > nav {
   min-height: 0 !important;
-  overflow-y: scroll !important;
+  flex: 1 1 auto !important;
   overflow-x: hidden !important;
-  touch-action: pan-y !important;
+  overflow-y: auto !important;
   overscroll-behavior-y: contain !important;
   -webkit-overflow-scrolling: touch !important;
-}
-@media (max-width: 700px) {
-  .leaderboard-page > .leaderboard {
-    height: calc(100dvh - 145px) !important;
-    min-height: 220px !important;
-  }
+  touch-action: pan-y !important;
 }
 
-
-/* Single document scroller for all non-game pages.
-   Keep body overflow visible. On Android touch browsers, making both html
-   and body independent overflow containers can trap vertical pan gestures. */
-@media (min-width: 0px) {
-  html:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) {
-    display: block !important;
-    height: auto !important;
-    min-height: 100% !important;
-    max-height: none !important;
-    overflow-x: clip !important;
-    overflow-y: auto !important;
-    overscroll-behavior-y: auto !important;
-  }
-
-  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) {
-    display: block !important;
-    height: auto !important;
-    min-height: 100vh !important;
-    max-height: none !important;
-    overflow: visible !important;
-    position: relative !important;
-  }
-
-  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) #root,
-  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .app-shell {
-    display: block !important;
-    height: auto !important;
-    min-height: 100vh !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .main-content {
-    display: block !important;
-    height: auto !important;
-    min-height: 100vh !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .main-content > .page {
-    display: block !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    flex: none !important;
-    overflow: visible !important;
-  }
+/* Higher-specificity selectors override the old tablet/game viewport locks. */
+html[data-device] body .app-shell > main.main-content,
+html[data-device] body:has(.online-lobby-page) .app-shell > main.main-content,
+html[data-device] body:has(.room-game-layout) .app-shell > main.main-content,
+html[data-device] body:has(.game-layout-modern) .app-shell > main.main-content {
+  display: block !important;
+  position: relative !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  -webkit-overflow-scrolling: auto !important;
+  touch-action: pan-y !important;
+  box-sizing: border-box !important;
 }
 
-/* Social/news pages: prevent uploaded or announcement images from taking
-   over the whole page; retain their aspect ratio and keep cards readable. */
-.social-page {
+html[data-device] body .app-shell > main.main-content > .page,
+html[data-device] body:has(.online-lobby-page) .app-shell > main.main-content > .page,
+html[data-device] body:has(.room-game-layout) .app-shell > main.main-content > .page,
+html[data-device] body:has(.game-layout-modern) .app-shell > main.main-content > .page {
+  display: block !important;
+  flex: none !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+html[data-device] body:has(.online-lobby-page) .online-lobby-page,
+html[data-device] body:has(.room-game-layout) .room-game-layout,
+html[data-device] body:has(.game-layout-modern) .game-layout-modern {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html[data-device] body:has(.online-lobby-page) .online-lobby-actions,
+html[data-device] body:has(.room-game-layout) .room-game-info {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Leaderboard: show the first 50 entries in normal page flow, not a trapped panel. */
+html[data-device] .leaderboard-page {
   width: min(100%, 1120px) !important;
-  margin: 0 auto !important;
+  max-width: 1120px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 18px auto 34px !important;
+  overflow: visible !important;
+}
+
+html[data-device] .leaderboard-page > .leaderboard {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html[data-device] .leaderboard-page .leader-list {
+  display: block !important;
+  flex: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  touch-action: auto !important;
+}
+
+/* News images and the news-detail overlay must stay inside the available width. */
+.social-page {
   display: grid !important;
+  width: min(100%, 1120px) !important;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
   gap: 18px !important;
   align-content: start !important;
 }
@@ -7212,17 +7281,20 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
   padding: 18px !important;
 }
 
-.news-card > img {
+.news-card > img,
+.news-detail-image {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
   height: auto !important;
-  max-height: 360px !important;
+  max-height: min(42dvh, 380px) !important;
   object-fit: contain !important;
   object-position: center !important;
+  margin: 8px 0 !important;
   background: #080e19 !important;
   border: 1px solid var(--line) !important;
   border-radius: 12px !important;
+  box-sizing: border-box !important;
 }
 
 .news-card-copy {
@@ -7231,7 +7303,8 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
   min-width: 0 !important;
 }
 
-.news-card-copy h3 {
+.news-card-copy h3,
+.news-detail-modal h2 {
   margin: 0 !important;
   overflow-wrap: anywhere !important;
 }
@@ -7240,8 +7313,65 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
   justify-self: start !important;
 }
 
+.news-detail-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: max(16px, env(safe-area-inset-top)) 16px 24px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  background: #050a14d9 !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+  box-sizing: border-box !important;
+  touch-action: pan-y !important;
+}
+
+.news-detail-modal {
+  width: min(860px, 100%) !important;
+  min-width: 0 !important;
+  max-width: 860px !important;
+  max-height: calc(100dvh - 40px) !important;
+  margin: 0 auto !important;
+  padding: clamp(16px, 3vw, 28px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  box-sizing: border-box !important;
+}
+
+.news-detail-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  margin-bottom: 12px !important;
+}
+
+.news-detail-image {
+  max-height: min(42dvh, 380px) !important;
+}
+
+.news-detail-date {
+  display: block !important;
+  margin: 12px 0 !important;
+  color: var(--muted) !important;
+}
+
+.news-detail-body {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.65 !important;
+}
+
 .community-composer,
-.community-post {
+.community-post,
+.community-feed {
   display: grid !important;
   gap: 12px !important;
   min-width: 0 !important;
@@ -7275,19 +7405,14 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
   border-radius: 10px !important;
   background: var(--bg) !important;
   color: var(--text) !important;
+  box-sizing: border-box !important;
 }
 
 .community-tools {
   display: flex !important;
   flex-wrap: wrap !important;
-  gap: 10px !important;
   align-items: center !important;
-}
-
-.community-feed {
-  display: grid !important;
-  gap: 14px !important;
-  min-width: 0 !important;
+  gap: 10px !important;
 }
 
 .community-post-text {
@@ -7315,7 +7440,6 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 
 @media (max-width: 700px) {
   .news-card { padding: 12px !important; }
-  .news-card > img { max-height: 240px !important; }
   .community-avatar {
     flex-basis: 38px !important;
     width: 38px !important;
@@ -7323,186 +7447,6 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     min-width: 38px !important;
     min-height: 38px !important;
   }
-}
-
-
-/* 2027-01-01: one dependable touch-scroll surface for every ftbChess section.
-   The main content scrolls; the sidebar remains fixed. Older page-specific
-   viewport locks are intentionally neutralized below. */
-html, body, #root {
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 100% !important;
-  max-height: 100% !important;
-  overflow: hidden !important;
-}
-body {
-  position: relative !important;
-  overscroll-behavior: none !important;
-}
-.app-shell {
-  display: block !important;
-  position: relative !important;
-  width: 100% !important;
-  height: 100dvh !important;
-  min-height: 100dvh !important;
-  max-height: 100dvh !important;
-  overflow: hidden !important;
-}
-.app-shell > .sidebar {
-  position: fixed !important;
-  inset: 0 auto 0 0 !important;
-  min-height: 0 !important;
-}
-.app-shell > .sidebar nav {
-  min-height: 0 !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior-y: contain !important;
-  -webkit-overflow-scrolling: touch !important;
-}
-.app-shell > main.main-content {
-  display: block !important;
-  position: relative !important;
-  height: 100dvh !important;
-  min-height: 0 !important;
-  max-height: 100dvh !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior-y: contain !important;
-  -webkit-overflow-scrolling: touch !important;
-  touch-action: pan-y !important;
-  scrollbar-gutter: stable;
-  box-sizing: border-box !important;
-}
-.app-shell > main.main-content > .page {
-  display: block !important;
-  flex: none !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-  box-sizing: border-box !important;
-}
-/* Keep long workspaces in the same scroll surface instead of clipping them. */
-html body:has(.online-lobby-page) .app-shell > main.main-content,
-html body:has(.room-game-layout) .app-shell > main.main-content,
-html body:has(.game-layout-modern) .app-shell > main.main-content {
-  display: block !important;
-  height: 100dvh !important;
-  min-height: 0 !important;
-  max-height: 100dvh !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  touch-action: pan-y !important;
-  -webkit-overflow-scrolling: touch !important;
-}
-html body:has(.online-lobby-page) .app-shell > main.main-content > .online-lobby-page,
-html body:has(.room-game-layout) .app-shell > main.main-content > .page,
-html body:has(.game-layout-modern) .app-shell > main.main-content > .page {
-  display: block !important;
-  flex: none !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-html body:has(.online-lobby-page) .online-lobby-page,
-html body:has(.room-game-layout) .room-game-layout,
-html body:has(.game-layout-modern) .game-layout-modern {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-
-
-/* News detail modal: contained media and a scrollable dialog on touch devices. */
-.news-detail-backdrop {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 12000 !important;
-  display: grid !important;
-  place-items: center !important;
-  padding: clamp(10px, 2.5vw, 28px) !important;
-  background: rgba(3, 8, 16, .82) !important;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain !important;
-  touch-action: pan-y !important;
-  box-sizing: border-box !important;
-}
-.news-detail-modal {
-  display: grid !important;
-  gap: 14px !important;
-  width: min(100%, 860px) !important;
-  min-width: 0 !important;
-  max-height: min(90dvh, 920px) !important;
-  margin: auto !important;
-  padding: clamp(14px, 2.4vw, 26px) !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain !important;
-  -webkit-overflow-scrolling: touch !important;
-  box-sizing: border-box !important;
-}
-.news-detail-top {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  min-width: 0 !important;
-}
-.news-detail-close {
-  flex: 0 0 auto !important;
-  padding: 8px 12px !important;
-  white-space: nowrap !important;
-}
-.news-detail-image {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  max-height: min(48dvh, 520px) !important;
-  object-fit: contain !important;
-  object-position: center !important;
-  justify-self: center !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 11px !important;
-  background: var(--bg) !important;
-  box-sizing: border-box !important;
-}
-.news-detail-date {
-  color: var(--muted) !important;
-  font-size: 11px !important;
-}
-.news-detail-modal > h2 {
-  margin: 0 !important;
-  font: 800 clamp(19px, 2.4vw, 26px)/1.25 Manrope, sans-serif !important;
-  overflow-wrap: anywhere !important;
-}
-.news-detail-body {
-  margin: 0 !important;
-  color: var(--text) !important;
-  font-size: 13px !important;
-  line-height: 1.7 !important;
-  white-space: pre-wrap !important;
-  overflow-wrap: anywhere !important;
-}
-@media (max-width: 700px) {
-  .news-detail-backdrop {
-    place-items: start center !important;
-    padding: 8px !important;
-  }
-  .news-detail-modal {
-    width: 100% !important;
-    max-height: calc(100dvh - 16px) !important;
-    gap: 11px !important;
-    padding: 13px !important;
-  }
-  .news-detail-image {
-    max-height: 38dvh !important;
-  }
+  .news-detail-backdrop { padding: 12px !important; }
+  .news-detail-modal { max-height: calc(100dvh - 24px) !important; }
 }
