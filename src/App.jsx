@@ -314,7 +314,7 @@ function renderAvatarFrame(frameId){
     <path d="M20 19Q50 1 80 19" fill="none" stroke="#fff" strokeOpacity=".72" strokeWidth="1.3"/>
   </svg>;
 }
-const pieceGlyph = { wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟" };
+const pieceGlyph = { wk:"\u265A\uFE0E",wq:"\u265B\uFE0E",wr:"\u265C\uFE0E",wb:"\u265D\uFE0E",wn:"\u265E\uFE0E",wp:"\u265F\uFE0E",bk:"\u265A\uFE0E",bq:"\u265B\uFE0E",br:"\u265C\uFE0E",bb:"\u265D\uFE0E",bn:"\u265E\uFE0E",bp:"\u265F\uFE0E" };
 const squareNames = "abcdefgh";
 const PIECE_POINTS = { p:1, n:3, b:3, r:5, q:9 };
 const PRACTICE_EXERCISES = [
