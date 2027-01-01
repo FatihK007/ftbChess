@@ -7113,3 +7113,31 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     min-height: 220px !important;
   }
 }
+
+
+/* 2027-01-01: restore normal page scrolling outside active chess game screens. */
+@media (min-width: 0px) {
+  html:has(body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern))),
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)),
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) #root {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: clip !important;
+    overflow-y: auto !important;
+  }
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .app-shell {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .main-content {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)):not(:has(.game-layout-modern)) .main-content > .page {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+}
