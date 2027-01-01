@@ -3269,7 +3269,7 @@ function App() {
         <section className="online-lobby-board-column">
           <div className="lobby-opponent"><div className="lobby-avatar">♟</div><div><b>Rakip</b><small>Rakip aramaya hazır</small></div><span className="lobby-rating">— ELO</span></div>
           <OnlineLobbyBoard user={user}/>
-          <div className="lobby-self"><div className="lobby-avatar self">♙</div><div><b>{user?.username||"Misafir"}</b><small>{user?.rating||400} ELO</small></div><span className="lobby-clock">10:00</span></div>
+          <div className="lobby-self"><div className="lobby-avatar self">{user?.avatar?<img src={user.avatar} alt={(user?.username||"Oyuncu")+" profil fotoğrafı"}/>:renderAvatarGraphic(user?.equipped?.avatar,"♙")}{renderAvatarFrame(user?.equipped?.frame)}</div><div><b>{user?.username||"Misafir"}</b><small>{user?.rating||400} ELO</small></div><span className="lobby-clock">10:00</span></div>
         </section>
         <aside className="online-lobby-actions">
           <div className="lobby-tabs"><span className="active">✚ <small>Yeni Oyun</small></span><span>▦ <small>Oyunlar</small></span><span>♟ <small>Oyuncular</small></span></div>
