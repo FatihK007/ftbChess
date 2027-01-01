@@ -4917,9 +4917,9 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
   overflow:hidden!important;
   box-shadow:var(--ftb-board-shadow)!important;
 }
-.lobby-board .square.light,.room-board-panel .chessboard .square.light{background:var(--ftb-board-light)}
-.lobby-board .square.dark,.room-board-panel .chessboard .square.dark{background:var(--ftb-board-dark)}
-.lobby-board .square .chess-piece-svg,.room-board-panel .chessboard .square .chess-piece-svg{
+.ftb-unified-board .square.light{background:var(--ftb-board-light)}
+.ftb-unified-board .square.dark{background:var(--ftb-board-dark)}
+.ftb-unified-board .square .chess-piece-svg{
   width:var(--ftb-piece-scale)!important;
   height:var(--ftb-piece-scale)!important;
   object-fit:contain!important;
@@ -4962,5 +4962,73 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     width:var(--ftb-shared-board)!important;
     max-width:var(--ftb-shared-board)!important;
     flex-basis:var(--ftb-shared-board)!important;
+  }
+}
+
+/* One shared board scale, material and equipped skin in lobby and live games. */
+:root{
+  --ftb-shared-board:min(520px,58dvh);
+  --ftb-shared-panel:320px;
+}
+.lobby-board-wrap{width:var(--ftb-shared-board)!important;max-width:var(--ftb-shared-board)!important}
+.lobby-board,.room-board-panel .chessboard{
+  aspect-ratio:1/1!important;
+  border:0!important;
+  border-radius:var(--ftb-board-radius,5px)!important;
+  overflow:hidden!important;
+  box-shadow:var(--ftb-board-shadow,0 8px 26px #0004)!important;
+}
+.room-board-panel .chessboard{width:var(--ftb-shared-board)!important;max-width:var(--ftb-shared-board)!important}
+.room-board-panel>.board-with-evaluation{
+  width:calc(var(--ftb-shared-board) + 18px)!important;
+  max-width:calc(var(--ftb-shared-board) + 18px)!important;
+  flex:0 0 auto!important;
+  gap:9px!important;
+}
+.room-board-panel>.board-with-evaluation>.board-and-score{
+  width:var(--ftb-shared-board)!important;
+  max-width:var(--ftb-shared-board)!important;
+  flex:0 0 var(--ftb-shared-board)!important;
+  min-width:0!important;
+}
+.online-lobby-page{
+  width:min(100%,calc(var(--ftb-shared-board) + var(--ftb-shared-panel) + 42px))!important;
+  grid-template-columns:var(--ftb-shared-board) var(--ftb-shared-panel)!important;
+  gap:24px!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+.room-game-layout{
+  width:min(100%,calc(var(--ftb-shared-board) + 18px + var(--ftb-shared-panel) + 42px))!important;
+  grid-template-columns:calc(var(--ftb-shared-board) + 18px) var(--ftb-shared-panel)!important;
+  gap:24px!important;
+  justify-content:center!important;
+  align-items:center!important;
+}
+.online-lobby-board-column,.room-board-panel{width:100%!important;max-width:none!important;min-width:0!important}
+.online-lobby-actions,.room-game-info{
+  width:var(--ftb-shared-panel)!important;
+  max-width:var(--ftb-shared-panel)!important;
+  background:var(--ftb-panel-bg,#262522)!important;
+  border:1px solid var(--ftb-panel-border,#35332f)!important;
+  border-radius:10px!important;
+}
+@media(max-width:1000px){
+  :root{--ftb-shared-board:min(520px,calc(100vw - 66px - 36px));--ftb-shared-panel:min(520px,calc(100vw - 66px - 36px))}
+  .online-lobby-page,.room-game-layout{
+    grid-template-columns:minmax(0,var(--ftb-shared-panel))!important;
+    width:100%!important;max-width:560px!important;gap:14px!important;
+    margin:8px auto 24px!important;
+  }
+  .lobby-board-wrap,.room-board-panel>.board-with-evaluation,
+  .room-board-panel>.board-with-evaluation>.board-and-score,
+  .room-board-panel .chessboard{
+    width:var(--ftb-shared-board)!important;
+    max-width:var(--ftb-shared-board)!important;
+  }
+  .room-board-panel>.board-with-evaluation{width:calc(var(--ftb-shared-board) + 18px)!important;max-width:calc(var(--ftb-shared-board) + 18px)!important}
+  .online-lobby-actions,.room-game-info{
+    width:var(--ftb-shared-panel)!important;max-width:var(--ftb-shared-panel)!important;
+    height:auto!important;min-height:420px!important;max-height:none!important;
   }
 }
