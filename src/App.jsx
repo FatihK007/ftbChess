@@ -2908,7 +2908,20 @@ function App() {
         }else clickSquare(sq);
       }} onContextMenu={e=>{if(page==="room")e.preventDefault();}} onMouseDown={e=>{if(page==="room"&&e.button===2){e.preventDefault();roomPlanDragRef.current=sq;}}} onMouseUp={e=>{if(page==="room"&&e.button===2&&roomPlanDragRef.current){e.preventDefault();const from=roomPlanDragRef.current;roomPlanDragRef.current=null;if(from!==sq)setRoomPlanArrows(items=>[...items,{from,to:sq,id:Date.now()+Math.random()}]);}}} aria-label={sq}>
         {p&&!(pieceFlight&&(pieceFlight.from===sq||pieceFlight.to===sq))&&<ChessPiece code={p.color+p.type} className={p.color==="w"?"white-piece":"black-piece"}/>}
-        {page==="room"&&room?.status==="finished"&&p?.type==="k"&&<span className={"game-result-flag "+(room.result==="draw"?"draw":(room.result==="white"?"w":"b")===p.color?"winner":"loser")} aria-label={room.result==="draw"?"Berabere":(room.result==="white"?"w":"b")===p.color?"Kazanan şah":"Kaybeden şah"} title={room.result==="draw"?"Berabere":(room.result==="white"?"w":"b")===p.color?"Kazanan":"Kaybeden"}>⚑</span>}
+        {page==="room"&&room?.status==="finished"&&p?.type==="k"&&(()=>{
+          const winnerColor=room.result==="white"?"w":room.result==="black"?"b":null;
+          const loserColor=winnerColor?(winnerColor==="w"?"b":"w"):null;
+          const finishReason=String(room.finishReason||room.endReason||room.termination||room.reason||room.resultReason||room.endedBy||"").toLowerCase();
+          let isCheckmate=finishReason.includes("mate")||finishReason.includes("check");
+          try{isCheckmate=isCheckmate||displayGame.isCheckmate();}catch{}
+          const isResignation=finishReason.includes("resign")||finishReason.includes("terk")||finishReason.includes("forfeit")||finishReason.includes("abandon");
+          const resignedColor=room.resignedColor==="white"?"w":room.resignedColor==="black"?"b":room.resignedByColor==="white"?"w":room.resignedByColor==="black"?"b":room.resignedByColor||loserColor;
+          const marker=isCheckmate&&p.color===loserColor?"#":isResignation&&p.color===resignedColor?"⚑":winnerColor&&p.color===winnerColor?"♛":null;
+          if(!marker)return null;
+          const markerClass=marker==="#"?"mate":marker==="⚑"?"resigned":"winner";
+          const label=marker==="#"?"Şah mat":marker==="⚑"?"Maçı terk etti":"Kazanan";
+          return <span className={"game-result-flag "+markerClass} aria-label={label} title={label}>{marker}</span>;
+        })()}
         {replayReviewActive&&reviewBadgeSquare===sq&&playedReviewGrade&&<span aria-label={playedReviewGrade.label+" hamlesi"} title={playedReviewGrade.label} className={"review-piece-grade "+reviewGradeClass(playedReviewGrade.label)}>{playedReviewGrade.symbol||({"En iyi":"★","İyi":"✓","Kitabî":"▤","Kazanma fırsatı kaçtı":"×","Mat fırsatı kaçtı":"×"}[playedReviewGrade.label]||"·")}</span>}
         {columnIndex===0&&<small className="rank">{rank}</small>}
         {rowIndex===7&&<small className="file">{squareNames[file]}</small>}
