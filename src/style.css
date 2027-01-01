@@ -6981,3 +6981,45 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
   font-size: 10px !important;
   color: inherit !important;
 }
+
+
+/* 2027-01-01: make offline and vs-computer boards comfortably larger on tablets.
+   The previous 500px / viewport-height cap made the board look undersized. */
+@media (orientation: landscape) and (min-width: 900px) {
+  body:has(.game-layout-modern) .game-layout-modern {
+    grid-template-columns: minmax(0, 600px) minmax(300px, 360px) !important;
+    gap: clamp(14px, 1.6vw, 22px) !important;
+    max-width: 1120px !important;
+  }
+
+  body:has(.game-layout-modern) .game-board-modern > .board-with-evaluation {
+    width: min(100%, 600px, calc(100dvh - 220px)) !important;
+    max-width: min(100%, 600px, calc(100dvh - 220px)) !important;
+    min-width: 0 !important;
+  }
+
+  body:has(.game-layout-modern) .game-board-modern > .board-with-evaluation > .board-and-score {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body:has(.game-layout-modern) .game-info-modern {
+    max-width: 360px !important;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 900px) and (max-height: 850px) {
+  body:has(.game-layout-modern) .game-layout-modern {
+    grid-template-columns: minmax(0, 560px) minmax(280px, 340px) !important;
+  }
+
+  body:has(.game-layout-modern) .game-board-modern > .board-with-evaluation {
+    width: min(100%, 560px, calc(100dvh - 220px)) !important;
+    max-width: min(100%, 560px, calc(100dvh - 220px)) !important;
+  }
+
+  body:has(.game-layout-modern) .game-info-modern {
+    max-width: 340px !important;
+  }
+}
