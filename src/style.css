@@ -4583,3 +4583,28 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
  .online-lobby-board-column{max-width:560px}
  .online-lobby-actions{max-width:560px}
 }
+
+/* Compact the online action rail; keep the chessboard as the visual focus. */
+.online-lobby-page{width:min(100%,940px);grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:center}
+.online-lobby-board-column{max-width:530px}
+.lobby-board-wrap{max-width:490px}
+.online-lobby-actions{max-width:270px;padding-bottom:12px}
+.lobby-tabs{height:52px}
+.lobby-time-select{height:52px;margin:16px 16px 9px;padding:0 12px}
+.lobby-time-select select{font-size:15px}
+.lobby-start-button{width:calc(100% - 32px);margin:0 16px 13px;padding:13px 10px;font-size:20px}
+.lobby-action-button{width:calc(100% - 32px);min-height:52px;margin:0 16px 8px;font-size:14px;gap:10px}
+.lobby-action-button>span{font-size:19px}
+.lobby-find-button{width:calc(100% - 32px);margin:12px 16px 0;padding:10px;font-size:13px}
+.lobby-room-tools{margin:14px 16px 0;padding-top:10px}
+.lobby-live-count{margin-top:12px}
+@media(min-width:701px) and (max-width:1100px){
+ .online-lobby-page{width:min(100%,850px);grid-template-columns:minmax(0,1fr) 255px;gap:16px}
+ .online-lobby-actions{max-width:255px}
+ .lobby-board-wrap{max-width:450px}
+}
+@media(max-width:700px){
+ .online-lobby-page{grid-template-columns:minmax(0,1fr);gap:12px}
+ .online-lobby-actions{width:100%;max-width:490px}
+ .lobby-board-wrap{max-width:min(100%,490px)}
+}
