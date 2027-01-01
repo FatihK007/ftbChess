@@ -5164,3 +5164,28 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     flex:0 0 var(--ftb-shared-board)!important;
   }
 }
+
+
+/* Final tablet override: use a generous shared board size in lobby and live room. */
+@media (orientation:landscape) and (min-width:1001px) and (max-width:1800px) and (max-height:1100px){
+  :root[data-device="tablet"]{
+    --ftb-shared-board:min(600px,72dvh,calc(100vw - 200px - 320px - 48px))!important;
+    --ftb-shared-panel:320px!important;
+  }
+  html[data-device="tablet"] .online-lobby-page{
+    grid-template-columns:var(--ftb-shared-board) var(--ftb-shared-panel)!important;
+  }
+  html[data-device="tablet"] .online-lobby-board-column .lobby-board-wrap,
+  html[data-device="tablet"] .online-lobby-board-column .chessboard,
+  html[data-device="tablet"] body:has(.room-game-layout) .room-board-panel>.board-with-evaluation .board-and-score,
+  html[data-device="tablet"] body:has(.room-game-layout) .room-board-panel>.board-with-evaluation .chessboard{
+    width:var(--ftb-shared-board)!important;
+    max-width:var(--ftb-shared-board)!important;
+    min-width:var(--ftb-shared-board)!important;
+  }
+  html[data-device="tablet"] body:has(.room-game-layout) .room-board-panel>.board-with-evaluation{
+    width:calc(var(--ftb-shared-board) + 18px)!important;
+    max-width:calc(var(--ftb-shared-board) + 18px)!important;
+    flex:0 0 calc(var(--ftb-shared-board) + 18px)!important;
+  }
+}
