@@ -1041,7 +1041,7 @@ function App() {
     const accuracy=current?.status==="done"?current.accuracy:stored?.accuracy;
     const summary=stored?.summary||{};
     const running=current?.status==="running";
-    const selectedGrade=items.find(item=>item.ply===replayPly);
+    const selectedGrade=items.find(item=>item.ply===replayPly+1);
     const gradeClass=label=>({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate"}[label]||"good");
     return <section className="match-analysis-panel">
       <div className="match-analysis-heading"><div><b>♟ Game Review · Stockfish</b><small>{stored?.engine||"Stockfish 19 Lite"} · {stored?.opening||"Açılış ve hamle analizi"}</small></div>
