@@ -7141,3 +7141,33 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     overflow: visible !important;
   }
 }
+
+
+/* 2027-01-01: restore normal page scrolling outside the fixed chess workspaces. */
+@media (orientation: landscape) and (min-width: 1000px) {
+  html:not(:has(.online-lobby-page)):not(:has(.room-game-layout)),
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)),
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)) #root {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: clip !important;
+  }
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)) .app-shell {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)) .main-content {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  body:not(:has(.online-lobby-page)):not(:has(.room-game-layout)) .main-content > .page {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    flex: initial !important;
+  }
+}
