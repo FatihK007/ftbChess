@@ -1213,7 +1213,7 @@ app.post("/api/friends/accept",auth,(req,res)=>{
   writeDB(db);res.json({ok:true});
 });
 function createInvitedRoom(owner,timeControlMinutes){
-  const selected=[5,10,15,20].includes(Number(timeControlMinutes))?Number(timeControlMinutes):10;
+  const selected=[1,3,5,10,15,20].includes(Number(timeControlMinutes))?Number(timeControlMinutes):10;
   const initialMs=selected*60*1000;
   const room={
     code:makeCode(),
@@ -1254,7 +1254,7 @@ app.post("/api/friends/invite",auth,(req,res)=>{
   if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
   const {friendId}=req.body||{};
   const requested=Number(req.body?.timeControlMinutes||10);
-  const timeControlMinutes=[5,10,15,20].includes(requested)?requested:10;
+  const timeControlMinutes=[1,3,5,10,15,20].includes(requested)?requested:10;
   const db=readDB(),sender=findUser(db,req.user.id),recipient=findUser(db,friendId);
   if(!sender||!recipient)return res.status(404).json({error:"Oyuncu bulunamadı."});
   if(sender.id===recipient.id)return res.status(400).json({error:"Kendine davet gönderemezsin."});
