@@ -5528,3 +5528,11 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
     max-height:calc(100dvh - 125px)!important;min-height:0!important;overflow-y:auto!important;
   }
 }
+
+/* Tablet landscape final sizing: balanced board and side panel. */
+@media (orientation:landscape) and (min-width:900px) and (max-width:1800px) and (max-height:1100px){
+  html[data-device="tablet"]{--ftb-shared-board:min(500px,calc(100dvh - 245px),calc(100vw - 248px - 370px - 70px))!important}
+  html[data-device="tablet"] .online-lobby-page,html[data-device="tablet"] .room-game-layout{display:grid!important;grid-template-columns:minmax(0,var(--ftb-shared-board)) 350px!important;width:100%!important;max-width:940px!important;gap:20px!important;margin:0 auto!important;justify-content:center!important;align-items:center!important;overflow:hidden!important}
+  html[data-device="tablet"] .online-lobby-board-column,html[data-device="tablet"] .online-lobby-board-column .lobby-board-wrap,html[data-device="tablet"] .online-lobby-board-column .lobby-board,html[data-device="tablet"] .room-board-panel,html[data-device="tablet"] .room-board-panel>.board-with-evaluation,html[data-device="tablet"] .room-board-panel .board-and-score,html[data-device="tablet"] .room-board-panel .board-with-evaluation .chessboard{width:var(--ftb-shared-board)!important;min-width:0!important;max-width:var(--ftb-shared-board)!important}
+  html[data-device="tablet"] .online-lobby-actions,html[data-device="tablet"] .room-game-info{width:350px!important;min-width:350px!important;max-width:350px!important;max-height:calc(100dvh - 105px)!important;overflow-y:auto!important}
+}
