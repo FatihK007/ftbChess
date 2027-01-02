@@ -94,9 +94,10 @@
   </head>
   <body>
     <noscript>ftbChess, ücretsiz online satranç platformudur. Online 1v1, yerel satranç ve Stockfish bilgisayar rakibi özelliklerini kullanmak için JavaScript'i etkinleştirin.</noscript>
-    <section class="seo-intro" aria-labelledby="seo-main-heading">
-      <h1 id="seo-main-heading">ftbChess – Ücretsiz Online Satranç</h1>
-      <p>Arkadaşlarınla çevrim içi satranç oyna, Stockfish'e karşı pratik yap ve günlük bulmacaları çöz.</p>
+    <div id="root"></div>
+    <section class="seo-intro seo-guide-footer" aria-label="Satranç rehberleri">
+      <details>
+        <summary>Satranç rehberleri ve öğrenme kaynakları</summary>
       <nav class="seo-guide-links" aria-label="Satranç rehberleri">
         <a href="/online-satranc/">Ücretsiz online satranç</a>
         <a href="/arkadasla-satranc/">Arkadaşla satranç</a>
@@ -115,8 +116,15 @@
         <a href="/satranc-calisma-plani/">Satranç çalışma planı</a>
         <a href="/mobil-satranc/">Telefonda satranç oyna</a>
       </nav>
+      </details>
     </section>
-    <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <style>
+      .seo-guide-footer{max-width:1200px;margin:18px auto 28px;padding:14px 22px;border-top:1px solid #34404e;color:#a9adba;font:13px 'DM Sans',sans-serif}
+      .seo-guide-footer details>summary{cursor:pointer;color:#a9adba;font-weight:600;list-style-position:inside}
+      .seo-guide-footer .seo-guide-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+      .seo-guide-footer .seo-guide-links a{color:#c6b27e;text-decoration:none;font-size:12px}
+      .seo-guide-footer .seo-guide-links a:hover{text-decoration:underline}
+    </style>
   </body>
 </html>
