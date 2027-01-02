@@ -8830,3 +8830,96 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
     margin:0!important;
   }
 }
+
+
+/* Compact the info tab; keep its cards content-sized instead of stretching tall. */
+@media (orientation:landscape) and (min-width:900px) {
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    gap:8px!important;
+    padding:8px 4px!important;
+    overflow-y:auto!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > h3 {
+    flex:0 0 auto!important;
+    margin:2px 0 5px!important;
+    font-size:16px!important;
+    line-height:1.25!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > p {
+    display:flex!important;
+    flex:0 0 46px!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    min-height:46px!important;
+    max-height:46px!important;
+    margin:0!important;
+    padding:8px 12px!important;
+    border-radius:10px!important;
+    font-size:12px!important;
+    line-height:1.2!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > p b {
+    font-size:12px!important;
+    font-weight:800!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > button.full {
+    flex:0 0 38px!important;
+    min-height:38px!important;
+    height:38px!important;
+    margin:2px 0 0!important;
+    padding:7px 11px!important;
+    font-size:11px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > .room-info-invite {
+    display:grid!important;
+    flex:0 0 auto!important;
+    gap:6px!important;
+    margin:0!important;
+    padding:10px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > .room-info-invite small {
+    font-size:10px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > .room-info-invite a {
+    font-size:10px!important;
+    line-height:1.35!important;
+    overflow-wrap:anywhere!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > .room-info-invite button {
+    min-height:34px!important;
+    padding:7px 10px!important;
+    font-size:10px!important;
+  }
+}
+@media (max-width:899px),(orientation:portrait) and (max-width:1200px) {
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab {
+    justify-content:flex-start!important;
+    gap:8px!important;
+    padding:6px 2px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > h3 {
+    margin:2px 0 4px!important;
+    font-size:16px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > p {
+    flex:0 0 46px!important;
+    min-height:46px!important;
+    max-height:46px!important;
+    padding:8px 11px!important;
+    font-size:12px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > p b {
+    font-size:12px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > button.full {
+    min-height:38px!important;
+    height:38px!important;
+    margin:0!important;
+    padding:7px 10px!important;
+    font-size:11px!important;
+  }
+}
