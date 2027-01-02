@@ -11006,3 +11006,140 @@ html body:has(.online-lobby-page) .lobby-live-count {
     font-size:9px!important;
   }
 }
+
+
+/* SINGLE SOURCE OF TRUTH — the online lobby action rail.
+   A unique class avoids older generic .online-lobby-actions rules winning
+   through legacy device breakpoints or shared-board layouts. */
+@media (orientation:landscape) and (min-width:1101px) {
+  :root {
+    --ftb-chesscom-rail:440px!important;
+    --ftb-chesscom-board:min(430px,calc(100dvh - 190px),calc(100vw - 140px - 48px - 440px - 31px - 36px))!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    display:grid!important;
+    grid-template-columns:minmax(0,var(--ftb-chesscom-board)) 440px!important;
+    gap:31px!important;
+    width:calc(var(--ftb-chesscom-board) + 440px + 31px)!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:14px 0 0 48px!important;
+    padding:0!important;
+    justify-content:start!important;
+    overflow:visible!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide {
+    display:flex!important;
+    flex:0 0 440px!important;
+    width:440px!important;
+    min-width:440px!important;
+    max-width:440px!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 28px)!important;
+    height:min(680px,calc(100dvh - 28px))!important;
+    margin:0!important;
+    padding:0 0 18px!important;
+    transform:none!important;
+    zoom:1!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+  }
+}
+@media (orientation:landscape) and (min-width:700px) and (max-width:1100px) {
+  :root {
+    --ftb-chesscom-rail:360px!important;
+    --ftb-chesscom-board:min(282px,calc(100dvh - 180px),calc(100vw - 112px - 39px - 360px - 22px))!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    display:grid!important;
+    grid-template-columns:minmax(0,var(--ftb-chesscom-board)) 360px!important;
+    gap:22px!important;
+    width:calc(var(--ftb-chesscom-board) + 360px + 22px)!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:12px 0 0 39px!important;
+    padding:0!important;
+    justify-content:start!important;
+    overflow:visible!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide {
+    display:flex!important;
+    flex:0 0 360px!important;
+    width:360px!important;
+    min-width:360px!important;
+    max-width:360px!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 24px)!important;
+    height:min(640px,calc(100dvh - 24px))!important;
+    margin:0!important;
+    padding:0 0 14px!important;
+    transform:none!important;
+    zoom:1!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+  }
+}
+@media (max-width:699px) {
+  html body:has(.online-lobby-page) .online-lobby-actions-wide {
+    width:min(100%,420px)!important;
+    min-width:0!important;
+    max-width:420px!important;
+    flex:0 1 auto!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+}
+/* Larger controls follow the new rail's real width. */
+@media (orientation:landscape) and (min-width:700px) {
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-tabs,
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-tabs>button {
+    height:72px!important;
+    min-height:72px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-tabs {
+    flex:0 0 72px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-tabs>button {
+    font-size:15px!important;
+    padding:8px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-tabs>button small {
+    font-size:12px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-time-select {
+    height:58px!important;
+    min-height:58px!important;
+    margin:16px 18px 10px!important;
+    padding:0 14px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-time-select select {
+    font-size:16px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-start-button {
+    width:calc(100% - 36px)!important;
+    min-height:64px!important;
+    height:64px!important;
+    margin:0 18px 11px!important;
+    padding:12px!important;
+    font-size:20px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-action-button {
+    width:calc(100% - 36px)!important;
+    min-height:58px!important;
+    margin:0 18px 9px!important;
+    padding:10px 12px!important;
+    font-size:15px!important;
+    gap:10px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-find-button {
+    width:calc(100% - 36px)!important;
+    min-height:48px!important;
+    margin:0 18px 10px!important;
+    font-size:14px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide .lobby-room-tools {
+    margin:0 18px!important;
+  }
+}
