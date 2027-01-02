@@ -43,7 +43,7 @@ function PuzzlePiece({piece}) {
   />;
 }
 
-export default function DailyPuzzle({ api, token, onSolved }) {
+export default function DailyPuzzle({ api, token, user, onSolved }) {
   const [puzzleId, setPuzzleId] = useState("mate-h8");
   const [date, setDate] = useState("");
   const [fen, setFen] = useState(PUZZLES["mate-h8"].fen);
@@ -58,6 +58,12 @@ export default function DailyPuzzle({ api, token, onSolved }) {
   const puzzle = PUZZLES[puzzleId] || PUZZLES["mate-h8"];
   const game = useMemo(() => new Chess(fen), [fen]);
   const board = game.board();
+  const equippedPieces = user?.equipped?.pieces;
+  const equippedPieceClasses =
+    (typeof equippedPieces==="string" ? "pieces-black-"+equippedPieces.replace(/^pieces-/,"") : "")
+    +" "+(equippedPieces?.white ? "pieces-white-"+equippedPieces.white.replace(/^pieces-/,"") : "")
+    +" "+(equippedPieces?.black ? "pieces-black-"+equippedPieces.black.replace(/^pieces-/,"") : "");
+  const puzzleBoardClass = "daily-puzzle-board chessboard "+(user?.equipped?.board||"")+" "+equippedPieceClasses;
 
   useEffect(() => {
     let active = true;
@@ -159,7 +165,7 @@ export default function DailyPuzzle({ api, token, onSolved }) {
       </section>
       <section className="daily-puzzle-layout">
         <div className="daily-puzzle-board-wrap">
-          <div className="daily-puzzle-board">
+          <div className={puzzleBoardClass}>
             {board.map((row, rowIndex) => row.map((piece, colIndex) => {
               const square = String.fromCharCode(97 + colIndex) + (8 - rowIndex);
               const dark = (rowIndex + colIndex) % 2 !== 0;
