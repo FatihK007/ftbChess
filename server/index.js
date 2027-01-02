@@ -1231,6 +1231,11 @@ app.post("/api/puzzles/daily/solve",auth,(req,res)=>{
   const today=dailyPuzzleDateInfo();
   if(String(req.body?.puzzleId||"")!==today.id)return res.status(409).json({error:"Günün bulmacası değişmiş. Sayfayı yenileyip tekrar dene."});
   if(user.dailyPuzzle?.date===today.date)return res.json({ok:true,alreadySolved:true,reward:0,coins:Number(user.coins)||0});
+  const solutions={"mate-h8":{fen:"7k/8/5KQ1/8/8/8/8/8 w - - 0 1",from:"g6",to:"g7"},"mate-a8":{fen:"k7/8/1QK5/8/8/8/8/8 w - - 0 1",from:"b6",to:"b7"}};
+  const solution=solutions[today.id];
+  if(!solution||String(req.body?.from||"")!==solution.from||String(req.body?.to||"")!==solution.to)return res.status(400).json({error:"Günün mat hamlesi doğrulanamadı."});
+  try{const challenge=new Chess(solution.fen),move=challenge.move({from:solution.from,to:solution.to,promotion:"q"});if(!move||!challenge.isCheckmate())return res.status(400).json({error:"Bulmaca çözümü geçerli bir mat değil."});}
+  catch{return res.status(400).json({error:"Bulmaca çözümü doğrulanamadı."});}
   const reward=20;
   addCoins(db,user,reward,"daily_puzzle",{referenceId:"daily-puzzle:"+today.date,puzzleId:today.id});
   user.dailyPuzzle={date:today.date,puzzleId:today.id,solvedAt:new Date().toISOString()};
