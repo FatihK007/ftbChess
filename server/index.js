@@ -1215,8 +1215,10 @@ app.post("/api/friends/accept",auth,(req,res)=>{
 
 const DAILY_PUZZLE_IDS=["mate-h8","mate-a8"];
 function dailyPuzzleDateInfo(){
-  const now=new Date(),date=now.toISOString().slice(0,10);
-  const day=Math.floor(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())/86400000);
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const value=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  const date=value.year+"-"+value.month+"-"+value.day;
+  const day=Math.floor(Date.UTC(Number(value.year),Number(value.month)-1,Number(value.day))/86400000);
   return {date,id:DAILY_PUZZLE_IDS[((day%DAILY_PUZZLE_IDS.length)+DAILY_PUZZLE_IDS.length)%DAILY_PUZZLE_IDS.length]};
 }
 app.get("/api/puzzles/daily",auth,(req,res)=>{
