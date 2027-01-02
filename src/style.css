@@ -11740,3 +11740,36 @@ html body:has(.online-lobby-page) .lobby-live-count {
     margin:0 auto!important;
   }
 }
+
+
+/* Match the online action panel height exactly to the visible chessboard.
+   Both use --ftb-online-board-size; excess controls scroll inside the panel. */
+@media (orientation:landscape) and (min-width:1121px) {
+  html body:has(.online-lobby-page) .online-lobby-board-column .lobby-board-wrap {
+    width:var(--ftb-online-board-size)!important;
+    min-width:var(--ftb-online-board-size)!important;
+    max-width:var(--ftb-online-board-size)!important;
+    height:var(--ftb-online-board-size)!important;
+    min-height:var(--ftb-online-board-size)!important;
+    max-height:var(--ftb-online-board-size)!important;
+    aspect-ratio:1/1!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-board-column .lobby-board {
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    aspect-ratio:1/1!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions-wide {
+    align-self:stretch!important;
+    height:var(--ftb-online-board-size)!important;
+    min-height:var(--ftb-online-board-size)!important;
+    max-height:var(--ftb-online-board-size)!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    scrollbar-gutter:stable!important;
+  }
+}
