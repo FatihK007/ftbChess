@@ -11773,3 +11773,18 @@ html body:has(.online-lobby-page) .lobby-live-count {
     scrollbar-gutter:stable!important;
   }
 }
+
+
+/* Tablet/landscape online lobby: keep the action rail visibly shorter than
+   the board, rather than stretching it to the board's full height. */
+@media (orientation:landscape) and (min-width:700px) {
+  html body:has(.online-lobby-page) .online-lobby-actions-wide {
+    height: min(calc(var(--ftb-online-board-size) * .82), calc(100dvh - 300px))!important;
+    min-height:0!important;
+    max-height: min(calc(var(--ftb-online-board-size) * .82), calc(100dvh - 300px))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    align-self:start!important;
+    box-sizing:border-box!important;
+  }
+}
