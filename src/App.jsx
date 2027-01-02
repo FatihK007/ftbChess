@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { io } from "socket.io-client";
 import DailyPuzzle from "./DailyPuzzle.jsx";
+import { LANGUAGES, applyDocumentLanguage, getInitialLanguage } from "./i18n.js";
 
 const API = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://ftbchess.onrender.com" : "http://localhost:3001")).replace(/\/+$/, "");
 const TOKEN_KEY = "ftbchess_token";
@@ -397,6 +398,8 @@ function App() {
   const [user,setUser] = useState(null);
   const [page,setPage] = useState(()=>{const pathname=window.location.pathname.replace(/\/+$/,"");if(pathname==="/yavuz")return sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login";return localStorage.getItem(TOKEN_KEY)?"home":"auth";});
   const [theme,setTheme] = useState(localStorage.getItem("ftbchess_theme") || "dark");
+  const [language,setLanguage] = useState(getInitialLanguage);
+  useEffect(()=>{try{localStorage.setItem("ftbchess_language",language);}catch{};return applyDocumentLanguage(language);},[language]);
   const [holidayBannerVisible,setHolidayBannerVisible] = useState(true);
   const [authMode,setAuthMode] = useState("login");
   const [authSubmitting,setAuthSubmitting] = useState(false);
@@ -3034,7 +3037,7 @@ function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="news"?"Haberler":page==="community"?"Topluluk":page==="tournaments"?"Turnuvalar":page==="market"?"ftbChess Market":page==="achievements"?"Başarımlar":page==="puzzle"?"Günün Bulmacası":page==="profile"?"Profilim":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="discover"?"Keşfet & Gelişim":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h1></div><div className="top-actions"><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO · 🪙 {(user.coins||0).toLocaleString("tr-TR")} {user.membership?.tier?("· ftb "+(user.membership.tier==="premium"?"Premium":"Pro")):""}</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
+      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h1>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="news"?"Haberler":page==="community"?"Topluluk":page==="tournaments"?"Turnuvalar":page==="market"?"ftbChess Market":page==="achievements"?"Başarımlar":page==="puzzle"?"Günün Bulmacası":page==="profile"?"Profilim":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="discover"?"Keşfet & Gelişim":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h1></div><div className="top-actions"><label className="language-switcher" title="Arayüz dili" data-ftb-no-translate><span aria-hidden="true">🌐</span><select aria-label="Arayüz dili" value={language} onChange={event=>setLanguage(event.target.value)}>{LANGUAGES.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select></label><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO · 🪙 {(user.coins||0).toLocaleString("tr-TR")} {user.membership?.tier?("· ftb "+(user.membership.tier==="premium"?"Premium":"Pro")):""}</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
       {error&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
       {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
       {siteInfo.maintenanceMode&&page!=="admin"&&page!=="admin-login"&&<div className="site-announcement maintenance-announcement">ftbChess şu anda bakım modunda. Lütfen daha sonra tekrar dene.</div>}
