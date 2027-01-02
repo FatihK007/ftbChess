@@ -396,7 +396,7 @@ function App() {
   },[]);
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
   const [user,setUser] = useState(null);
-  const [page,setPage] = useState(()=>{const pathname=window.location.pathname.replace(/\/+$/,"");if(pathname==="/yavuz")return sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login";return localStorage.getItem(TOKEN_KEY)?"home":"auth";});
+  const [page,setPage] = useState(()=>{const pathname=window.location.pathname.replace(/\/+$/,"");if(pathname==="/yavuz")return sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login";if(new URLSearchParams(window.location.search).get("open")==="online")return "online";return localStorage.getItem(TOKEN_KEY)?"home":"auth";});
   const [theme,setTheme] = useState(localStorage.getItem("ftbchess_theme") || "dark");
   const [language,setLanguage] = useState(getInitialLanguage);
   useEffect(()=>{try{localStorage.setItem("ftbchess_language",language);}catch{};return applyDocumentLanguage(language);},[language]);
