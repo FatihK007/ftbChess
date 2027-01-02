@@ -11442,3 +11442,126 @@ html body:has(.online-lobby-page) .lobby-live-count {
     flex:0 0 300px!important;width:300px!important;min-width:300px!important;max-width:300px!important;
   }
 }
+
+
+/* Match the offline 1v1 board geometry exactly.
+   Offline .game-layout-modern uses a 600px board cap and calc(100dvh - 220px),
+   with a 36px board-card inset. Reuse the same available width, inset and
+   responsive breakpoint for the online lobby preview. */
+@media (orientation:landscape) and (min-width:1121px) {
+  html body:has(.online-lobby-page) .sidebar {
+    width:248px!important;min-width:248px!important;max-width:248px!important;
+    padding:28px 18px!important;
+  }
+  html body:has(.online-lobby-page) .main-content {
+    margin-left:248px!important;width:calc(100% - 248px)!important;
+    max-width:1700px!important;padding:0 42px!important;
+    min-width:0!important;box-sizing:border-box!important;
+    overflow:visible!important;
+  }
+  html body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    display:grid!important;
+    grid-template-columns:minmax(0,600px) minmax(300px,360px)!important;
+    gap:18px!important;
+    width:100%!important;max-width:1120px!important;min-width:0!important;
+    margin:8px auto 12px!important;padding:0 12px 12px!important;
+    align-items:start!important;justify-content:center!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:visible!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .main-content > .online-lobby-page > .online-lobby-board-column {
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;gap:8px!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:18px!important;box-sizing:border-box!important;
+    overflow:visible!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board-wrap {
+    display:block!important;flex:0 0 auto!important;
+    width:min(100%,600px,calc(100dvh - 220px))!important;
+    min-width:0!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    aspect-ratio:1/1!important;margin:0 auto!important;padding:0!important;
+    box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board {
+    display:grid!important;flex:none!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    aspect-ratio:1/1!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-rows:repeat(8,minmax(0,1fr))!important;
+    overflow:hidden!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board>.square {
+    width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide {
+    display:flex!important;flex:0 1 360px!important;
+    width:100%!important;min-width:0!important;max-width:360px!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:0 0 12px!important;
+    transform:none!important;zoom:1!important;
+    overflow-x:hidden!important;overflow-y:visible!important;box-sizing:border-box!important;
+  }
+}
+@media (orientation:landscape) and (min-width:700px) and (max-width:1120px) {
+  html body:has(.online-lobby-page) .sidebar {
+    width:205px!important;min-width:205px!important;max-width:205px!important;
+    padding:18px 12px!important;
+  }
+  html body:has(.online-lobby-page) .main-content {
+    margin-left:205px!important;width:calc(100% - 205px)!important;
+    max-width:none!important;padding:0 24px!important;
+    min-width:0!important;box-sizing:border-box!important;
+    overflow:visible!important;
+  }
+  html body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    display:grid!important;
+    grid-template-columns:minmax(0,700px)!important;
+    grid-template-rows:auto auto!important;
+    gap:14px!important;
+    width:100%!important;max-width:700px!important;min-width:0!important;
+    margin:8px auto 20px!important;padding:0 12px 12px!important;
+    align-items:start!important;justify-content:center!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:visible!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .main-content > .online-lobby-page > .online-lobby-board-column {
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;gap:8px!important;
+    width:100%!important;min-width:0!important;max-width:700px!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0 auto!important;padding:18px!important;box-sizing:border-box!important;
+    overflow:visible!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board-wrap {
+    display:block!important;flex:none!important;
+    width:min(100%,600px,calc(100dvh - 220px))!important;
+    min-width:0!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    aspect-ratio:1/1!important;margin:0 auto!important;padding:0!important;
+    box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board {
+    display:grid!important;flex:none!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    aspect-ratio:1/1!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-rows:repeat(8,minmax(0,1fr))!important;
+    overflow:hidden!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board>.square {
+    width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide {
+    display:flex!important;flex:0 1 auto!important;
+    width:100%!important;min-width:0!important;max-width:420px!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0 auto!important;padding:0 0 12px!important;
+    transform:none!important;zoom:1!important;
+    overflow:visible!important;box-sizing:border-box!important;
+  }
+}
