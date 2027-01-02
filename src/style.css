@@ -8705,3 +8705,15 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
     padding:11px 13px!important;
   }
 }
+
+@media (orientation:landscape) and (min-width:900px) {
+  html body:has(.room-game-layout) .room-game-info:has(> .room-rematch-panel) {
+    grid-template-rows:42px 48px minmax(0,1fr) auto auto!important;
+  }
+  html body:has(.room-game-layout) .room-game-info > .room-rematch-panel {
+    grid-row:4!important;
+  }
+  html body:has(.room-game-layout) .room-game-info > .room-bottom-actions {
+    grid-row:5!important;
+  }
+}
