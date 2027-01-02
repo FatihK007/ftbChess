@@ -726,9 +726,10 @@ function App() {
     if(area) area.scrollTo({top:area.scrollHeight,behavior:"smooth"});
   },[chatMessages]);
   useEffect(()=>{
+    if(page==="room"&&roomReviewPly!==null)return;
     const area=moveHistoryRef.current;
     if(area) area.scrollTo({top:area.scrollHeight,behavior:"smooth"});
-  },[moves]);
+  },[moves,page,roomReviewPly]);
 
   function animatePieceMove(move){
     if(!move?.from||!move?.to||!move?.color||!move?.piece) return;
@@ -775,6 +776,11 @@ function App() {
     const target=Math.max(0,Math.min(moves.length,nextPly));
     animateReplayTransition({moves},roomReviewPly??moves.length,target);
     setRoomReviewPly(target);
+  }
+  function goToRoomReviewPly(nextPly){
+    const target=Math.max(0,Math.min(moves.length,Number(nextPly)||0));
+    if(target>=moves.length){setRoomReviewPly(null);return;}
+    setRoomReviewStep(target);
   }
   function replayUciToSan(fen,uci){
     if(!uci||uci.length<4)return "—";
@@ -2345,7 +2351,7 @@ function App() {
           const joined=await emitSocketAck(s,"room:join",{code:candidate.code});
           currentRoomCode.current=candidate.code;
           roomRef.current=joined.room;
-          setRoomCode(candidate.code);setRoom(joined.room);setChatMessages([]);setPage("room");
+          setRoomCode(candidate.code);setRoom(joined.room);setChatMessages([]);setRoomReviewPly(null);setPage("room");
           setPublicRooms(rooms=>rooms.filter(item=>item.code!==candidate.code));
           return;
         }catch{}
@@ -2371,7 +2377,7 @@ function App() {
       if(!r.ok) throw new Error(d.error||"Oda oluşturulamadı.");
       const joined=await emitSocketAck(s,"room:join",{code:d.room.code});
       currentRoomCode.current=d.room.code;
-      setRoomCode(d.room.code);setRoom(joined.room||d.room);setChatMessages([]);setPage("room");
+      setRoomCode(d.room.code);setRoom(joined.room||d.room);setChatMessages([]);setRoomReviewPly(null);setPage("room");
     }catch(e){setError(e.message);}
   }
   async function joinRoomByCode(rawCode){
@@ -2395,7 +2401,7 @@ function App() {
       }
       const joined=await emitSocketAck(s,"room:join",{code});
       currentRoomCode.current=code;
-      setRoomCode(code);roomRef.current=joined.room;setRoom(joined.room);setChatMessages([]);setPage("room");
+      setRoomCode(code);roomRef.current=joined.room;setRoom(joined.room);setChatMessages([]);setRoomReviewPly(null);setPage("room");
       clearInviteFromUrl();
       setPublicRooms(rooms=>rooms.filter(item=>item.code!==code));
     }catch(e){setError(e.message);}
@@ -3039,7 +3045,7 @@ function App() {
       </div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h2>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="news"?"Haberler":page==="community"?"Topluluk":page==="tournaments"?"Turnuvalar":page==="market"?"ftbChess Market":page==="achievements"?"Başarımlar":page==="puzzle"?"Günün Bulmacası":page==="profile"?"Profilim":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?"Oyun odası":page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="discover"?"Keşfet & Gelişim":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h2></div><div className="top-actions"><label className="language-switcher" title="Arayüz dili" data-ftb-no-translate><span aria-hidden="true">🌐</span><select aria-label="Arayüz dili" value={language} onChange={event=>setLanguage(event.target.value)}>{LANGUAGES.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select></label><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO · 🪙 {(user.coins||0).toLocaleString("tr-TR")} {user.membership?.tier?("· ftb "+(user.membership.tier==="premium"?"Premium":"Pro")):""}</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
+      <header className="topbar"><div><span className="eyebrow">SATranç PLATFORMU</span><h2>{page==="admin"||page==="admin-login"?"ftbChess yönetici paneli":page==="news"?"Haberler":page==="community"?"Topluluk":page==="tournaments"?"Turnuvalar":page==="market"?"ftbChess Market":page==="achievements"?"Başarımlar":page==="puzzle"?"Günün Bulmacası":page==="profile"?"Profilim":page==="home"?"Ana sayfa":page==="auth"?"Hesap":page==="practice"?"Pratik alanı":page==="online"?"Online oyun":page==="room"?(isRoomSpectator?"Maç izleniyor":"Oyun odası"):page==="leaderboard"?"Oyuncu sıralaması":page==="friends"?"Arkadaşlar":page==="history"?"Maç geçmişi":page==="discover"?"Keşfet & Gelişim":page==="training"?"Taş alıştırması":"Satranç tahtası"}</h2></div><div className="top-actions"><label className="language-switcher" title="Arayüz dili" data-ftb-no-translate><span aria-hidden="true">🌐</span><select aria-label="Arayüz dili" value={language} onChange={event=>setLanguage(event.target.value)}>{LANGUAGES.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select></label><span className="server-status"><i/> Sistem hazır</span>{page==="admin"?<button className="secondary small" onClick={adminLogout}>Yönetici çıkış</button>:user?<div className="top-user">{user.username}<span>{user.rating} ELO · 🪙 {(user.coins||0).toLocaleString("tr-TR")} {user.membership?.tier?("· ftb "+(user.membership.tier==="premium"?"Premium":"Pro")):""}</span></div>:<button className="primary small" onClick={()=>setPage("auth")}>Giriş / Kayıt</button>}</div></header>
       {error&&<div className="alert error">{error}<button onClick={()=>setError("")}>×</button></div>}
       {notice&&<div className="alert success">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
       {siteInfo.maintenanceMode&&page!=="admin"&&page!=="admin-login"&&<div className="site-announcement maintenance-announcement">ftbChess şu anda bakım modunda. Lütfen daha sonra tekrar dene.</div>}
@@ -3323,7 +3329,59 @@ function App() {
           <div className="lobby-live-count">● ŞU ANDA ftbChess'te çevrimiçi oyunlar</div>
         </aside>
       </div>}
-      {page==="room"&&<div className="game-layout room-game-layout">
+      {page==="room"&&isRoomSpectator?<div className="page game-history-page live-watch-page">
+        <div className="history-page-heading">
+          <div><span className="eyebrow">FTBCHESS · CANLI YAYIN</span><h2>Maç izleniyor</h2><p>Tahtayı, hamle geçmişini ve oyun akışını canlı takip et.</p></div>
+          <button className="secondary" onClick={()=>{socketRef.current?.emit("room:leave",{code:room?.code});currentRoomCode.current=null;roomRef.current=null;setRoom(null);setChatMessages([]);setRoomReviewPly(null);setPage("online");loadPublicRooms(true);}}>← Oda listesi</button>
+        </div>
+        <section className="history-replay-card live-watch-card">
+          <div className="review-result-header live-watch-result-header">
+            <div>
+              <span className="eyebrow">{room?.status==="playing"?"CANLI MAÇ":"MAÇ TAMAMLANDI"}</span>
+              <h2>{room?.host?.username||"Beyaz"} <span>vs</span> {room?.guest?.username||"Siyah"}</h2>
+              <p>{room?.code||roomCode} · {room?.timeControlMinutes||10} dk · {moves.length} yarım hamle</p>
+            </div>
+            <span className={"live-watch-pill "+(room?.status==="playing"?"is-live":"is-finished")}>{room?.status==="playing"?"● CANLI":room?.result==="draw"?"½ BERABERE":"MAÇ BİTTİ"}</span>
+          </div>
+          <div className="history-review-layout live-watch-layout">
+            <div className="history-review-board live-watch-board">
+              <div className="review-board-heading">
+                <div><b>Maç tahtası</b><small>{roomReviewPly===null?"Canlı konum":("İncelenen hamle "+roomReviewPly+" / "+moves.length)}</small></div>
+                <span className={"live-watch-board-state "+(roomReviewPly===null&&room?.status==="playing"?"is-live":"")}>{roomReviewPly===null&&room?.status==="playing"?"CANLI":roomReviewPly===null?"SON KONUM":"GERİ OYNATMA"}</span>
+              </div>
+              {boardResultMessage&&<div className={"game-result-banner "+(user?.equipped?.effect||"")}>{boardResultMessage}</div>}
+              {renderBoard(false)}
+              <div className="room-replay-controls review-replay-controls live-watch-controls">
+                <button title="Başa dön" disabled={!moves.length} onClick={()=>goToRoomReviewPly(0)}>⏮</button>
+                <button title="Bir önceki hamle" disabled={(roomReviewPly??moves.length)<=0} onClick={()=>goToRoomReviewPly((roomReviewPly??moves.length)-1)}>‹</button>
+                <button className="replay-play-button live-watch-follow" onClick={()=>setRoomReviewPly(null)}>● Canlı</button>
+                <button title="Bir sonraki hamle" disabled={roomReviewPly===null||roomReviewPly>=moves.length} onClick={()=>goToRoomReviewPly((roomReviewPly??moves.length)+1)}>›</button>
+                <button title="Canlı konuma dön" disabled={roomReviewPly===null} onClick={()=>setRoomReviewPly(null)}>⏭</button>
+              </div>
+            </div>
+            <aside className="history-review-sidebar live-watch-sidebar">
+              <section className="match-analysis-panel live-watch-summary">
+                <div className="match-analysis-heading">
+                  <div><b>Maç durumu</b><small>{room?.status==="playing"?"Hamleler anlık güncelleniyor":"Karşılaşma sona erdi"}</small></div>
+                  <span className={"live-watch-pill small "+(room?.status==="playing"?"is-live":"is-finished")}>{room?.status==="playing"?"● CANLI":"BİTTİ"}</span>
+                </div>
+                <div className="live-watch-player-grid">
+                  <div className="live-watch-player-card">{renderRoomPlayer(room?.host,"♔ Beyaz","🧸")}<strong>{formatClock(roomTimeRemaining("white"))}</strong></div>
+                  <div className="live-watch-player-card">{renderRoomPlayer(room?.guest,"♚ Siyah","🌸")}<strong>{formatClock(roomTimeRemaining("black"))}</strong></div>
+                </div>
+                <div className="live-watch-detail-grid">
+                  <span>Oda kodu</span><b>{room?.code||roomCode}</b>
+                  <span>Tempo</span><b>{room?.timeControlMinutes||10} dakika</b>
+                  <span>Hamle</span><b>{moves.length} yarım hamle</b>
+                </div>
+              </section>
+              <div className="history-review-moves live-watch-moves">
+                {renderMoveHistory({list:moves,activePly:roomReviewPly??moves.length,onSelect:goToRoomReviewPly})}
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>:page==="room"&&<div className="game-layout room-game-layout">
         <div className="board-panel room-board-panel">
           <div className="room-board-stack">
             <div className="room-player-strip room-opponent-strip">{isRoomSpectator?renderRoomPlayer(room?.host,"♔ Beyaz","🧸"):renderRoomPlayer(room?.host?.username===user?.username?room?.guest:room?.host,room?.host?.username===user?.username?"♚ Siyah":"♔ Beyaz","🧸")}<div className={room?.fen&&new Chess(room.fen).turn()===(isRoomSpectator?"w":room?.host?.username===user?.username?"b":"w")&&room?.status==="playing"?"room-clock active":"room-clock"}><strong>{formatClock(roomTimeRemaining(isRoomSpectator?"white":room?.host?.username===user?.username?"black":"white"))}</strong></div></div>
