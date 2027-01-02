@@ -107,8 +107,11 @@ export default function DailyPuzzle({ api, token, onSolved }) {
           : "Tebrikler! " + data.reward + " Coin kazandın. Yeni bakiyen: " + Number(data.coins || 0).toLocaleString("tr-TR") + " Coin.");
         onSolved?.(data);
       } catch (rewardError) {
-        setRewardText("Doğru hamle! Ödülün sunucuya bağlanınca doğrulanabilir.");
-        setError(rewardError.message || "");
+        setSolved(false);
+        setFen(puzzle.fen);
+        setSelected(null);
+        setRewardText("");
+        setError("Hamle doğru; ödül sunucuda doğrulanamadı. Bağlantı düzeldiğinde aynı hamleyi yeniden deneyebilirsin. " + (rewardError.message || ""));
       } finally {
         setSubmitting(false);
       }
