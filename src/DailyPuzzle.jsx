@@ -26,6 +26,23 @@ const GLYPHS = {
   b: { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" }
 };
 
+function PuzzlePiece({piece}) {
+  const [imageFailed,setImageFailed] = useState(false);
+  const code = piece.color + piece.type;
+  const label = ({k:"Şah",q:"Vezir",r:"Kale",b:"Fil",n:"At",p:"Piyon"})[piece.type] || "Satranç taşı";
+  if (imageFailed) {
+    return <span className={"chess-piece-svg chess-piece-fallback puzzle-piece-image " + (piece.color==="w"?"white-piece":"black-piece")} role="img" aria-label={(piece.color==="w"?"Beyaz ":"Siyah ")+label}>{GLYPHS[piece.color][piece.type]}</span>;
+  }
+  return <img
+    className={"chess-piece-svg puzzle-piece-image " + (piece.color==="w"?"white-piece":"black-piece")}
+    src={"https://raw.githubusercontent.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces/main/chess/"+code+".svg"}
+    alt={(piece.color==="w"?"Beyaz ":"Siyah ")+label}
+    draggable="false"
+    loading="eager"
+    onError={()=>setImageFailed(true)}
+  />;
+}
+
 export default function DailyPuzzle({ api, token, onSolved }) {
   const [puzzleId, setPuzzleId] = useState("mate-h8");
   const [date, setDate] = useState("");
@@ -157,7 +174,7 @@ export default function DailyPuzzle({ api, token, onSolved }) {
                   aria-label={square + (piece ? " " + piece.color + " " + piece.type : " boş")}
                   disabled={loading || solved || submitting || alreadySolved}
                 >
-                  {piece && <span className={piece.color === "w" ? "puzzle-piece white" : "puzzle-piece black"}>{GLYPHS[piece.color][piece.type]}</span>}
+                  {piece && <PuzzlePiece piece={piece}/>}
                   {rowIndex === 7 && <small className="puzzle-file-label">{String.fromCharCode(97 + colIndex)}</small>}
                   {colIndex === 0 && <small className="puzzle-rank-label">{8 - rowIndex}</small>}
                 </button>
