@@ -7606,3 +7606,639 @@ html body:has(.online-lobby-page) .sidebar .user-info small {
   width:min(100%,620px)!important;
   margin:0 auto!important;
 }
+
+
+/* 2027-01-02: refreshed live-room composition and dedicated own-player strip. */
+html body:has(.room-game-layout) .room-game-info {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:12px!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:12px!important;
+  border:1px solid rgba(143,174,219,.17)!important;
+  border-radius:20px!important;
+  background:linear-gradient(155deg,#17263b 0%,#101b2d 58%,#111827 100%)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)!important;
+  color:#edf3ff!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+html body:has(.room-game-layout) .room-panel-heading {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-width:0!important;
+  padding:4px 5px 1px!important;
+}
+html body:has(.room-game-layout) .room-panel-title {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+html body:has(.room-game-layout) .room-panel-eyebrow {
+  color:#91a9cb!important;
+  font-size:9px!important;
+  font-weight:850!important;
+  letter-spacing:1.5px!important;
+  line-height:1.2!important;
+}
+html body:has(.room-game-layout) .room-panel-title>b {
+  color:#f3f7ff!important;
+  font-size:19px!important;
+  font-weight:850!important;
+  letter-spacing:-.35px!important;
+  line-height:1.15!important;
+}
+html body:has(.room-game-layout) .room-panel-status {
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  gap:7px!important;
+  min-height:30px!important;
+  padding:0 10px!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.045)!important;
+  color:#c3cede!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  white-space:nowrap!important;
+}
+html body:has(.room-game-layout) .room-panel-status i {
+  display:block!important;
+  width:7px!important;
+  height:7px!important;
+  border-radius:50%!important;
+  background:#e0ad63!important;
+  box-shadow:0 0 0 4px rgba(224,173,99,.12)!important;
+}
+html body:has(.room-game-layout) .room-panel-status.connected i {
+  background:#53d69a!important;
+  box-shadow:0 0 0 4px rgba(83,214,154,.12)!important;
+}
+html body:has(.room-game-layout) .room-side-nav {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  flex:0 0 50px!important;
+  height:50px!important;
+  min-height:50px!important;
+  padding:4px!important;
+  gap:4px!important;
+  border:1px solid rgba(255,255,255,.065)!important;
+  border-radius:13px!important;
+  background:rgba(5,12,23,.42)!important;
+  box-sizing:border-box!important;
+}
+html body:has(.room-game-layout) .room-side-nav button {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:0!important;
+  padding:0 5px!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  color:#9eacc1!important;
+  font-size:12px!important;
+  font-weight:750!important;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease!important;
+}
+html body:has(.room-game-layout) .room-side-nav button.active {
+  border:1px solid rgba(144,181,231,.19)!important;
+  background:linear-gradient(135deg,#29466d,#1c3454)!important;
+  color:#fff!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+html body:has(.room-game-layout) .room-live-moves-panel {
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  gap:10px!important;
+  padding:0 1px!important;
+  overflow:hidden!important;
+}
+html body:has(.room-game-layout) .room-replay-controls-modern {
+  display:grid!important;
+  flex:0 0 42px!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:7px!important;
+}
+html body:has(.room-game-layout) .room-replay-controls-modern button {
+  min-width:0!important;
+  min-height:40px!important;
+  padding:0 4px!important;
+  border:1px solid rgba(157,185,224,.14)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.055)!important;
+  color:#d6e1f1!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+html body:has(.room-game-layout) .room-replay-controls-modern button:disabled {
+  opacity:.28!important;
+}
+html body:has(.room-game-layout) .room-replay-controls-modern .room-replay-live {
+  border-color:rgba(245,205,115,.45)!important;
+  background:linear-gradient(135deg,#f2d88e,#d9ad5b)!important;
+  color:#332716!important;
+  font-size:12px!important;
+  box-shadow:0 4px 12px rgba(211,166,77,.15)!important;
+}
+html body:has(.room-game-layout) .modern-move-history {
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-height:150px!important;
+  max-height:none!important;
+  overflow:hidden!important;
+  border:1px solid rgba(126,160,207,.19)!important;
+  border-radius:15px!important;
+  background:linear-gradient(160deg,#172b46,#13243b)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+html body:has(.room-game-layout) .modern-move-head {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  padding:12px 13px 10px!important;
+  border-bottom:1px solid rgba(255,255,255,.065)!important;
+  background:rgba(255,255,255,.025)!important;
+}
+html body:has(.room-game-layout) .modern-move-head>div {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:3px!important;
+}
+html body:has(.room-game-layout) .modern-move-head .eyebrow {
+  color:#d8b76f!important;
+  font-size:9px!important;
+  font-weight:850!important;
+  letter-spacing:1.35px!important;
+}
+html body:has(.room-game-layout) .modern-move-head b {
+  color:#f0f5fc!important;
+  font-size:14px!important;
+  font-weight:850!important;
+}
+html body:has(.room-game-layout) .modern-move-head .move-count {
+  color:#9eafc5!important;
+  font-size:10px!important;
+  white-space:nowrap!important;
+}
+html body:has(.room-game-layout) .modern-move-columns {
+  display:grid!important;
+  flex:0 0 28px!important;
+  grid-template-columns:30px minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:center!important;
+  padding:0 10px!important;
+  background:rgba(3,10,20,.2)!important;
+  color:#91a4bf!important;
+  font-size:9px!important;
+  font-weight:850!important;
+  letter-spacing:.65px!important;
+}
+html body:has(.room-game-layout) .modern-move-rows {
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow:auto!important;
+  padding:5px 8px 8px!important;
+  overscroll-behavior:contain!important;
+}
+html body:has(.room-game-layout) .modern-move-row {
+  display:grid!important;
+  grid-template-columns:30px minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:5px!important;
+  min-height:34px!important;
+  border-bottom:1px solid rgba(255,255,255,.035)!important;
+}
+html body:has(.room-game-layout) .modern-move-row .move-number {
+  color:#71839c!important;
+  font-size:10px!important;
+  text-align:center!important;
+}
+html body:has(.room-game-layout) .modern-move-row .move-cell {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  min-width:0!important;
+  min-height:28px!important;
+  padding:4px 8px!important;
+  border:1px solid transparent!important;
+  border-radius:7px!important;
+  background:rgba(255,255,255,.035)!important;
+  color:#e2eaf5!important;
+  font-size:12px!important;
+  font-weight:750!important;
+  text-align:left!important;
+}
+html body:has(.room-game-layout) .modern-move-row .move-cell.active {
+  border-color:rgba(242,207,127,.45)!important;
+  background:rgba(226,184,99,.17)!important;
+  color:#ffe1a0!important;
+}
+html body:has(.room-game-layout) .modern-move-empty {
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  min-height:125px!important;
+  padding:16px!important;
+  color:#a9b9ce!important;
+  text-align:center!important;
+}
+html body:has(.room-game-layout) .modern-move-empty>span {
+  display:grid!important;
+  place-items:center!important;
+  width:38px!important;
+  height:38px!important;
+  border:1px solid rgba(157,185,224,.14)!important;
+  border-radius:12px!important;
+  background:rgba(255,255,255,.045)!important;
+  color:#c2d2e8!important;
+  font-size:21px!important;
+}
+html body:has(.room-game-layout) .modern-move-empty b {
+  color:#edf3fb!important;
+  font-size:13px!important;
+  font-weight:850!important;
+}
+html body:has(.room-game-layout) .modern-move-empty small {
+  color:#91a3bc!important;
+  font-size:11px!important;
+  line-height:1.45!important;
+}
+html body:has(.room-game-layout) .room-bottom-actions {
+  display:grid!important;
+  flex:0 0 auto!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
+  margin:0!important;
+  padding:10px 1px 1px!important;
+  border-top:1px solid rgba(255,255,255,.08)!important;
+}
+html body:has(.room-game-layout) .room-bottom-actions button {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:0!important;
+  min-height:42px!important;
+  padding:8px 7px!important;
+  border:1px solid rgba(168,184,207,.14)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.055)!important;
+  color:#dce5f2!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  white-space:normal!important;
+  transition:background .16s ease,border-color .16s ease!important;
+}
+html body:has(.room-game-layout) .room-bottom-actions button:nth-child(2) {
+  border-color:rgba(111,174,224,.22)!important;
+  background:rgba(57,119,174,.16)!important;
+  color:#cbe7ff!important;
+}
+html body:has(.room-game-layout) .room-bottom-actions button:nth-child(3) {
+  border-color:rgba(222,126,126,.2)!important;
+  background:rgba(154,56,64,.14)!important;
+  color:#ffc4c4!important;
+}
+html body:has(.room-game-layout) .room-bottom-actions button:disabled {
+  opacity:.38!important;
+  cursor:not-allowed!important;
+}
+html body:has(.room-game-layout) .room-chat-box {
+  flex:1 1 auto!important;
+  min-height:230px!important;
+  padding:2px 1px!important;
+  background:transparent!important;
+}
+html body:has(.room-game-layout) .room-chat-box .chat-messages {
+  flex:1 1 auto!important;
+  min-height:120px!important;
+  border:1px solid rgba(255,255,255,.07)!important;
+  border-radius:13px!important;
+  background:rgba(4,12,23,.28)!important;
+}
+html body:has(.room-game-layout) .room-chat-box form {
+  display:flex!important;
+  gap:8px!important;
+  margin-top:9px!important;
+}
+html body:has(.room-game-layout) .room-chat-box form input {
+  min-width:0!important;
+  border:1px solid rgba(158,183,218,.18)!important;
+  border-radius:10px!important;
+  background:rgba(4,12,23,.42)!important;
+  color:#f1f5fb!important;
+}
+html body:has(.room-game-layout) .room-info-tab {
+  flex:1 1 auto!important;
+  min-height:0!important;
+  padding:4px 3px!important;
+  overflow:auto!important;
+}
+html body:has(.room-game-layout) .room-info-tab h3 {
+  margin:5px 0 12px!important;
+  color:#f2f6fd!important;
+  font-size:17px!important;
+}
+html body:has(.room-game-layout) .room-info-tab p {
+  display:flex!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  padding:12px 10px!important;
+  border:1px solid rgba(255,255,255,.055)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.035)!important;
+  color:#9eafc5!important;
+}
+html body:has(.room-game-layout) .room-info-tab p b {
+  color:#eef4fc!important;
+}
+
+/* Keep the local player's name and clock in a real row below the board. */
+html body:has(.room-game-layout) .room-board-panel > .room-own-strip {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  visibility:visible!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 0 58px!important;
+  width:min(100%,calc(var(--ftb-room-final-board, 680px) + 18px))!important;
+  max-width:100%!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  margin:0 auto!important;
+  padding:6px 10px!important;
+  gap:10px!important;
+  border:1px solid rgba(138,174,224,.19)!important;
+  border-radius:13px!important;
+  background:linear-gradient(100deg,#172a43,#132238)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.045)!important;
+  color:#eef4fc!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+html body:has(.room-game-layout) .room-own-strip .room-own-marker {
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:36px!important;
+  height:24px!important;
+  padding:0 7px!important;
+  border:1px solid rgba(240,202,119,.32)!important;
+  border-radius:7px!important;
+  background:rgba(219,174,91,.15)!important;
+  color:#f2d18f!important;
+  font-size:9px!important;
+  font-weight:950!important;
+  letter-spacing:.8px!important;
+}
+html body:has(.room-game-layout) .room-own-strip .player-row {
+  display:flex!important;
+  flex:1 1 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  align-items:center!important;
+  gap:9px!important;
+  overflow:visible!important;
+}
+html body:has(.room-game-layout) .room-own-strip .match-player-copy,
+html body:has(.room-game-layout) .room-own-strip .match-player-name,
+html body:has(.room-game-layout) .room-own-strip .match-player-name>b {
+  display:block!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:visible!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+html body:has(.room-game-layout) .room-own-strip .match-player-name>b {
+  color:#f4f7fc!important;
+  font-size:14px!important;
+  font-weight:850!important;
+  line-height:1.15!important;
+}
+html body:has(.room-game-layout) .room-own-strip .match-player-copy>small {
+  display:block!important;
+  margin-top:3px!important;
+  color:#9fb1c9!important;
+  font-size:10px!important;
+}
+html body:has(.room-game-layout) .room-own-strip .match-player-cosmetics {
+  display:none!important;
+}
+html body:has(.room-game-layout) .room-own-strip .room-clock {
+  flex:0 0 96px!important;
+  min-width:96px!important;
+  padding:7px 9px!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  border-radius:9px!important;
+  background:rgba(3,9,18,.42)!important;
+  color:#dbe7f7!important;
+  text-align:center!important;
+}
+html body:has(.room-game-layout) .room-own-strip .room-clock.active {
+  border-color:rgba(111,211,167,.35)!important;
+  background:rgba(58,147,111,.2)!important;
+  color:#d7ffeb!important;
+}
+
+/* Wide landscape: preserve the board size while giving the control panel its own rail. */
+@media (orientation:landscape) and (min-width:900px) {
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-final-panel:clamp(330px,29vw,420px);
+    --ftb-room-final-board:min(72dvh,calc(100dvh - 226px),700px,calc(100vw - var(--ftb-room-final-panel) - 120px));
+    display:grid!important;
+    grid-template-columns:minmax(0,calc(var(--ftb-room-final-board) + 18px)) minmax(0,var(--ftb-room-final-panel))!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:clamp(16px,2vw,28px)!important;
+    width:min(calc(100% - 32px),1440px)!important;
+    max-width:1440px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:0!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.room-game-layout) .room-board-panel {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:46px var(--ftb-room-final-board) 58px!important;
+    justify-items:center!important;
+    align-items:center!important;
+    align-content:center!important;
+    gap:7px!important;
+    width:100%!important;
+    height:auto!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.room-game-layout) .room-board-panel > .room-opponent-strip {
+    grid-column:1!important;
+    grid-row:1!important;
+    display:flex!important;
+    width:min(100%,calc(var(--ftb-room-final-board) + 18px))!important;
+    height:46px!important;
+    min-height:46px!important;
+    max-height:46px!important;
+    margin:0 auto!important;
+    overflow:visible!important;
+  }
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation {
+    grid-column:1!important;
+    grid-row:2!important;
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:calc(var(--ftb-room-final-board) + 18px)!important;
+    max-width:100%!important;
+    height:var(--ftb-room-final-board)!important;
+    min-height:0!important;
+    max-height:var(--ftb-room-final-board)!important;
+    margin:0 auto!important;
+    gap:8px!important;
+    overflow:visible!important;
+  }
+  body:has(.room-game-layout) .room-board-panel .board-and-score {
+    display:flex!important;
+    flex:0 0 var(--ftb-room-final-board)!important;
+    width:var(--ftb-room-final-board)!important;
+    height:var(--ftb-room-final-board)!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:var(--ftb-room-final-board)!important;
+    max-height:var(--ftb-room-final-board)!important;
+  }
+  body:has(.room-game-layout) .room-board-panel .board-with-evaluation .chessboard {
+    display:grid!important;
+    flex:0 0 var(--ftb-room-final-board)!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-rows:repeat(8,minmax(0,1fr))!important;
+    width:var(--ftb-room-final-board)!important;
+    height:var(--ftb-room-final-board)!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:var(--ftb-room-final-board)!important;
+    max-height:var(--ftb-room-final-board)!important;
+    aspect-ratio:1/1!important;
+    overflow:hidden!important;
+  }
+  body:has(.room-game-layout) .room-board-panel .evaluation-bar {
+    flex:0 0 10px!important;
+    width:10px!important;
+    height:var(--ftb-room-final-board)!important;
+    min-height:0!important;
+  }
+  body:has(.room-game-layout) .room-board-panel > .room-own-strip {
+    grid-column:1!important;
+    grid-row:3!important;
+    width:min(100%,calc(var(--ftb-room-final-board) + 18px))!important;
+  }
+  body:has(.room-game-layout) .room-game-info {
+    align-self:center!important;
+    width:100%!important;
+    max-width:var(--ftb-room-final-panel)!important;
+    height:min(640px,calc(100dvh - 116px))!important;
+    min-height:440px!important;
+    max-height:calc(100dvh - 116px)!important;
+    margin:0!important;
+    overflow:hidden!important;
+  }
+}
+
+/* Narrow landscape tablets and portrait phones: stack the same components cleanly. */
+@media (max-width:899px), (orientation:portrait) and (max-width:1200px) {
+  body:has(.room-game-layout) .room-game-layout {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:14px!important;
+    width:100%!important;
+    max-width:760px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:0 12px 18px!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.room-game-layout) .room-board-panel {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:7px!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    padding:0!important;
+    overflow:visible!important;
+  }
+  body:has(.room-game-layout) .room-board-panel > .room-opponent-strip,
+  body:has(.room-game-layout) .room-board-panel > .room-own-strip {
+    display:flex!important;
+    flex:0 0 50px!important;
+    width:min(100%,calc(min(92vw,600px) + 18px))!important;
+    height:50px!important;
+    min-height:50px!important;
+    max-height:50px!important;
+    margin:0 auto!important;
+  }
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation {
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:min(calc(100vw - 40px),calc(74dvh + 18px),618px)!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    gap:7px!important;
+  }
+  body:has(.room-game-layout) .room-board-panel .board-and-score,
+  body:has(.room-game-layout) .room-board-panel .board-with-evaluation .chessboard {
+    width:min(calc(100vw - 58px),74dvh,600px)!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:1/1!important;
+  }
+  body:has(.room-game-layout) .room-game-info {
+    width:min(100%,680px)!important;
+    max-width:680px!important;
+    height:auto!important;
+    min-height:460px!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+}
