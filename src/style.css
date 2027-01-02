@@ -11668,7 +11668,7 @@ html body:has(.online-lobby-page) .lobby-live-count {
     box-sizing:border-box!important;
   }
 }
-@media (orientation:landscape) and (min-width:1300px) {
+@media (orientation:landscape) and (min-width:1121px) {
   html body:has(.online-lobby-page) .main-content {
     margin-left:248px!important;
     width:calc(100% - 248px)!important;
