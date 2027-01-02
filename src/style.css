@@ -8005,3 +8005,75 @@ body:has(.room-game-layout) .room-game-info .room-move-list{min-height:220px!imp
   }
   body:has(.room-game-layout) .room-player-strip{min-height:46px!important;height:46px!important;flex-basis:46px!important}
 }
+
+
+/* Room Info tab: explicit readable typography, overriding compact tablet rules. */
+html body .room-game-layout .room-game-info > .room-info-tab{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:300px!important;
+  padding:22px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  font-size:18px!important;
+  line-height:1.65!important;
+  color:#f3f1eb!important;
+  box-sizing:border-box!important;
+}
+html body .room-game-layout .room-game-info > .room-info-tab h3{
+  display:block!important;
+  margin:0 0 20px!important;
+  font-size:23px!important;
+  line-height:1.3!important;
+  font-weight:800!important;
+  color:#fff!important;
+}
+html body .room-game-layout .room-game-info > .room-info-tab p{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+  margin:0!important;
+  padding:16px 0!important;
+  font-size:17px!important;
+  line-height:1.55!important;
+  color:#d2d0ca!important;
+}
+html body .room-game-layout .room-game-info > .room-info-tab p b{
+  display:inline-block!important;
+  font-size:17px!important;
+  line-height:1.55!important;
+  font-weight:800!important;
+  color:#fff!important;
+  text-align:right!important;
+}
+html body .room-game-layout .room-game-info > .room-info-tab .room-info-invite{
+  display:grid!important;
+  gap:12px!important;
+  margin-top:18px!important;
+  padding:16px!important;
+}
+html body .room-game-layout .room-game-info > .room-info-tab .room-info-invite small{
+  font-size:14px!important;
+  line-height:1.5!important;
+}
+html body .room-game-layout .room-game-info > .room-info-tab .room-info-invite a{
+  display:block!important;
+  font-size:14px!important;
+  line-height:1.5!important;
+  overflow-wrap:anywhere!important;
+}
+html body .room-game-layout .room-game-info > .room-info-tab button{
+  min-height:44px!important;
+  padding:10px 14px!important;
+  font-size:15px!important;
+  font-weight:750!important;
+}
+@media(max-width:1050px){
+  html body .room-game-layout .room-game-info > .room-info-tab{font-size:17px!important;padding:18px!important}
+  html body .room-game-layout .room-game-info > .room-info-tab h3{font-size:21px!important}
+  html body .room-game-layout .room-game-info > .room-info-tab p,
+  html body .room-game-layout .room-game-info > .room-info-tab p b{font-size:16px!important}
+}
