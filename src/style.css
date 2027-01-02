@@ -8644,3 +8644,70 @@ html body:has(.room-game-layout) .room-game-info > .room-info-tab .room-info-inv
     margin:0!important;
   }
 }
+
+/* Hard reset of conflicting live-room geometry: normal flow prevents player/board overlap. */
+@media (orientation:landscape) and (min-width:900px) {
+  html body:has(.room-game-layout) .room-game-layout {
+    --room-board-final:min(600px,calc(100dvh - 220px),calc(100vw - 248px - 300px - 100px));
+    display:grid!important;
+    grid-template-columns:calc(var(--room-board-final) + 18px) 300px!important;
+    width:100%!important;max-width:1120px!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0 auto!important;padding:8px 10px 18px!important;
+    gap:20px!important;justify-content:center!important;align-items:start!important;overflow:visible!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel {
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+    position:static!important;width:calc(var(--room-board-final) + 18px)!important;max-width:calc(var(--room-board-final) + 18px)!important;
+    min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:0!important;gap:7px!important;overflow:visible!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-opponent-strip,
+  html body:has(.room-game-layout) .room-board-panel > .room-own-strip {
+    position:static!important;inset:auto!important;transform:none!important;
+    display:flex!important;flex:0 0 46px!important;order:0!important;align-self:stretch!important;
+    width:100%!important;max-width:100%!important;height:46px!important;min-height:46px!important;max-height:46px!important;
+    margin:0!important;padding:2px 8px!important;overflow:visible!important;visibility:visible!important;opacity:1!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-opponent-strip {order:0!important}
+  html body:has(.room-game-layout) .room-board-panel > .game-result-banner {order:1!important}
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation {
+    position:static!important;inset:auto!important;transform:none!important;order:2!important;
+    display:flex!important;flex:0 0 var(--room-board-final)!important;align-self:center!important;
+    width:calc(var(--room-board-final) + 18px)!important;min-width:calc(var(--room-board-final) + 18px)!important;max-width:calc(var(--room-board-final) + 18px)!important;
+    height:var(--room-board-final)!important;min-height:var(--room-board-final)!important;max-height:var(--room-board-final)!important;
+    gap:8px!important;margin:0 auto!important;padding:0!important;overflow:visible!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation > .evaluation-bar {
+    flex:0 0 10px!important;width:10px!important;height:var(--room-board-final)!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation > .board-and-score,
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation .chessboard {
+    display:grid!important;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr))!important;
+    flex:0 0 var(--room-board-final)!important;width:var(--room-board-final)!important;min-width:var(--room-board-final)!important;max-width:var(--room-board-final)!important;
+    height:var(--room-board-final)!important;min-height:var(--room-board-final)!important;max-height:var(--room-board-final)!important;
+    aspect-ratio:1/1!important;box-sizing:border-box!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation .chessboard > .square {
+    width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;aspect-ratio:1/1!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-own-strip {order:3!important}
+  html body:has(.room-game-layout) .room-board-panel > .board-footer {position:static!important;order:4!important;width:100%!important;margin:0!important;padding:0 4px!important}
+  html body:has(.room-game-layout) .room-game-info {
+    position:static!important;display:flex!important;flex-direction:column!important;align-self:start!important;
+    width:300px!important;min-width:0!important;max-width:300px!important;
+    height:430px!important;min-height:0!important;max-height:430px!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  html body:has(.room-game-layout) .room-game-info > .room-side-nav {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;flex:0 0 46px!important;height:46px!important;min-height:46px!important}
+  html body:has(.room-game-layout) .room-game-info > .room-side-nav button {min-width:0!important;min-height:0!important;padding:5px 2px!important;font-size:13px!important}
+  html body:has(.room-game-layout) .room-game-info > .room-live-moves-panel,
+  html body:has(.room-game-layout) .room-game-info > .room-chat-box,
+  html body:has(.room-game-layout) .room-game-info > .room-info-tab {flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:auto!important}
+  html body:has(.room-game-layout) .room-game-info > .room-info-tab {padding:12px!important;font-size:13px!important;line-height:1.4!important}
+  html body:has(.room-game-layout) .room-game-info > .room-info-tab h3 {font-size:17px!important;margin:0 0 8px!important}
+  html body:has(.room-game-layout) .room-game-info > .room-info-tab p,
+  html body:has(.room-game-layout) .room-game-info > .room-info-tab p b {font-size:13px!important;padding:7px 0!important}
+  html body:has(.room-game-layout) .room-game-info > .room-bottom-actions {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;flex:0 0 auto!important;gap:6px!important;margin:0!important;padding:8px!important}
+  html body:has(.room-game-layout) .room-game-info > .room-bottom-actions button {min-width:0!important;min-height:38px!important;padding:6px 4px!important;font-size:11px!important}
+}
