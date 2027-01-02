@@ -3395,20 +3395,7 @@ function App() {
           <button type="button" className="guest-create-button" disabled={authSubmitting} onClick={createGuestAccount}>{authSubmitting?"Misafir hesabı hazırlanıyor…":"Misafir olarak devam et"} <span aria-hidden="true">→</span></button>
           <div className="auth-footnote"><span>🔒</span> Şifren güvenli biçimde şifrelenerek saklanır.</div>
         </section>
-        {bugReportOpen&&<div className="bug-report-backdrop" onClick={()=>{if(!bugReportSending)setBugReportOpen(false);}}>
-        <section className="bug-report-dialog" role="dialog" aria-modal="true" aria-labelledby="bug-report-title" onClick={event=>event.stopPropagation()}>
-          <div className="bug-report-dialog-head"><div><span className="eyebrow">FTB CHESS · GERİ BİLDİRİM</span><h2 id="bug-report-title">Hata bildir</h2><p>Karşılaştığın sorunu yaz. Bildirimin doğrudan yönetici paneline ulaşacak.</p></div><button type="button" className="secondary bug-report-close" disabled={bugReportSending} onClick={()=>setBugReportOpen(false)}>×</button></div>
-          <form onSubmit={submitBugReport}>
-            <label>Bildirim türü<select value={bugReportCategory} onChange={event=>setBugReportCategory(event.target.value)}><option value="bug">Hata / çalışmayan özellik</option><option value="display">Tasarım / görünüm sorunu</option><option value="performance">Yavaşlık / performans</option><option value="suggestion">Öneri</option><option value="other">Diğer</option></select></label>
-            <label>Başlık <input maxLength="120" value={bugReportTitle} onChange={event=>setBugReportTitle(event.target.value)} placeholder="Örn. Günün bulmacası açılmıyor"/></label>
-            <label>Ne oldu? <textarea required minLength={10} maxLength={4000} rows={5} value={bugReportMessage} onChange={event=>setBugReportMessage(event.target.value)} placeholder="Ne yaparken bu sorunla karşılaştın? Beklediğin neydi, ne oldu?"/></label>
-            <div className="bug-report-page-context">Bulunduğun sayfa: <b>{page}</b> · Teknik cihaz bilgisi otomatik eklenecek.</div>
-            {bugReportError&&<p className="bug-report-error">{bugReportError}</p>}
-            <div className="bug-report-dialog-actions"><button type="button" className="secondary" disabled={bugReportSending} onClick={()=>setBugReportOpen(false)}>Vazgeç</button><button type="submit" className="primary" disabled={bugReportSending||bugReportMessage.trim().length<10}>{bugReportSending?"Gönderiliyor…":"Bildirimi gönder"}</button></div>
-          </form>
-        </section>
-      </div>}
-    </main>}
+        </main>}
       {page==="online"&&<div className="online-lobby-page">
         <section className="online-lobby-board-column">
           <div className="lobby-opponent"><div className="lobby-avatar">♟</div><div><b>Rakip</b><small>Rakip aramaya hazır</small></div><span className="lobby-rating">— ELO</span></div>
@@ -3587,6 +3574,20 @@ function App() {
         {!replayMatch&&<div className="history-match-grid">{matchHistory.map(m=><article className="history-card history-match-card" key={m.id}><div className="history-card-players"><b>{m.white?.username||"Beyaz"}</b><span>vs</span><b>{m.black?.username||"Siyah"}</b></div><small>{new Date(m.endedAt).toLocaleString("tr-TR")} · {m.gameType==="bot"?"Bilgisayar maçı":m.gameType==="local"?"Çevrimdışı 1v1":m.gameType==="online"?"Online maç":"Maç"}</small><strong>{m.result==="draw"?"Berabere":m.result==="white"?(m.white?.username||"Beyaz")+" kazandı":(m.black?.username||"Siyah")+" kazandı"}</strong><small>{(m.moves||[]).length} yarım hamle · {m.isLocal?"Cihaz kaydı":"Sunucu kaydı"}</small><button className="secondary" onClick={()=>{setReplayAutoPlay(false);setReplayMatch(m);setReplayPly(0);setAnalysisState({matchId:m.id,status:"idle",progress:0,total:0,moves:[],accuracy:null,error:""});}}>Maçı incele →</button>{m.analysis?.moves?.length>0&&<span className="analysis-ready-tag">Analiz hazır</span>}</article>)}{!matchHistory.length&&<p className="muted">Henüz tamamlanmış maç kaydın yok. Bilgisayara karşı maçların da burada görünür.</p>}</div>}
       </div>}
       
+    {bugReportOpen&&<div className="bug-report-backdrop" onClick={()=>{if(!bugReportSending)setBugReportOpen(false);}}>
+        <section className="bug-report-dialog" role="dialog" aria-modal="true" aria-labelledby="bug-report-title" onClick={event=>event.stopPropagation()}>
+          <div className="bug-report-dialog-head"><div><span className="eyebrow">FTB CHESS · GERİ BİLDİRİM</span><h2 id="bug-report-title">Hata bildir</h2><p>Karşılaştığın sorunu yaz. Bildirimin doğrudan yönetici paneline ulaşacak.</p></div><button type="button" className="secondary bug-report-close" disabled={bugReportSending} onClick={()=>setBugReportOpen(false)}>×</button></div>
+          <form onSubmit={submitBugReport}>
+            <label>Bildirim türü<select value={bugReportCategory} onChange={event=>setBugReportCategory(event.target.value)}><option value="bug">Hata / çalışmayan özellik</option><option value="display">Tasarım / görünüm sorunu</option><option value="performance">Yavaşlık / performans</option><option value="suggestion">Öneri</option><option value="other">Diğer</option></select></label>
+            <label>Başlık <input maxLength="120" value={bugReportTitle} onChange={event=>setBugReportTitle(event.target.value)} placeholder="Örn. Günün bulmacası açılmıyor"/></label>
+            <label>Ne oldu? <textarea required minLength={10} maxLength={4000} rows={5} value={bugReportMessage} onChange={event=>setBugReportMessage(event.target.value)} placeholder="Ne yaparken bu sorunla karşılaştın? Beklediğin neydi, ne oldu?"/></label>
+            <div className="bug-report-page-context">Bulunduğun sayfa: <b>{page}</b> · Teknik cihaz bilgisi otomatik eklenecek.</div>
+            {bugReportError&&<p className="bug-report-error">{bugReportError}</p>}
+            <div className="bug-report-dialog-actions"><button type="button" className="secondary" disabled={bugReportSending} onClick={()=>setBugReportOpen(false)}>Vazgeç</button><button type="submit" className="primary" disabled={bugReportSending||bugReportMessage.trim().length<10}>{bugReportSending?"Gönderiliyor…":"Bildirimi gönder"}</button></div>
+          </form>
+        </section>
+      </div>}
+    
     </main>
   </div>;
 }
