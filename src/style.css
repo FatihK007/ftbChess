@@ -10557,3 +10557,120 @@ html body:has(.online-lobby-page) .lobby-live-count {
     max-height:88%!important;
   }
 }
+
+
+/* The daily puzzle now uses the same equipped piece-set filters as game boards.
+   More specific than the puzzle's generic drop-shadow so the selected set wins. */
+.daily-puzzle-board.chessboard.pieces-white-crystal .puzzle-piece-image.white-piece {filter:brightness(1.18) saturate(.62) sepia(.12) hue-rotate(145deg) drop-shadow(0 0 6px #7ceaff)!important}
+.daily-puzzle-board.chessboard.pieces-black-crystal .puzzle-piece-image.black-piece {filter:brightness(.78) saturate(1.65) hue-rotate(155deg) drop-shadow(0 0 7px #7ceaff)!important}
+.daily-puzzle-board.chessboard.pieces-white-royal .puzzle-piece-image.white-piece {filter:sepia(.62) saturate(1.45) brightness(1.08) hue-rotate(350deg) drop-shadow(0 0 5px #e7bd5d)!important}
+.daily-puzzle-board.chessboard.pieces-black-royal .puzzle-piece-image.black-piece {filter:sepia(.82) saturate(1.6) brightness(.72) hue-rotate(350deg) drop-shadow(0 0 6px #e0a83f)!important}
+.daily-puzzle-board.chessboard.pieces-white-obsidian .puzzle-piece-image.white-piece {filter:grayscale(.42) brightness(.88) contrast(1.2) drop-shadow(0 0 6px #a9c2e6)!important}
+.daily-puzzle-board.chessboard.pieces-black-obsidian .puzzle-piece-image.black-piece {filter:grayscale(.7) brightness(.48) contrast(1.45) drop-shadow(0 0 6px #8da2c2)!important}
+.daily-puzzle-board.chessboard.pieces-white-silver .puzzle-piece-image.white-piece {filter:grayscale(.7) brightness(1.24) contrast(.94) drop-shadow(0 0 6px #dceeff)!important}
+.daily-puzzle-board.chessboard.pieces-black-silver .puzzle-piece-image.black-piece {filter:grayscale(.8) brightness(.82) contrast(1.2) drop-shadow(0 0 5px #c9d8ea)!important}
+.daily-puzzle-board.chessboard.pieces-white-amethyst .puzzle-piece-image.white-piece {filter:sepia(.45) saturate(1.65) hue-rotate(225deg) brightness(1.12) drop-shadow(0 0 6px #d5a5ff)!important}
+.daily-puzzle-board.chessboard.pieces-black-amethyst .puzzle-piece-image.black-piece {filter:sepia(.65) saturate(1.8) hue-rotate(225deg) brightness(.7) drop-shadow(0 0 6px #d5a5ff)!important}
+.daily-puzzle-board.chessboard.pieces-white-wood .puzzle-piece-image.white-piece {filter:sepia(.62) saturate(1.55) hue-rotate(350deg) brightness(1.02) drop-shadow(0 0 4px #d7a56a)!important}
+.daily-puzzle-board.chessboard.pieces-black-wood .puzzle-piece-image.black-piece {filter:sepia(.78) saturate(1.65) hue-rotate(350deg) brightness(.62) drop-shadow(0 0 5px #c18b50)!important}
+.daily-puzzle-board.chessboard.pieces-white-duo-aurora .puzzle-piece-image.white-piece {filter:brightness(1.2) saturate(.75) hue-rotate(150deg) drop-shadow(0 0 7px #8ef5ff)!important}
+.daily-puzzle-board.chessboard.pieces-black-duo-aurora .puzzle-piece-image.black-piece {filter:brightness(.62) saturate(1.5) hue-rotate(190deg) drop-shadow(0 0 7px #8ef5ff)!important}
+.daily-puzzle-board.chessboard.pieces-white-duo-royal .puzzle-piece-image.white-piece {filter:sepia(.58) saturate(1.5) brightness(1.1) drop-shadow(0 0 6px #ffe08a)!important}
+.daily-puzzle-board.chessboard.pieces-black-duo-royal .puzzle-piece-image.black-piece {filter:sepia(.6) saturate(1.7) hue-rotate(225deg) brightness(.68) drop-shadow(0 0 6px #ffe08a)!important}
+.daily-puzzle-board.chessboard.pieces-white-duo-ember .puzzle-piece-image.white-piece {filter:sepia(.52) saturate(1.7) hue-rotate(335deg) brightness(1.12) drop-shadow(0 0 6px #ffad7d)!important}
+.daily-puzzle-board.chessboard.pieces-black-duo-ember .puzzle-piece-image.black-piece {filter:sepia(.7) saturate(1.8) hue-rotate(305deg) brightness(.68) drop-shadow(0 0 6px #ffad7d)!important}
+
+/* Restore the online lobby rail to a readable 250px instead of the accidental 145px cap. */
+@media (orientation:landscape) and (min-width:600px) {
+  html body:has(.online-lobby-page) .online-lobby-page {
+    --ftb-lobby-rail-width:250px!important;
+    width:min(100%,1240px)!important;
+    max-width:1240px!important;
+    grid-template-columns:minmax(0,1fr) 250px!important;
+    column-gap:18px!important;
+    align-items:start!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions {
+    width:250px!important;
+    min-width:250px!important;
+    max-width:250px!important;
+    justify-self:stretch!important;
+    padding:0 0 14px!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs,
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button {
+    height:60px!important;
+    min-height:60px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs {
+    flex-basis:60px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button {
+    gap:4px!important;
+    padding:5px 3px!important;
+    font-size:13px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button small {
+    font-size:10px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-time-select {
+    height:48px!important;
+    min-height:48px!important;
+    margin:14px 12px 9px!important;
+    padding:0 10px!important;
+    gap:7px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-time-select select {
+    font-size:14px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-start-button {
+    width:calc(100% - 24px)!important;
+    height:52px!important;
+    min-height:52px!important;
+    margin:0 12px 9px!important;
+    padding:9px 8px!important;
+    font-size:18px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-action-button {
+    width:calc(100% - 24px)!important;
+    min-height:48px!important;
+    margin:0 12px 8px!important;
+    padding:8px 7px!important;
+    gap:8px!important;
+    font-size:12px!important;
+    line-height:1.12!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-action-button>span {
+    font-size:16px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-find-button {
+    width:calc(100% - 24px)!important;
+    min-height:42px!important;
+    margin:0 12px 8px!important;
+    padding:8px!important;
+    font-size:12px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools {
+    margin:0 12px!important;
+    padding-top:10px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-live-count {
+    margin:8px 12px!important;
+    padding-top:7px!important;
+    font-size:9px!important;
+  }
+}
+@media (max-width:899px) {
+  html body:has(.online-lobby-page) .online-lobby-page {
+    grid-template-columns:minmax(0,1fr)!important;
+    width:min(100%,760px)!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions {
+    width:min(100%,420px)!important;
+    min-width:0!important;
+    max-width:420px!important;
+    justify-self:center!important;
+  }
+}
