@@ -11803,3 +11803,19 @@ html body:has(.online-lobby-page) .lobby-live-count {
     scrollbar-gutter:stable!important;
   }
 }
+
+
+/* Online lobby: keep the right controls slightly shorter than the board.
+   The content remains reachable by scrolling inside the panel. */
+@media (orientation:landscape) and (min-width:700px) {
+  html body:has(.online-lobby-page) .online-lobby-actions-wide {
+    height:min(460px,calc(var(--ftb-online-board-size,520px) * .9))!important;
+    min-height:0!important;
+    max-height:min(460px,calc(var(--ftb-online-board-size,520px) * .9))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    align-self:start!important;
+    box-sizing:border-box!important;
+    overscroll-behavior:contain!important;
+  }
+}
