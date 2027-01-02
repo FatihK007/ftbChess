@@ -20,3 +20,10 @@ jobs:
         run: node --check server/index.js
       - name: Build web app
         run: npm run build
+
+      - name: Notify search engines with IndexNow
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          curl --fail-with-body --retry 2 --retry-delay 3 -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{"host":"ftb-chess.vercel.app","key":"ftbchess20270102a7c93e51d84b6f20","keyLocation":"https://ftb-chess.vercel.app/ftbchess20270102a7c93e51d84b6f20.txt","urlList":["https://ftb-chess.vercel.app/"]}'
