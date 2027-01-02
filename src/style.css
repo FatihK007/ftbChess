@@ -10781,3 +10781,111 @@ html body:has(.online-lobby-page) .lobby-live-count {
     font-size:11px!important;
   }
 }
+
+
+/* ROOT CAUSE FIX — the old high-specificity
+   .main-content > .online-lobby-page grid kept using --ftb-chesscom-rail:302px.
+   Override that exact grid owner as well as the child rail, not just the child. */
+@media (orientation:landscape) and (min-width:900px) {
+  :root {
+    --ftb-chesscom-rail:420px!important;
+  }
+  html body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    display:grid!important;
+    grid-template-columns:var(--ftb-chesscom-board) 420px!important;
+    column-gap:31px!important;
+    width:calc(var(--ftb-chesscom-board) + 420px + 31px)!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:14px 0 0 48px!important;
+    padding:0!important;
+    overflow:visible!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions {
+    display:flex!important;
+    flex:0 0 420px!important;
+    width:420px!important;
+    min-width:420px!important;
+    max-width:420px!important;
+    min-height:0!important;
+    height:min(620px,calc(100dvh - 28px))!important;
+    max-height:calc(100dvh - 28px)!important;
+    margin:0!important;
+    padding:0 0 16px!important;
+    transform:none!important;
+    zoom:1!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs,
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button {
+    height:76px!important;
+    min-height:76px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs {
+    flex:0 0 76px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button {
+    padding:8px 6px!important;
+    gap:6px!important;
+    font-size:16px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button small {
+    font-size:12px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-time-select {
+    height:62px!important;
+    min-height:62px!important;
+    margin:18px 18px 12px!important;
+    padding:0 14px!important;
+    gap:9px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-time-select select {
+    font-size:17px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-start-button {
+    width:calc(100% - 36px)!important;
+    height:70px!important;
+    min-height:70px!important;
+    margin:0 18px 12px!important;
+    padding:12px!important;
+    font-size:22px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-action-button {
+    width:calc(100% - 36px)!important;
+    min-height:64px!important;
+    margin:0 18px 10px!important;
+    padding:10px 12px!important;
+    gap:12px!important;
+    font-size:16px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-action-button>span {
+    font-size:21px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-find-button {
+    width:calc(100% - 36px)!important;
+    min-height:54px!important;
+    margin:0 18px 12px!important;
+    padding:11px!important;
+    font-size:15px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools {
+    margin:0 18px!important;
+    padding-top:14px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools .open-rooms-head b,
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools label {
+    font-size:13px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools input {
+    min-height:48px!important;
+    padding:10px 12px!important;
+    font-size:14px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools>button {
+    min-height:46px!important;
+    padding:10px!important;
+    font-size:14px!important;
+  }
+}
