@@ -8361,7 +8361,7 @@ html body:has(.room-game-layout) .room-own-strip .room-own-marker {
 @media (orientation:landscape) and (min-width:900px) {
  html body:has(.room-game-layout) .room-game-layout {
   --ftb-room-flow-panel:clamp(330px,29vw,410px)!important;
-  --ftb-room-flow-board:min(66dvh,calc(100dvh - 300px),600px,calc(100vw - var(--ftb-room-flow-panel) - 120px))!important;
+  --ftb-room-flow-board:min(72dvh,calc(100dvh - 240px),640px,calc(100vw - var(--ftb-room-flow-panel) - 120px))!important;
   display:grid!important;grid-template-columns:minmax(0,calc(var(--ftb-room-flow-board) + 24px)) minmax(0,var(--ftb-room-flow-panel))!important;
   grid-template-rows:minmax(0,1fr)!important;align-items:center!important;justify-content:center!important;
   gap:clamp(18px,2vw,28px)!important;width:min(calc(100% - 32px),1440px)!important;max-width:1440px!important;
