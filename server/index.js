@@ -362,7 +362,7 @@ function roomPlayer(id) { const player=findUser(readDB(),id);return player?{id:p
 function publicPlayer(u) { return { id:u.id, username:u.username, rating:ratingOf(u), avatar:u.avatar||null, equipped:u.equipped||{}, membership:u.membership||null }; }
 function roomView(r,includeProfiles=true) {
   return {
-    code:r.code, status:r.status, host:includeProfiles?(roomPlayer(r.host?.id)||r.host):r.host, guest:r.guest?(includeProfiles?(roomPlayer(r.guest.id)||r.guest):r.guest):null, fen:r.fen,
+    code:r.code, status:r.status, unrated:!!r.unrated, host:includeProfiles?(roomPlayer(r.host?.id)||r.host):r.host, guest:r.guest?(includeProfiles?(roomPlayer(r.guest.id)||r.guest):r.guest):null, fen:r.fen,
     moves:r.moves, createdAt:r.createdAt, result:r.result||null, matchId:r.matchId||null, resignedBy:r.resignedBy||null, finishReason:r.finishReason||null,
     timeControlMinutes:r.timeControlMinutes||10,
     clock:r.clock ? {...r.clock} : null
@@ -1581,8 +1581,22 @@ io.on("connection",socket=>{
     if(!room||room.status!=="playing"||room.resultSaved)return;
     const isHost=room.host.id===socket.user.id,isGuest=room.guest?.id===socket.user.id;
     if(!isHost&&!isGuest)return;
+    // Do not record an early resignation until both players have made at least one move.
+    // room.moves stores half-moves (plies), so two moves means one move by each player.
+    if((room.moves?.length||0)<2){
+      room.status="finished";
+      room.resignedBy=socket.user.id;
+      room.finishReason="early_abandonment";
+      room.unrated=true;
+      room.result=null;
+      room.matchId=null;
+      room.resultSaved=true;
+      if(room.clock){room.clock.running=false;room.clock.turnStartedAt=null;}
+      io.to(room.code).emit("room:update",{...roomView(room),result:null});
+      return;
+    }
     const chess=new Chess(room.fen);
-    // A resignation is recorded as a decisive result; rating/stat updates share the normal result path.
+    // Once both players have moved, resignation is a rated decisive result.
     chess.load("8/8/8/8/8/8/4k3/4K3 w - - 0 1");
     room.status="finished";room.resignedBy=socket.user.id;room.finishReason="resignation";
     if(room.clock){room.clock.running=false;room.clock.turnStartedAt=null;}
@@ -1605,7 +1619,7 @@ io.on("connection",socket=>{
     if(!room)return;
     socket.leave(room.code);
     if(room.guest?.id===socket.user.id){
-      room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;room.matchId=null;
+      room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;room.matchId=null;room.unrated=false;
       if(room.clock){const fullMs=room.timeControlMinutes*60*1000;room.clock.whiteMs=fullMs;room.clock.blackMs=fullMs;room.clock.running=false;room.clock.turnStartedAt=null;}
       io.to(room.code).emit("room:update",roomView(room));
     }else if(room.host.id===socket.user.id){
@@ -1621,7 +1635,7 @@ io.on("connection",socket=>{
         activeRooms.delete(code);
         io.to(code).emit("room:error","Oda sahibi ayrıldı; oda kapatıldı.");
       }else if(room.guest?.id===socket.user?.id){
-        room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;room.matchId=null;
+        room.guest=null;room.status="waiting";room.fen=new Chess().fen();room.moves=[];room.resultSaved=false;room.result=null;room.matchId=null;room.unrated=false;
         if(room.clock){const fullMs=room.timeControlMinutes*60*1000;room.clock.whiteMs=fullMs;room.clock.blackMs=fullMs;room.clock.running=false;room.clock.turnStartedAt=null;}
         io.to(code).emit("room:update",roomView(room));
       }
