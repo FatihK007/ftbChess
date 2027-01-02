@@ -8227,3 +8227,68 @@ body:has(.room-game-layout) .room-board-panel>.room-own-strip .room-clock{margin
     max-width:580px!important;
   }
 }
+
+
+/* Final online-room correction: keep the own-player strip immediately under the board. */
+html body:has(.room-game-layout) .room-game-layout{
+  grid-template-columns:minmax(0,min(52vw,540px)) minmax(360px,440px)!important;
+  align-items:start!important;
+}
+html body:has(.room-game-layout) .room-board-panel{
+  width:100%!important;
+  max-width:540px!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+}
+html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation{
+  width:min(100%,540px)!important;
+  max-width:540px!important;
+  flex:0 0 auto!important;
+  aspect-ratio:1/1!important;
+  margin:0 auto!important;
+}
+html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation .board-and-score,
+html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation .chessboard{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+}
+html body:has(.room-game-layout) .room-board-panel > .room-own-strip{
+  order:0!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-height:58px!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:8px 0 0!important;
+  padding:8px 12px!important;
+  box-sizing:border-box!important;
+}
+html body:has(.room-game-layout) .room-board-panel > .room-own-strip .match-player-name>b{
+  display:block!important;
+  visibility:visible!important;
+  color:var(--text)!important;
+  font-size:16px!important;
+  font-weight:850!important;
+}
+html body:has(.room-game-layout) .room-board-panel > .room-own-strip .match-player-copy>small{
+  display:block!important;
+  visibility:visible!important;
+  color:var(--muted)!important;
+  font-size:12px!important;
+}
+@media(max-width:1050px){
+  html body:has(.room-game-layout) .room-game-layout{
+    grid-template-columns:minmax(0,min(92vw,540px))!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel,
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation{
+    width:min(100%,540px)!important;
+    max-width:540px!important;
+  }
+}
