@@ -1212,6 +1212,75 @@ app.post("/api/friends/accept",auth,(req,res)=>{
   if(!me.friends.includes(userId))me.friends.push(userId);if(!other.friends.includes(me.id))other.friends.push(me.id);
   writeDB(db);res.json({ok:true});
 });
+
+const DAILY_PUZZLE_IDS=["mate-h8","mate-a8"];
+function dailyPuzzleDateInfo(){
+  const now=new Date(),date=now.toISOString().slice(0,10);
+  const day=Math.floor(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())/86400000);
+  return {date,id:DAILY_PUZZLE_IDS[((day%DAILY_PUZZLE_IDS.length)+DAILY_PUZZLE_IDS.length)%DAILY_PUZZLE_IDS.length]};
+}
+app.get("/api/puzzles/daily",auth,(req,res)=>{
+  const db=readDB(),user=findUser(db,req.user.id);
+  if(!user)return res.status(404).json({error:"Kullanıcı bulunamadı."});
+  const today=dailyPuzzleDateInfo();
+  res.json({id:today.id,date:today.date,solved:user.dailyPuzzle?.date===today.date,reward:20});
+});
+app.post("/api/puzzles/daily/solve",auth,(req,res)=>{
+  const db=readDB(),user=findUser(db,req.user.id);
+  if(!user)return res.status(404).json({error:"Kullanıcı bulunamadı."});
+  const today=dailyPuzzleDateInfo();
+  if(String(req.body?.puzzleId||"")!==today.id)return res.status(409).json({error:"Günün bulmacası değişmiş. Sayfayı yenileyip tekrar dene."});
+  if(user.dailyPuzzle?.date===today.date)return res.json({ok:true,alreadySolved:true,reward:0,coins:Number(user.coins)||0});
+  const reward=20;
+  addCoins(db,user,reward,"daily_puzzle",{referenceId:"daily-puzzle:"+today.date,puzzleId:today.id});
+  user.dailyPuzzle={date:today.date,puzzleId:today.id,solvedAt:new Date().toISOString()};
+  writeDB(db);
+  res.json({ok:true,alreadySolved:false,reward,coins:Number(user.coins)||0});
+});
+app.get("/api/achievements",auth,(req,res)=>{
+  const db=readDB(),user=findUser(db,req.user.id);
+  if(!user)return res.status(404).json({error:"Kullanıcı bulunamadı."});
+  const played=(db.matches||[]).filter(match=>match.white?.id===user.id||match.black?.id===user.id);
+  const wins=Number(user.wins)||0,draws=Number(user.draws)||0,losses=Number(user.losses)||0;
+  const analyzed=played.filter(match=>Array.isArray(match.analysis?.moves)&&match.analysis.moves.length>0).length;
+  const values=[
+    ["first-win","İlk Zafer","İlk maç galibiyetini al.", "🏆",wins,1],
+    ["ten-wins","Kazanan Oyuncu","10 maç kazan.","🥇",wins,10],
+    ["fifty-wins","Satranç Ustası","50 maç kazan.","👑",wins,50],
+    ["twenty-five-games","Sadık Oyuncu","25 tamamlanmış maça ulaş.","♟",played.length,25],
+    ["analysis-five","Analiz Meraklısı","5 maçını Stockfish ile incele.","🔎",analyzed,5],
+    ["social-three","İyi Dost","3 arkadaş edin.","🤝",(user.friends||[]).length,3],
+    ["elo-five-hundred","ELO Yükselişi","500 ELO seviyesine ulaş.", "📈",ratingOf(user),500],
+    ["win-streak-three","Seri Galibiyet","3 maçlık galibiyet serisi yakala.","🔥",Number(user.winStreak)||0,3]
+  ];
+  const achievements=values.map(([id,name,description,icon,current,target])=>({id,name,description,icon,current:Math.min(target,Math.max(0,Number(current)||0)),target,earned:Number(current)>=target}));
+  res.json({achievements,stats:{games:played.length,wins,draws,losses,rating:ratingOf(user),friends:(user.friends||[]).length,analyzed}});
+});
+app.get("/api/friends/:friendId/messages",auth,(req,res)=>{
+  if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
+  const db=readDB(),me=findUser(db,req.user.id),other=findUser(db,req.params.friendId);
+  if(!me||!other||!(me.friends||[]).includes(other.id)||!(other.friends||[]).includes(me.id))return res.status(403).json({error:"Mesajlaşmak için karşılıklı arkadaş olmalısınız."});
+  db.friendMessages=Array.isArray(db.friendMessages)?db.friendMessages:[];
+  const messages=db.friendMessages.filter(message=>(message.fromId===me.id&&message.toId===other.id)||(message.fromId===other.id&&message.toId===me.id)).slice(-100);
+  res.json({messages,friend:{id:other.id,username:other.username}});
+});
+app.post("/api/friends/:friendId/messages",auth,(req,res)=>{
+  if(readDB().settings?.friendsEnabled===false)return res.status(403).json({error:"Arkadaşlık sistemi şu anda kapalı."});
+  const db=readDB(),me=findUser(db,req.user.id),other=findUser(db,req.params.friendId);
+  if(!me||!other||!(me.friends||[]).includes(other.id)||!(other.friends||[]).includes(me.id))return res.status(403).json({error:"Mesaj göndermek için karşılıklı arkadaş olmalısınız."});
+  const text=String(req.body?.text||"").trim().slice(0,1000);
+  if(!text)return res.status(400).json({error:"Boş mesaj gönderilemez."});
+  db.friendMessages=Array.isArray(db.friendMessages)?db.friendMessages:[];
+  const minuteAgo=Date.now()-60000;
+  const recentCount=db.friendMessages.filter(message=>message.fromId===me.id&&Date.parse(message.createdAt)>=minuteAgo).length;
+  if(recentCount>=30)return res.status(429).json({error:"Çok hızlı mesaj gönderiyorsun. Bir dakika sonra tekrar dene."});
+  const message={id:crypto.randomUUID(),fromId:me.id,toId:other.id,fromUsername:me.username,toUsername:other.username,text,createdAt:new Date().toISOString()};
+  db.friendMessages.push(message);
+  db.friendMessages=db.friendMessages.slice(-10000);
+  writeDB(db);
+  io.to("user:"+other.id).emit("friend-message:new",message);
+  res.json({ok:true,message});
+});
 function createInvitedRoom(owner,timeControlMinutes){
   const selected=[1,3,5,10,15,20].includes(Number(timeControlMinutes))?Number(timeControlMinutes):10;
   const initialMs=selected*60*1000;
