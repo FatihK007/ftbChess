@@ -3323,9 +3323,11 @@ function App() {
       </div>}
       {page==="room"&&<div className="game-layout room-game-layout">
         <div className="board-panel room-board-panel">
-          <div className="room-player-strip room-opponent-strip">{renderRoomPlayer(room?.host?.username===user?.username?room?.guest:room?.host,room?.host?.username===user?.username?"♚ Siyah":"♔ Beyaz","🧸")}<div className={room?.fen&&new Chess(room.fen).turn()===(room?.host?.username===user?.username?"b":"w")&&room?.status==="playing"?"room-clock active":"room-clock"}><strong>{formatClock(roomTimeRemaining(room?.host?.username===user?.username?"black":"white"))}</strong></div></div>
-          {boardResultMessage&&<div className={"game-result-banner "+(user?.equipped?.effect||"")}>{boardResultMessage}</div>}
-          {renderBoard(true)}
+          <div className="room-board-stack">
+            <div className="room-player-strip room-opponent-strip">{renderRoomPlayer(room?.host?.username===user?.username?room?.guest:room?.host,room?.host?.username===user?.username?"♚ Siyah":"♔ Beyaz","🧸")}<div className={room?.fen&&new Chess(room.fen).turn()===(room?.host?.username===user?.username?"b":"w")&&room?.status==="playing"?"room-clock active":"room-clock"}><strong>{formatClock(roomTimeRemaining(room?.host?.username===user?.username?"black":"white"))}</strong></div></div>
+            {boardResultMessage&&<div className={"game-result-banner "+(user?.equipped?.effect||"")}>{boardResultMessage}</div>}
+            {renderBoard(true)}
+          </div>
           <div className="room-player-strip room-own-strip">{renderRoomPlayer(user,room?.host?.username===user?.username?"♔ Beyaz":"♚ Siyah","🌸")}<div className={room?.fen&&new Chess(room.fen).turn()===(room?.host?.username===user?.username?"w":"b")&&room?.status==="playing"?"room-clock active":"room-clock"}><strong>{formatClock(roomTimeRemaining(room?.host?.username===user?.username?"white":"black"))}</strong></div></div>
           <div className="board-footer"><span>{room?.status==="playing"?"Maç başladı":room?.status==="finished"?(room.result==="draw"?"Maç berabere":room.result==="white"?"Beyaz kazandı":"Siyah kazandı"):"Rakip bekleniyor..."}</span><span>{status}</span></div>
         </div>
