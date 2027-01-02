@@ -8242,3 +8242,117 @@ html body:has(.room-game-layout) .room-own-strip .room-clock.active {
     overflow:visible!important;
   }
 }
+
+
+/* Final live-room alignment: reserve a real row for the opponent above the board. */
+@media (orientation:landscape) and (min-width:900px) {
+  html body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-final-panel:clamp(330px,29vw,420px)!important;
+    --ftb-room-final-board:min(68dvh,calc(100dvh - 238px),660px,calc(100vw - var(--ftb-room-final-panel) - 120px))!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel {
+    display:grid!important;
+    position:relative!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:48px var(--ftb-room-final-board) 58px!important;
+    grid-auto-rows:0!important;
+    align-content:center!important;
+    justify-items:center!important;
+    align-items:center!important;
+    gap:7px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-opponent-strip {
+    grid-column:1!important;
+    grid-row:1!important;
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:auto!important;
+    left:auto!important;
+    transform:none!important;
+    z-index:5!important;
+    display:flex!important;
+    flex:0 0 48px!important;
+    align-self:center!important;
+    justify-self:center!important;
+    width:min(100%,calc(var(--ftb-room-final-board) + 18px))!important;
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    margin:0 auto!important;
+    padding:3px 8px!important;
+    border:1px solid rgba(138,174,224,.15)!important;
+    border-radius:12px!important;
+    background:linear-gradient(100deg,#172a43,#132238)!important;
+    box-sizing:border-box!important;
+    overflow:visible!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation {
+    grid-column:1!important;
+    grid-row:2!important;
+    position:relative!important;
+    z-index:1!important;
+    align-self:center!important;
+    justify-self:center!important;
+    margin:0 auto!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-own-strip {
+    grid-column:1!important;
+    grid-row:3!important;
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:auto!important;
+    left:auto!important;
+    transform:none!important;
+    z-index:4!important;
+    align-self:center!important;
+    justify-self:center!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-opponent-strip .player-row,
+  html body:has(.room-game-layout) .room-board-panel > .room-own-strip .player-row {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    min-width:0!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-opponent-strip .room-clock,
+  html body:has(.room-game-layout) .room-board-panel > .room-own-strip .room-clock {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    z-index:2!important;
+    flex:0 0 96px!important;
+    min-width:96px!important;
+  }
+}
+
+/* Square profile portraits in the live game, including equipped frames. */
+html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-avatar {
+  flex:0 0 42px!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  border-radius:9px!important;
+  overflow:hidden!important;
+  clip-path:none!important;
+}
+html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-avatar>img {
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  border-radius:7px!important;
+}
+html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-avatar .avatar-art-svg {
+  border-radius:7px!important;
+}
+html body:has(.room-game-layout) .room-own-strip .room-own-marker {
+  display:none!important;
+}
