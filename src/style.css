@@ -11565,3 +11565,178 @@ html body:has(.online-lobby-page) .lobby-live-count {
     overflow:visible!important;box-sizing:border-box!important;
   }
 }
+
+
+/* FINAL ONLINE LOBBY SIZE FIX.
+   The legacy shared-board variable deducted a fixed 350px side panel plus
+   extra spacing from the board calculation. That kept the board tiny even
+   after the panel width was reduced. Scope a fresh board-size variable to
+   this page and use the same 600px / viewport-height cap as offline 1v1. */
+@media (orientation:landscape) and (min-width:700px) {
+  html body:has(.online-lobby-page) .main-content {
+    min-width:0!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+  }
+  html body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    --ftb-online-board-size:min(600px,calc(100dvh - 220px),calc(100vw - 205px - 48px))!important;
+    --ftb-shared-board-size:var(--ftb-online-board-size)!important;
+    --ftb-shared-chess-board:var(--ftb-online-board-size)!important;
+    --ftb-chesscom-board:var(--ftb-online-board-size)!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    gap:14px!important;
+    width:100%!important;
+    max-width:700px!important;
+    min-width:0!important;
+    margin:8px auto 24px!important;
+    padding:0 12px 12px!important;
+    align-items:start!important;
+    justify-content:center!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-board-column {
+    display:flex!important;
+    flex:0 1 auto!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-board-column .lobby-board-wrap {
+    display:block!important;
+    flex:0 1 auto!important;
+    width:min(100%,var(--ftb-online-board-size))!important;
+    min-width:0!important;
+    max-width:var(--ftb-online-board-size)!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:1/1!important;
+    margin:0 auto!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-board-column .lobby-board {
+    display:grid!important;
+    flex:none!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:1/1!important;
+    grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-rows:repeat(8,minmax(0,1fr))!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-board-column .lobby-board>.square {
+    width:auto!important;
+    height:auto!important;
+    min-width:0!important;
+    min-height:0!important;
+    aspect-ratio:auto!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions-wide {
+    display:flex!important;
+    flex:0 1 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:360px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:0 0 12px!important;
+    transform:none!important;
+    zoom:1!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+}
+@media (orientation:landscape) and (min-width:1300px) {
+  html body:has(.online-lobby-page) .main-content {
+    margin-left:248px!important;
+    width:calc(100% - 248px)!important;
+    max-width:1700px!important;
+    padding:0 42px!important;
+    overflow-x:hidden!important;
+  }
+  html body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    --ftb-online-board-size:min(600px,calc(100dvh - 220px),calc(100vw - 248px - 84px - 280px - 24px))!important;
+    --ftb-shared-board-size:var(--ftb-online-board-size)!important;
+    --ftb-shared-chess-board:var(--ftb-online-board-size)!important;
+    --ftb-chesscom-board:var(--ftb-online-board-size)!important;
+    grid-template-columns:minmax(0,1fr) 280px!important;
+    grid-template-rows:auto!important;
+    gap:24px!important;
+    width:100%!important;
+    max-width:1120px!important;
+    min-width:0!important;
+    margin:8px auto 24px!important;
+    padding:0 12px 12px!important;
+    justify-content:center!important;
+    align-items:start!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions-wide {
+    flex:0 0 280px!important;
+    width:280px!important;
+    min-width:280px!important;
+    max-width:280px!important;
+    margin:0!important;
+    max-height:calc(100dvh - 100px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+}
+@media (orientation:landscape) and (min-width:700px) and (max-width:1299px) {
+  html body:has(.online-lobby-page) .main-content {
+    margin-left:205px!important;
+    width:calc(100% - 205px)!important;
+    max-width:none!important;
+    padding:0 24px!important;
+  }
+}
+@media (max-width:699px) {
+  html body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    --ftb-online-board-size:min(600px,calc(100vw - 66px - 36px),calc(100dvh - 220px))!important;
+    --ftb-shared-board-size:var(--ftb-online-board-size)!important;
+    --ftb-shared-chess-board:var(--ftb-online-board-size)!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    max-width:600px!important;
+    min-width:0!important;
+    margin:8px auto 24px!important;
+    padding:0!important;
+    gap:14px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-board-column .lobby-board-wrap {
+    width:min(100%,var(--ftb-online-board-size))!important;
+    min-width:0!important;
+    max-width:var(--ftb-online-board-size)!important;
+    height:auto!important;
+    aspect-ratio:1/1!important;
+    margin:0 auto!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions-wide {
+    width:100%!important;
+    min-width:0!important;
+    max-width:420px!important;
+    margin:0 auto!important;
+  }
+}
