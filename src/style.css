@@ -7665,3 +7665,11 @@ html body:has(.online-lobby-page) .sidebar .user-info small {
   .friend-chat-compose button{padding-inline:12px}
   .friend-chat-messages{height:260px}
 }
+
+
+/* Global multilingual interface */
+.language-switcher{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}
+.language-switcher>span{font-size:15px;line-height:1}
+.language-switcher select{max-width:138px;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.language-switcher select option{background:var(--panel);color:var(--text)}
+@media(max-width:760px){.language-switcher{padding:6px 8px}.language-switcher select{max-width:105px;font-size:11px}.top-actions{gap:9px}}
