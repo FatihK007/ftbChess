@@ -116,13 +116,14 @@ function addCoins(db,user,amount,type,details={}){
   return true;
 }
 
-const emptyDB = () => ({ users: [], rooms: [], matches: [], settings:defaultSettings(), analytics:defaultAnalytics(), adminLogs:[], tournaments:[] });
+const emptyDB = () => ({ users: [], rooms: [], matches: [], settings:defaultSettings(), analytics:defaultAnalytics(), adminLogs:[], bugReports:[], tournaments:[] });
 function ensureAdminData(db) {
   let changed=false;
   if(!db.settings||typeof db.settings!=="object"){db.settings=defaultSettings();changed=true;}
   else for(const [key,value] of Object.entries(defaultSettings())) if(db.settings[key]===undefined){db.settings[key]=value;changed=true;}
   if(!db.analytics||typeof db.analytics!=="object"){db.analytics=defaultAnalytics();changed=true;}
   if(!Array.isArray(db.adminLogs)){db.adminLogs=[];changed=true;}
+  if(!Array.isArray(db.bugReports)){db.bugReports=[];changed=true;}
   if(!Array.isArray(db.userActivity)){db.userActivity=[];changed=true;}
   if(!Array.isArray(db.tournaments)){db.tournaments=[];changed=true;}
   else {
