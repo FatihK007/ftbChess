@@ -3411,7 +3411,7 @@ function App() {
           <OnlineLobbyBoard user={user}/>
           <div className="lobby-self"><div className="lobby-avatar self">{user?.avatar?<img src={user.avatar} alt={(user?.username||"Oyuncu")+" profil fotoğrafı"}/>:renderAvatarGraphic(user?.equipped?.avatar,"♙")}{renderAvatarFrame(user?.equipped?.frame)}</div><div><b>{user?.username||"Misafir"}</b><small>{user?.rating||400} ELO</small></div><span className="lobby-clock">10:00</span></div>
         </section>
-        <aside className="online-lobby-actions">
+        <aside className="online-lobby-actions online-lobby-actions-wide">
           <div className="lobby-tabs"><button type="button" className="active" onClick={()=>{setPage("online");}}>✚ <small>Yeni Oyun</small></button><button type="button" onClick={()=>{loadPublicRooms();document.querySelector(".lobby-room-tools")?.scrollIntoView({behavior:"smooth",block:"nearest"});}}>▦ <small>Oyunlar</small></button><button type="button" onClick={showLeaderboard}>♟ <small>Oyuncular</small></button></div>
           <div className="lobby-time-select"><span>◴</span><select aria-label="Maç süresi" value={roomTimeControl} onChange={e=>setRoomTimeControl(Number(e.target.value))}>{[1,3,5,10,15,20].map(minutes=><option key={minutes} value={minutes}>{minutes} dk ({minutes<=3?"Mermi":minutes<=5?"Yıldırım":"Hızlı"})</option>)}</select><span>⌄</span></div>
           <button className="lobby-start-button" onClick={createRoom}>Oyunu Başlatın</button>
