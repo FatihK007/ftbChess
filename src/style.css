@@ -9486,3 +9486,22 @@ html body:has(.online-lobby-page) .lobby-live-count {
     font-size:clamp(7px, calc(var(--ftb-lobby-rail-width) * .032), 8px)!important;
   }
 }
+
+
+/* Definitive correction: the later fluid rule must not undo the 145px rail.
+   On the user's scaled landscape display this renders at roughly 250 screen px. */
+@media (orientation:landscape) and (min-width:600px) {
+  html body:has(.online-lobby-page) .online-lobby-page {
+    --ftb-lobby-rail-width:145px!important;
+    grid-template-columns:minmax(0,1fr) 145px!important;
+    column-gap:12px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions {
+    width:145px!important;
+    min-width:0!important;
+    max-width:145px!important;
+    justify-self:end!important;
+    overflow-x:hidden!important;
+    box-sizing:border-box!important;
+  }
+}
