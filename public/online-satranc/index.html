@@ -113,7 +113,7 @@
     body: JSON.stringify({ visitorId, path: window.location.pathname }),
     keepalive: true
   }).catch(() => null);
-  Promise.allSettled([visitPromise, new Promise(resolve => window.setTimeout(resolve, 220))]).then(() => window.location.replace("/?open=online"));
+  Promise.race([visitPromise, new Promise(resolve => window.setTimeout(resolve, 350))]).then(() => window.location.replace("/?open=online"));
 })();
 </script>
 </body>
