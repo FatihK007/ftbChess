@@ -9379,3 +9379,110 @@ html body:has(.online-lobby-page) .lobby-live-count {
     font-size:7px!important;
   }
 }
+
+
+/* FINAL lobby sizing: respond to the actual CSS viewport so browser/OS zoom
+   cannot turn a nominal 250px rail into a huge on-screen panel. */
+@media (orientation:landscape) and (min-width:600px) {
+  html body:has(.online-lobby-page) .online-lobby-page {
+    --ftb-lobby-rail-width:min(250px, 18vw);
+    grid-template-columns:minmax(0,1fr) var(--ftb-lobby-rail-width)!important;
+    column-gap:clamp(8px, 1.2vw, 16px)!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions {
+    width:var(--ftb-lobby-rail-width)!important;
+    min-width:0!important;
+    max-width:var(--ftb-lobby-rail-width)!important;
+    padding:0 0 5px!important;
+    overflow-x:hidden!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs,
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs > button {
+    height:clamp(24px, calc(var(--ftb-lobby-rail-width) * .20), 50px)!important;
+    min-height:clamp(24px, calc(var(--ftb-lobby-rail-width) * .20), 50px)!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs {
+    flex:0 0 clamp(24px, calc(var(--ftb-lobby-rail-width) * .20), 50px)!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs > button {
+    gap:2px!important;
+    padding:2px!important;
+    font-size:clamp(8px, calc(var(--ftb-lobby-rail-width) * .048), 12px)!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs > button small {
+    font-size:clamp(7px, calc(var(--ftb-lobby-rail-width) * .040), 10px)!important;
+  }
+  html body:has(.online-lobby-page) .lobby-time-select {
+    height:clamp(26px, calc(var(--ftb-lobby-rail-width) * .18), 44px)!important;
+    min-height:clamp(26px, calc(var(--ftb-lobby-rail-width) * .18), 44px)!important;
+    margin:clamp(5px, calc(var(--ftb-lobby-rail-width) * .04), 10px) clamp(5px, calc(var(--ftb-lobby-rail-width) * .04), 10px) 6px!important;
+    padding:0 6px!important;
+    gap:4px!important;
+  }
+  html body:has(.online-lobby-page) .lobby-time-select select {
+    font-size:clamp(9px, calc(var(--ftb-lobby-rail-width) * .052), 13px)!important;
+  }
+  html body:has(.online-lobby-page) .lobby-start-button {
+    width:calc(100% - 12px)!important;
+    height:clamp(30px, calc(var(--ftb-lobby-rail-width) * .19), 48px)!important;
+    min-height:clamp(30px, calc(var(--ftb-lobby-rail-width) * .19), 48px)!important;
+    margin:0 6px 6px!important;
+    padding:5px 4px!important;
+    font-size:clamp(10px, calc(var(--ftb-lobby-rail-width) * .064), 16px)!important;
+    line-height:1.05!important;
+  }
+  html body:has(.online-lobby-page) .lobby-action-button {
+    width:calc(100% - 12px)!important;
+    min-height:clamp(28px, calc(var(--ftb-lobby-rail-width) * .17), 43px)!important;
+    height:auto!important;
+    margin:0 6px 5px!important;
+    padding:5px 4px!important;
+    gap:4px!important;
+    font-size:clamp(8px, calc(var(--ftb-lobby-rail-width) * .048), 12px)!important;
+    line-height:1.08!important;
+  }
+  html body:has(.online-lobby-page) .lobby-action-button > span {
+    font-size:clamp(10px, calc(var(--ftb-lobby-rail-width) * .064), 16px)!important;
+  }
+  html body:has(.online-lobby-page) .lobby-find-button {
+    width:calc(100% - 12px)!important;
+    min-height:clamp(26px, calc(var(--ftb-lobby-rail-width) * .15), 38px)!important;
+    margin:0 6px 6px!important;
+    padding:5px 3px!important;
+    font-size:clamp(8px, calc(var(--ftb-lobby-rail-width) * .048), 12px)!important;
+  }
+  html body:has(.online-lobby-page) .lobby-room-tools {
+    margin:0 6px!important;
+    padding-top:6px!important;
+  }
+  html body:has(.online-lobby-page) .lobby-room-tools .open-rooms-head {
+    gap:4px!important;
+    flex-wrap:wrap!important;
+  }
+  html body:has(.online-lobby-page) .lobby-room-tools .open-rooms-head b,
+  html body:has(.online-lobby-page) .lobby-room-tools label {
+    font-size:clamp(8px, calc(var(--ftb-lobby-rail-width) * .044), 11px)!important;
+  }
+  html body:has(.online-lobby-page) .lobby-room-tools .refresh-rooms {
+    min-height:clamp(22px, calc(var(--ftb-lobby-rail-width) * .12), 30px)!important;
+    padding:4px 5px!important;
+    font-size:clamp(7px, calc(var(--ftb-lobby-rail-width) * .036), 9px)!important;
+  }
+  html body:has(.online-lobby-page) .lobby-room-tools input {
+    height:clamp(26px, calc(var(--ftb-lobby-rail-width) * .15), 38px)!important;
+    min-height:clamp(26px, calc(var(--ftb-lobby-rail-width) * .15), 38px)!important;
+    padding:5px 6px!important;
+    font-size:clamp(8px, calc(var(--ftb-lobby-rail-width) * .044), 11px)!important;
+  }
+  html body:has(.online-lobby-page) .lobby-room-tools > button {
+    min-height:clamp(26px, calc(var(--ftb-lobby-rail-width) * .15), 38px)!important;
+    padding:5px!important;
+    font-size:clamp(8px, calc(var(--ftb-lobby-rail-width) * .044), 11px)!important;
+  }
+  html body:has(.online-lobby-page) .lobby-live-count {
+    margin:6px!important;
+    padding-top:5px!important;
+    font-size:clamp(7px, calc(var(--ftb-lobby-rail-width) * .032), 8px)!important;
+  }
+}
