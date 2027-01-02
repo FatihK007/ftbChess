@@ -55,7 +55,8 @@ export default function DailyPuzzle({ api, token, onSolved }) {
         const nextId = PUZZLES[data.id] ? data.id : "mate-h8";
         setPuzzleId(nextId);
         setDate(data.date || "");
-        setFen(PUZZLES[nextId].fen);
+        if(data.solved){const completed=new Chess(PUZZLES[nextId].fen);completed.move({from:PUZZLES[nextId].from,to:PUZZLES[nextId].to,promotion:"q"});setFen(completed.fen());}
+        else setFen(PUZZLES[nextId].fen);
         setAlreadySolved(!!data.solved);
         setSolved(!!data.solved);
         setRewardText(data.solved ? "Bugünün bulmacasını zaten çözdün. Yarın yeni bir bulmaca seni bekliyor." : "");
@@ -96,7 +97,7 @@ export default function DailyPuzzle({ api, token, onSolved }) {
         const response = await fetch(api + "/api/puzzles/daily/solve", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-          body: JSON.stringify({ puzzleId })
+          body: JSON.stringify({ puzzleId, from: selected, to: square })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Ödül doğrulanamadı.");
