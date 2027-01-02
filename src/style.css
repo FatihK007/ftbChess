@@ -8367,3 +8367,54 @@ html body:has(.room-game-layout) .room-board-panel > .room-own-strip{
   html body:has(.room-game-layout) .room-game-layout{grid-template-columns:minmax(0,min(92vw,600px))!important}
   html body:has(.room-game-layout) .room-board-panel,html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation{width:min(100%,600px,calc(100dvh - 260px))!important;max-width:min(100%,600px,calc(100dvh - 260px))!important}
 }
+
+
+/* Online room side information panel: compact proportions, readable content. */
+html body:has(.room-game-layout) .room-game-info{
+  width:100%!important;
+  max-width:320px!important;
+  min-width:0!important;
+  padding:0!important;
+  align-self:start!important;
+  height:auto!important;
+  max-height:calc(100dvh - 150px)!important;
+  overflow:hidden!important;
+}
+html body:has(.room-game-layout) .room-game-info > .room-side-nav{
+  flex:0 0 50px!important;
+  height:50px!important;
+}
+html body:has(.room-game-layout) .room-game-info > .room-side-nav button{
+  font-size:14px!important;
+  padding:8px 5px!important;
+}
+html body:has(.room-game-layout) .room-game-info > .room-info-tab{
+  min-height:0!important;
+  padding:15px!important;
+  font-size:14px!important;
+  line-height:1.5!important;
+}
+html body:has(.room-game-layout) .room-game-info > .room-info-tab h3{
+  font-size:19px!important;
+  margin-bottom:12px!important;
+}
+html body:has(.room-game-layout) .room-game-info > .room-info-tab p,
+html body:has(.room-game-layout) .room-game-info > .room-info-tab p b{
+  font-size:14px!important;
+  padding:11px 0!important;
+  line-height:1.45!important;
+}
+html body:has(.room-game-layout) .room-game-info > .room-info-tab .room-info-invite{
+  padding:12px!important;
+  gap:9px!important;
+  margin-top:12px!important;
+}
+html body:has(.room-game-layout) .room-game-info > .room-info-tab .room-info-invite a,
+html body:has(.room-game-layout) .room-game-info > .room-info-tab .room-info-invite small{
+  font-size:12px!important;
+}
+@media(max-width:899px){
+  html body:has(.room-game-layout) .room-game-info{
+    max-width:min(100%,600px)!important;
+  }
+}
