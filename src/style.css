@@ -9200,3 +9200,88 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
     max-width: 250px !important;
   }
 }
+
+
+/* Compact the NEW GAME lobby rail (separate from the live-match panel). */
+html body:has(.online-lobby-page) .online-lobby-actions {
+  width:250px!important;
+  min-width:0!important;
+  max-width:250px!important;
+  justify-self:center!important;
+  box-sizing:border-box!important;
+}
+html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs {
+  height:50px!important;
+  min-height:50px!important;
+  flex:0 0 50px!important;
+}
+html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs > button {
+  height:50px!important;
+  min-height:50px!important;
+  font-size:14px!important;
+}
+html body:has(.online-lobby-page) .lobby-time-select {
+  height:44px!important;
+  min-height:44px!important;
+  margin:10px 10px 8px!important;
+  padding:0 10px!important;
+}
+html body:has(.online-lobby-page) .lobby-time-select select {
+  font-size:13px!important;
+}
+html body:has(.online-lobby-page) .lobby-start-button {
+  width:calc(100% - 20px)!important;
+  min-height:48px!important;
+  height:48px!important;
+  margin:0 10px 8px!important;
+  padding:9px 8px!important;
+  font-size:17px!important;
+  line-height:1.1!important;
+}
+html body:has(.online-lobby-page) .lobby-action-button {
+  width:calc(100% - 20px)!important;
+  min-height:48px!important;
+  height:auto!important;
+  margin:0 10px 7px!important;
+  padding:8px 7px!important;
+  gap:8px!important;
+  font-size:12px!important;
+  line-height:1.12!important;
+}
+html body:has(.online-lobby-page) .lobby-action-button > span {
+  flex:0 0 auto!important;
+  font-size:16px!important;
+}
+html body:has(.online-lobby-page) .lobby-find-button {
+  width:calc(100% - 20px)!important;
+  min-height:42px!important;
+  margin:0 10px 8px!important;
+  padding:8px!important;
+  font-size:12px!important;
+}
+html body:has(.online-lobby-page) .lobby-room-tools {
+  margin:0 10px!important;
+  padding-top:8px!important;
+}
+html body:has(.online-lobby-page) .lobby-live-count {
+  margin:10px 10px 6px!important;
+  padding-top:8px!important;
+  font-size:9px!important;
+}
+@media (min-width:701px) {
+  html body:has(.online-lobby-page) .online-lobby-page {
+    grid-template-columns:minmax(0,1fr) minmax(0,250px)!important;
+    column-gap:clamp(12px,1.5vw,20px)!important;
+  }
+}
+@media (max-width:700px) {
+  html body:has(.online-lobby-page) .online-lobby-page {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions {
+    width:min(100%,250px)!important;
+    max-width:250px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+}
