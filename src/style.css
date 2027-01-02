@@ -9156,3 +9156,21 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
     overflow-y:auto!important;
   }
 }
+
+
+/* Slightly narrow only the right-side live-room control panel. */
+@media (orientation:landscape) and (min-width:1101px) {
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-info-width:clamp(280px,30vw,330px)!important;
+  }
+}
+@media (orientation:landscape) and (min-width:701px) and (max-width:1100px) {
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-info-width:clamp(240px,29vw,295px)!important;
+  }
+}
+@media (orientation:landscape) and (min-width:600px) and (max-width:700px) {
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-info-width:210px!important;
+  }
+}
