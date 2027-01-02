@@ -2351,7 +2351,7 @@ function App() {
           const joined=await emitSocketAck(s,"room:join",{code:candidate.code});
           currentRoomCode.current=candidate.code;
           roomRef.current=joined.room;
-          setRoomCode(candidate.code);setRoom(joined.room);setChatMessages([]);setRoomReviewPly(null);setPage("room");
+          setRoomCode(candidate.code);setRoom(joined.room);setChatMessages([]);setRoomReviewPly(null);setRoomPlanArrows([]);roomPlanDragRef.current=null;setSelected(null);setPage("room");
           setPublicRooms(rooms=>rooms.filter(item=>item.code!==candidate.code));
           return;
         }catch{}
@@ -2377,7 +2377,7 @@ function App() {
       if(!r.ok) throw new Error(d.error||"Oda oluşturulamadı.");
       const joined=await emitSocketAck(s,"room:join",{code:d.room.code});
       currentRoomCode.current=d.room.code;
-      setRoomCode(d.room.code);setRoom(joined.room||d.room);setChatMessages([]);setRoomReviewPly(null);setPage("room");
+      setRoomCode(d.room.code);setRoom(joined.room||d.room);setChatMessages([]);setRoomReviewPly(null);setRoomPlanArrows([]);roomPlanDragRef.current=null;setSelected(null);setPage("room");
     }catch(e){setError(e.message);}
   }
   async function joinRoomByCode(rawCode){
@@ -2401,7 +2401,7 @@ function App() {
       }
       const joined=await emitSocketAck(s,"room:join",{code});
       currentRoomCode.current=code;
-      setRoomCode(code);roomRef.current=joined.room;setRoom(joined.room);setChatMessages([]);setRoomReviewPly(null);setPage("room");
+      setRoomCode(code);roomRef.current=joined.room;setRoom(joined.room);setChatMessages([]);setRoomReviewPly(null);setRoomPlanArrows([]);roomPlanDragRef.current=null;setSelected(null);setPage("room");
       clearInviteFromUrl();
       setPublicRooms(rooms=>rooms.filter(item=>item.code!==code));
     }catch(e){setError(e.message);}
