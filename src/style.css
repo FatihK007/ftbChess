@@ -11819,3 +11819,20 @@ html body:has(.online-lobby-page) .lobby-live-count {
     overscroll-behavior:contain!important;
   }
 }
+
+
+/* Final override: compact online lobby panel on tablet/desktop.
+   Target the actual aside directly; avoid inherited board-height/min-height rules. */
+@media (min-width:700px) {
+  .online-lobby-page > aside.online-lobby-actions.online-lobby-actions-wide {
+    height:440px!important;
+    min-height:440px!important;
+    max-height:440px!important;
+    flex:0 0 440px!important;
+    align-self:start!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+    overscroll-behavior:contain!important;
+  }
+}
