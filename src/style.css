@@ -7678,3 +7678,7 @@ html body:has(.online-lobby-page) .sidebar .user-info small {
 .seo-intro{width:100%;max-width:1700px;margin:0 auto;padding:10px clamp(18px,3vw,42px);display:flex;flex-direction:column;gap:3px;background:var(--bg);color:var(--text);border-bottom:1px solid var(--line)}
 .seo-intro h1{margin:0;font:700 clamp(16px,1.5vw,20px)/1.3 Manrope,sans-serif;letter-spacing:-.35px}
 .seo-intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+
+.seo-guide-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+.seo-guide-links a{color:var(--text);font-size:12px;font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.seo-guide-links a:hover{color:var(--accent)}
