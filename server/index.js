@@ -1444,12 +1444,17 @@ app.get("/api/rooms/public",auth,(req,res)=>{
   cleanupStaleWaitingRooms();
   if(readDB().settings?.publicRoomsEnabled===false)return res.json({rooms:[]});
   const rooms=[...activeRooms.values()]
-    .filter(room=>room.status==="waiting"&&!room.guest&&room.host.id!==req.user.id)
-    .sort((a,b)=>a.createdAt-b.createdAt)
+    .filter(room=>{
+      const waiting=room.status==="waiting"&&!room.guest&&room.host.id!==req.user.id;
+      const live=room.status==="playing"&&room.guest&&room.host.id!==req.user.id&&room.guest.id!==req.user.id;
+      return waiting||live;
+    })
+    .sort((a,b)=>(a.status==="playing"?0:1)-(b.status==="playing"?0:1)||a.createdAt-b.createdAt)
     .slice(0,Math.max(1,Number(readDB().settings?.maxPublicRooms)||100))
     .map(room=>({
       code:room.code,
       host:{username:room.host.username},
+      guest:room.guest?{username:room.guest.username}:null,
       status:room.status,
       createdAt:room.createdAt,
       timeControlMinutes:room.timeControlMinutes||10
@@ -1482,25 +1487,34 @@ io.on("connection",socket=>{
       ack?.({ok:false,error:message});
       return socket.emit("room:error",message);
     }
-    if(room.host.id!==socket.user.id&&room.guest&&room.guest.id!==socket.user.id){
-      const message="Oda dolu.";
+
+    const isHost=room.host.id===socket.user.id;
+    const isGuest=room.guest?.id===socket.user.id;
+    const isSpectator=!isHost&&!isGuest;
+    let tookGuestSeat=false;
+    if(isSpectator&&room.status==="waiting"&&!room.guest){
+      room.guest={id:socket.user.id,username:socket.user.username};
+      room.guestConnected=true;
+      room.status="playing";
+      tookGuestSeat=true;
+    }else if(isSpectator&&room.status==="playing"&&room.guest){
+      // Third and subsequent users join as read-only spectators.
+    }else if(isSpectator){
+      const message="Bu maç artık izlenemiyor.";
       ack?.({ok:false,error:message});
       return socket.emit("room:error",message);
     }
-    if(room.host.id===socket.user.id){
-      room.hostConnected=true;
-    }else{
-      if(!room.guest) room.guest={id:socket.user.id,username:socket.user.username};
-      room.guestConnected=true;
-      room.status="playing";
-    }
-    if(room.hostConnected&&room.guestConnected&&room.clock&&!room.clock.running){
+
+    if(isHost) room.hostConnected=true;
+    if(isGuest) room.guestConnected=true;
+    const joinedAsPlayer=isHost||isGuest||tookGuestSeat;
+    if(joinedAsPlayer&&room.hostConnected&&room.guestConnected&&room.clock&&!room.clock.running){
       room.clock.running=true;
       room.clock.turnStartedAt=Date.now();
     }
     Promise.resolve(socket.join(room.code)).then(()=>{
       io.to(room.code).emit("room:update",roomView(room));
-      ack?.({ok:true,room:roomView(room)});
+      ack?.({ok:true,room:roomView(room),spectator:isSpectator&&!tookGuestSeat});
     }).catch(err=>{
       console.error("Odaya katılma hatası:",err);
       ack?.({ok:false,error:"Odaya katılırken bağlantı hatası oluştu."});
