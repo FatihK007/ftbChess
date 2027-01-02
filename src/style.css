@@ -8461,3 +8461,28 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
  object-fit:cover!important;border-radius:7px!important;
 }
+
+/* Slightly larger chat and info views, aligned to the online-lobby board scale. */
+@media (orientation:landscape) and (min-width:900px) {
+ html body:has(.room-game-layout){--ftb-room-tab-size:min(var(--ftb-shared-chess-board,550px),calc(100dvh - 250px),550px)}
+ html body:has(.room-game-layout) .room-game-info{height:min(690px,calc(100dvh - 108px))!important;min-height:min(620px,calc(100dvh - 108px))!important;max-height:calc(100dvh - 108px)!important}
+ html body:has(.room-game-layout) .room-game-info .room-chat-box,
+ html body:has(.room-game-layout) .room-game-info .room-info-tab{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-self:stretch!important;width:100%!important;min-width:0!important;
+  min-height:min(420px,var(--ftb-room-tab-size))!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-game-info .room-chat-box{margin:0!important;padding:3px 1px 1px!important;gap:10px!important}
+ html body:has(.room-game-layout) .room-game-info .room-chat-box .chat-messages{flex:1 1 auto!important;min-height:min(340px,calc(var(--ftb-room-tab-size) - 80px))!important;height:auto!important}
+ html body:has(.room-game-layout) .room-game-info .room-info-tab{gap:10px!important;padding:8px 3px 4px!important;overflow-y:auto!important}
+ html body:has(.room-game-layout) .room-game-info .room-info-tab p{min-height:54px!important;align-items:center!important;margin:0!important;padding:13px 14px!important;font-size:13px!important}
+}
+@media (max-width:899px),(orientation:portrait) and (max-width:1200px) {
+ html body:has(.room-game-layout) .room-game-info .room-chat-box,
+ html body:has(.room-game-layout) .room-game-info .room-info-tab{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-height:360px!important;height:auto!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-game-info .room-chat-box{margin:0!important;gap:10px!important}
+ html body:has(.room-game-layout) .room-game-info .room-chat-box .chat-messages{flex:1 1 auto!important;min-height:250px!important}
+ html body:has(.room-game-layout) .room-game-info .room-info-tab{gap:10px!important}
+ html body:has(.room-game-layout) .room-game-info .room-info-tab p{min-height:52px!important;align-items:center!important;margin:0!important;padding:12px 13px!important;font-size:13px!important}
+}
