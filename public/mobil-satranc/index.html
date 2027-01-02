@@ -111,7 +111,7 @@
     if (!visitorId) { visitorId = window.crypto?.randomUUID?.() || ("v_" + Math.random().toString(36).slice(2) + Date.now().toString(36)); localStorage.setItem("ftbchess_visitor_id", visitorId); }
   } catch { visitorId = "v_" + Math.random().toString(36).slice(2) + Date.now().toString(36); }
   const visitPromise = fetch("https://ftbchess.onrender.com/api/visit", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({visitorId,path:window.location.pathname}), keepalive:true }).catch(()=>null);
-  Promise.allSettled([visitPromise, new Promise(resolve=>window.setTimeout(resolve,220))]).then(()=>window.location.replace("/?open=online"));
+  Promise.race([visitPromise, new Promise(resolve=>window.setTimeout(resolve,350))]).then(()=>window.location.replace("/?open=online"));
 })();
 </script>
 </body>
