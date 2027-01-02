@@ -8462,234 +8462,246 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
  object-fit:cover!important;border-radius:7px!important;
 }
 
-/* Slightly larger chat and info views, aligned to the online-lobby board scale. */
-@media (orientation:landscape) and (min-width:900px) {
- html body:has(.room-game-layout){--ftb-room-tab-size:min(var(--ftb-shared-chess-board,550px),calc(100dvh - 250px),550px)}
- html body:has(.room-game-layout) .room-game-info{height:min(690px,calc(100dvh - 108px))!important;min-height:min(620px,calc(100dvh - 108px))!important;max-height:calc(100dvh - 108px)!important}
- html body:has(.room-game-layout) .room-game-info .room-chat-box,
- html body:has(.room-game-layout) .room-game-info .room-info-tab{
-  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-self:stretch!important;width:100%!important;min-width:0!important;
-  min-height:min(420px,var(--ftb-room-tab-size))!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;
- }
- html body:has(.room-game-layout) .room-game-info .room-chat-box{margin:0!important;padding:3px 1px 1px!important;gap:10px!important}
- html body:has(.room-game-layout) .room-game-info .room-chat-box .chat-messages{flex:1 1 auto!important;min-height:min(340px,calc(var(--ftb-room-tab-size) - 80px))!important;height:auto!important}
- html body:has(.room-game-layout) .room-game-info .room-info-tab{gap:10px!important;padding:8px 3px 4px!important;overflow-y:auto!important}
- html body:has(.room-game-layout) .room-game-info .room-info-tab p{min-height:54px!important;align-items:center!important;margin:0!important;padding:13px 14px!important;font-size:13px!important}
-}
-@media (max-width:899px),(orientation:portrait) and (max-width:1200px) {
- html body:has(.room-game-layout) .room-game-info .room-chat-box,
- html body:has(.room-game-layout) .room-game-info .room-info-tab{
-  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;min-height:360px!important;height:auto!important;box-sizing:border-box!important;
- }
- html body:has(.room-game-layout) .room-game-info .room-chat-box{margin:0!important;gap:10px!important}
- html body:has(.room-game-layout) .room-game-info .room-chat-box .chat-messages{flex:1 1 auto!important;min-height:250px!important}
- html body:has(.room-game-layout) .room-game-info .room-info-tab{gap:10px!important}
- html body:has(.room-game-layout) .room-game-info .room-info-tab p{min-height:52px!important;align-items:center!important;margin:0!important;padding:12px 13px!important;font-size:13px!important}
-}
-
-/* Final balance: fixed outer card, tab content fills only its remaining space. */
-@media (orientation:landscape) and (min-width:900px) {
- html body:has(.room-game-layout) .room-game-info{
-  height:min(640px,calc(100dvh - 116px))!important;min-height:0!important;max-height:calc(100dvh - 116px)!important;
-  gap:10px!important;overflow:hidden!important;
- }
- html body:has(.room-game-layout) .room-game-info>.room-panel-heading{flex:0 0 42px!important;min-height:42px!important}
- html body:has(.room-game-layout) .room-game-info>.room-side-nav{flex:0 0 48px!important;height:48px!important;min-height:48px!important}
- html body:has(.room-game-layout) .room-game-info>.room-live-moves-panel,
- html body:has(.room-game-layout) .room-game-info>.room-chat-box,
- html body:has(.room-game-layout) .room-game-info>.room-info-tab{
-  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important;
- }
- html body:has(.room-game-layout) .room-game-info>.room-chat-box{
-  display:flex!important;flex-direction:column!important;gap:8px!important;margin:0!important;padding:2px 1px!important;
- }
- html body:has(.room-game-layout) .room-game-info>.room-chat-box .room-chat-heading{flex:0 0 auto!important}
- html body:has(.room-game-layout) .room-game-info>.room-chat-box .chat-messages{
-  flex:1 1 0!important;min-height:0!important;height:auto!important;margin:0!important;overflow-y:auto!important;
- }
- html body:has(.room-game-layout) .room-game-info>.room-chat-box form{
-  flex:0 0 auto!important;min-height:42px!important;margin:0!important;gap:8px!important;
- }
- html body:has(.room-game-layout) .room-game-info>.room-chat-box form input{min-height:42px!important}
- html body:has(.room-game-layout) .room-game-info>.room-info-tab{
-  display:flex!important;flex-direction:column!important;gap:8px!important;padding:4px 3px!important;
-  overflow-y:auto!important;overscroll-behavior:contain!important;
- }
- html body:has(.room-game-layout) .room-game-info>.room-info-tab p{
-  flex:0 0 auto!important;min-height:48px!important;margin:0!important;padding:10px 12px!important;
- }
- html body:has(.room-game-layout) .room-game-info>.room-bottom-actions{flex:0 0 auto!important;margin:0!important;padding:9px 1px 1px!important}
-}
-@media (max-width:899px),(orientation:portrait) and (max-width:1200px) {
- html body:has(.room-game-layout) .room-game-info{min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important}
- html body:has(.room-game-layout) .room-game-info>.room-chat-box,
- html body:has(.room-game-layout) .room-game-info>.room-info-tab,
- html body:has(.room-game-layout) .room-game-info>.room-live-moves-panel{
-  flex:1 1 auto!important;min-height:220px!important;height:auto!important;max-height:none!important;
- }
- html body:has(.room-game-layout) .room-game-info>.room-chat-box .chat-messages{min-height:150px!important;height:auto!important}
-}
 
 
-/* Live room tabs: one shared, full-height content viewport for every tab. */
+/* Single source of truth for live-room tabs: fixed panel grid, full-size tab viewport. */
 @media (orientation:landscape) and (min-width:900px) {
   html body:has(.room-game-layout) .room-game-info {
-    display:flex!important;
-    flex-direction:column!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:42px 48px minmax(0,1fr) auto!important;
+    align-content:stretch!important;
+    align-items:stretch!important;
     gap:10px!important;
-    height:min(calc(var(--ftb-shared-chess-board,550px) + 110px),calc(100dvh - 116px))!important;
-    min-height:min(560px,calc(100dvh - 116px))!important;
+    width:100%!important;
+    height:min(calc(var(--ftb-shared-chess-board,550px) + 120px),calc(100dvh - 116px))!important;
+    min-height:0!important;
     max-height:calc(100dvh - 116px)!important;
+    padding:12px!important;
     overflow:hidden!important;
     box-sizing:border-box!important;
   }
   html body:has(.room-game-layout) .room-game-info > .room-panel-heading {
-    flex:0 0 42px!important;
+    grid-row:1!important;
     min-height:42px!important;
+    height:42px!important;
+    margin:0!important;
   }
   html body:has(.room-game-layout) .room-game-info > .room-side-nav {
-    flex:0 0 48px!important;
-    height:48px!important;
+    grid-row:2!important;
     min-height:48px!important;
+    height:48px!important;
+    margin:0!important;
   }
   html body:has(.room-game-layout) .room-game-info > .room-tab-content {
-    display:flex!important;
-    flex:1 1 0!important;
-    flex-direction:column!important;
+    grid-row:3!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    width:100%!important;
+    height:100%!important;
     min-width:0!important;
     min-height:0!important;
-    height:auto!important;
+    margin:0!important;
+    padding:0!important;
     overflow:hidden!important;
+    box-sizing:border-box!important;
   }
   html body:has(.room-game-layout) .room-tab-content > .room-live-moves-panel,
   html body:has(.room-game-layout) .room-tab-content > .room-chat-box,
   html body:has(.room-game-layout) .room-tab-content > .room-info-tab {
+    grid-column:1!important;
+    grid-row:1!important;
     display:flex!important;
-    flex:1 1 0!important;
     flex-direction:column!important;
+    align-self:stretch!important;
+    justify-self:stretch!important;
     width:100%!important;
+    height:100%!important;
     min-width:0!important;
     min-height:0!important;
-    height:100%!important;
     max-height:none!important;
     margin:0!important;
     overflow:hidden!important;
     box-sizing:border-box!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-chat-box {
-    gap:10px!important;
-    padding:4px 2px!important;
-    background:transparent!important;
+  html body:has(.room-game-layout) .room-tab-content > .room-live-moves-panel {
+    gap:11px!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-chat-box .room-chat-heading {
-    flex:0 0 auto!important;
-    min-height:34px!important;
-  }
-  html body:has(.room-game-layout) .room-tab-content > .room-chat-box .chat-messages {
-    display:block!important;
+  html body:has(.room-game-layout) .room-tab-content > .room-live-moves-panel > .modern-move-history {
     flex:1 1 0!important;
-    width:100%!important;
     min-height:0!important;
     height:auto!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:34px minmax(0,1fr) 46px!important;
+    gap:10px!important;
+    padding:4px!important;
+    background:transparent!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box > .room-chat-heading {
+    grid-row:1!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    min-height:34px!important;
+    margin:0!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box > .chat-messages {
+    grid-row:2!important;
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    min-width:0!important;
+    min-height:0!important;
     max-height:none!important;
     margin:0!important;
     padding:12px!important;
     overflow-x:hidden!important;
     overflow-y:auto!important;
+    border:1px solid rgba(255,255,255,.08)!important;
     border-radius:13px!important;
+    background:rgba(4,12,23,.28)!important;
     box-sizing:border-box!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-chat-box form {
-    display:flex!important;
-    flex:0 0 46px!important;
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box > form {
+    grid-row:3!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 94px!important;
     align-items:center!important;
+    gap:8px!important;
+    width:100%!important;
+    height:46px!important;
     min-height:46px!important;
     margin:0!important;
-    gap:8px!important;
+    padding:0!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-chat-box form input {
-    flex:1 1 auto!important;
-    width:auto!important;
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box > form input {
+    width:100%!important;
     min-width:0!important;
     height:44px!important;
     min-height:44px!important;
+    margin:0!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-chat-box form button {
-    flex:0 0 92px!important;
-    min-height:44px!important;
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box > form button {
+    width:100%!important;
     height:44px!important;
+    min-height:44px!important;
+    margin:0!important;
+    padding:8px!important;
   }
   html body:has(.room-game-layout) .room-tab-content > .room-info-tab {
     display:flex!important;
-    justify-content:space-evenly!important;
-    gap:12px!important;
+    flex-direction:column!important;
+    justify-content:stretch!important;
+    gap:10px!important;
     padding:8px 4px!important;
     overflow-y:auto!important;
     overscroll-behavior:contain!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-info-tab h3 {
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > h3 {
     flex:0 0 auto!important;
-    margin:4px 0 6px!important;
+    margin:4px 0 2px!important;
     font-size:18px!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-info-tab p {
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > p {
     display:flex!important;
-    flex:0 0 58px!important;
+    flex:1 0 62px!important;
     align-items:center!important;
-    min-height:58px!important;
+    justify-content:space-between!important;
+    min-height:62px!important;
     margin:0!important;
     padding:12px 15px!important;
-    font-size:14px!important;
+    border:1px solid rgba(255,255,255,.07)!important;
     border-radius:12px!important;
+    background:rgba(255,255,255,.045)!important;
+    font-size:14px!important;
+    box-sizing:border-box!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-info-tab p b {
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > p b {
     font-size:14px!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-info-tab .full,
-  html body:has(.room-game-layout) .room-tab-content > .room-info-tab .room-info-invite {
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > button,
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > .room-info-invite {
     flex:0 0 auto!important;
     margin:0!important;
   }
   html body:has(.room-game-layout) .room-game-info > .room-bottom-actions {
-    flex:0 0 auto!important;
+    grid-row:4!important;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
     margin:0!important;
     padding:10px 1px 1px!important;
   }
   html body:has(.room-game-layout) .room-game-info > .room-rematch-panel {
-    flex:0 0 auto!important;
-    max-height:170px!important;
+    grid-column:1!important;
+    grid-row:4!important;
+    max-height:150px!important;
     overflow-y:auto!important;
+  }
+  html body:has(.room-game-layout) .room-game-info:has(.room-rematch-panel) {
+    grid-template-rows:42px 48px minmax(0,1fr) auto auto!important;
   }
 }
 
-/* On smaller displays, keep the same shared tab area in normal page flow. */
 @media (max-width:899px),(orientation:portrait) and (max-width:1200px) {
-  html body:has(.room-game-layout) .room-game-info > .room-tab-content {
+  html body:has(.room-game-layout) .room-game-info {
     display:flex!important;
     flex-direction:column!important;
+    width:min(100%,680px)!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    padding:12px!important;
+    gap:10px!important;
+    overflow:visible!important;
+  }
+  html body:has(.room-game-layout) .room-game-info > .room-tab-content {
+    display:block!important;
     width:100%!important;
     min-width:0!important;
-    min-height:320px!important;
+    min-height:360px!important;
     height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
   }
   html body:has(.room-game-layout) .room-tab-content > .room-live-moves-panel,
   html body:has(.room-game-layout) .room-tab-content > .room-chat-box,
   html body:has(.room-game-layout) .room-tab-content > .room-info-tab {
     display:flex!important;
     flex-direction:column!important;
-    flex:1 1 auto!important;
     width:100%!important;
-    min-height:320px!important;
+    min-height:360px!important;
     height:auto!important;
+    margin:0!important;
     overflow:visible!important;
   }
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box {
+    gap:10px!important;
+    padding:2px!important;
+  }
   html body:has(.room-game-layout) .room-tab-content > .room-chat-box .chat-messages {
-    min-height:190px!important;
+    flex:1 1 auto!important;
+    min-height:220px!important;
     height:auto!important;
     overflow-y:auto!important;
   }
-  html body:has(.room-game-layout) .room-tab-content > .room-info-tab p {
-    min-height:52px!important;
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box form {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 88px!important;
+    gap:8px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab {
+    gap:10px!important;
+    padding:6px 2px!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab > p {
+    min-height:54px!important;
     margin:0!important;
+    padding:11px 13px!important;
   }
 }
