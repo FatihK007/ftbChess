@@ -559,6 +559,37 @@ app.post("/api/social/:kind/:id/reaction",auth,(req,res)=>{const db=readDB();ens
 app.get("/api/admin/news",adminAuth,(req,res)=>{const db=readDB();ensureSocialData(db);res.json({news:[...db.news].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))});});
 app.post("/api/admin/news",adminAuth,(req,res)=>{const db=readDB();ensureSocialData(db);const title=String(req.body?.title||"").trim().slice(0,120),body=String(req.body?.body||"").trim().slice(0,5000),image=String(req.body?.image||"");if(!title||!body)return res.status(400).json({error:"Haber başlığı ve içeriği gerekli."});if(image&&!validImage(image))return res.status(400).json({error:"Fotoğraf PNG, JPG, WEBP veya GIF olmalı ve 5 MB sınırını aşmamalı."});const item={id:crypto.randomUUID(),title,body,image:image||null,createdAt:new Date().toISOString()};db.news.unshift(item);db.news=db.news.slice(0,500);writeDB(db);res.json({ok:true,news:item});});
 app.delete("/api/admin/news/:id",adminAuth,(req,res)=>{const db=readDB();ensureSocialData(db);db.news=db.news.filter(item=>item.id!==req.params.id);writeDB(db);res.json({ok:true});});
+app.post("/api/bug-reports",auth,(req,res)=>{
+  const category=["bug","display","performance","suggestion","other"].includes(req.body?.category)?req.body.category:"bug";
+  const title=String(req.body?.title||"").trim().slice(0,120);
+  const message=String(req.body?.message||"").trim().slice(0,4000);
+  const page=String(req.body?.page||"").trim().slice(0,80);
+  const urlPath=String(req.body?.urlPath||"").trim().slice(0,240);
+  const device=String(req.body?.device||"").trim().slice(0,240);
+  if(message.length<10)return res.status(400).json({error:"Lütfen sorunu en az 10 karakterle açıkla."});
+  const db=readDB();
+  db.bugReports=Array.isArray(db.bugReports)?db.bugReports:[];
+  const recentCount=db.bugReports.filter(item=>item.userId===req.user.id&&Date.now()-Date.parse(item.createdAt||0)<24*60*60*1000).length;
+  if(recentCount>=10)return res.status(429).json({error:"24 saat içinde en fazla 10 hata bildirimi gönderebilirsin."});
+  const report={
+    id:crypto.randomUUID(),
+    userId:req.user.id,
+    username:req.user.username,
+    category,
+    title:title||"Hata bildirimi",
+    message,
+    page,
+    urlPath,
+    device,
+    status:"new",
+    createdAt:new Date().toISOString(),
+    updatedAt:null
+  };
+  db.bugReports.unshift(report);
+  db.bugReports=db.bugReports.slice(0,1000);
+  writeDB(db);
+  res.json({ok:true,reportId:report.id});
+});
 app.get("/api/me",auth,(req,res)=>{
   const user=findUser(readDB(),req.user.id);
   if(!user)return res.status(404).json({error:"Kullanıcı bulunamadı."});
@@ -617,6 +648,25 @@ app.post("/api/admin/users/bulk-ban",adminAuth,(req,res)=>{
   }
   writeDB(db);recordAdminAction(banned?"bulk_ban":"bulk_unban",{count:changed,reason});
   res.json({ok:true,count:changed});
+});
+app.get("/api/admin/bug-reports",adminAuth,(req,res)=>{
+  const limit=Math.min(500,Math.max(1,Number(req.query.limit)||300));
+  const db=readDB();
+  const reports=Array.isArray(db.bugReports)?db.bugReports:[];
+  res.json({reports:reports.slice(0,limit),unreadCount:reports.filter(item=>item.status==="new").length});
+});
+app.patch("/api/admin/bug-reports/:id",adminAuth,(req,res)=>{
+  const status=String(req.body?.status||"");
+  if(!["new","read","resolved"].includes(status))return res.status(400).json({error:"Geçersiz bildirim durumu."});
+  const db=readDB();
+  db.bugReports=Array.isArray(db.bugReports)?db.bugReports:[];
+  const report=db.bugReports.find(item=>item.id===req.params.id);
+  if(!report)return res.status(404).json({error:"Hata bildirimi bulunamadı."});
+  report.status=status;
+  report.updatedAt=new Date().toISOString();
+  writeDB(db);
+  recordAdminAction("bug_report_status_changed",{reportId:report.id,status,username:report.username});
+  res.json({ok:true,report});
 });
 app.get("/api/admin/users",adminAuth,(req,res)=>{
   const users=readDB().users.map(user=>({...safeUser(user),email:user.email||"",lastLoginAt:user.lastLoginAt||null,banned:!!user.banned,banReason:user.banReason||"",bannedAt:user.bannedAt||null}));
