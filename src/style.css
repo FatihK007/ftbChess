@@ -11362,3 +11362,83 @@ html body:has(.online-lobby-page) .lobby-live-count {
     font-size:12px!important;
   }
 }
+
+
+/* HARD FIX: keep lobby board width AND height on the same computed square size.
+   Previous CSS mixed --ftb-chesscom-board with --ftb-shared-board-size, which
+   collapsed the board into a tall strip when the viewport was narrow/zoomed. */
+@media (orientation:landscape) and (min-width:700px) {
+  :root {
+    --ftb-chesscom-rail:280px!important;
+    --ftb-shared-side-width:280px!important;
+    --ftb-chesscom-board:max(220px,min(420px,calc(100dvh - 200px),calc(100vw - 140px - 24px - 280px - 18px)))!important;
+    --ftb-shared-board-size:var(--ftb-chesscom-board)!important;
+    --ftb-shared-chess-board:var(--ftb-chesscom-board)!important;
+    --ftb-room-board-size:var(--ftb-chesscom-board)!important;
+  }
+  html body:has(.online-lobby-page) .main-content {
+    margin-left:140px!important;width:calc(100% - 140px)!important;max-width:none!important;min-width:0!important;
+    padding:0 12px!important;overflow-x:hidden!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    display:grid!important;
+    grid-template-columns:var(--ftb-chesscom-board) 280px!important;
+    grid-template-rows:auto!important;
+    column-gap:18px!important;row-gap:14px!important;
+    width:calc(var(--ftb-chesscom-board) + 280px + 18px)!important;
+    min-width:0!important;max-width:100%!important;
+    margin:10px auto 24px!important;padding:0!important;
+    justify-content:center!important;align-items:start!important;overflow:visible!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .main-content > .online-lobby-page > .online-lobby-board-column {
+    display:flex!important;flex:0 0 var(--ftb-chesscom-board)!important;
+    flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;
+    width:var(--ftb-chesscom-board)!important;min-width:var(--ftb-chesscom-board)!important;max-width:var(--ftb-chesscom-board)!important;
+    height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+    overflow:visible!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board-wrap {
+    display:block!important;flex:0 0 var(--ftb-chesscom-board)!important;
+    width:var(--ftb-chesscom-board)!important;min-width:var(--ftb-chesscom-board)!important;max-width:var(--ftb-chesscom-board)!important;
+    height:var(--ftb-chesscom-board)!important;min-height:var(--ftb-chesscom-board)!important;max-height:var(--ftb-chesscom-board)!important;
+    aspect-ratio:1/1!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board {
+    display:grid!important;flex:0 0 var(--ftb-chesscom-board)!important;
+    width:var(--ftb-chesscom-board)!important;min-width:var(--ftb-chesscom-board)!important;max-width:var(--ftb-chesscom-board)!important;
+    height:var(--ftb-chesscom-board)!important;min-height:var(--ftb-chesscom-board)!important;max-height:var(--ftb-chesscom-board)!important;
+    aspect-ratio:1/1!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;
+    grid-template-rows:repeat(8,minmax(0,1fr))!important;overflow:hidden!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board>.square {
+    width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide {
+    display:flex!important;flex:0 0 280px!important;width:280px!important;min-width:280px!important;max-width:280px!important;
+    height:auto!important;min-height:0!important;max-height:calc(100dvh - 110px)!important;margin:0!important;padding:0 0 12px!important;
+    transform:none!important;zoom:1!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;
+  }
+}
+@media (orientation:landscape) and (min-width:1101px) {
+  :root {
+    --ftb-chesscom-rail:300px!important;--ftb-shared-side-width:300px!important;
+    --ftb-chesscom-board:max(280px,min(440px,calc(100dvh - 200px),calc(100vw - 140px - 48px - 300px - 24px)))!important;
+    --ftb-shared-board-size:var(--ftb-chesscom-board)!important;
+    --ftb-shared-chess-board:var(--ftb-chesscom-board)!important;
+    --ftb-room-board-size:var(--ftb-chesscom-board)!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .main-content > .online-lobby-page {
+    grid-template-columns:var(--ftb-chesscom-board) 300px!important;column-gap:24px!important;
+    width:calc(var(--ftb-chesscom-board) + 300px + 24px)!important;max-width:100%!important;margin:10px auto 24px!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .main-content > .online-lobby-page > .online-lobby-board-column,
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board-wrap,
+  html[data-device] body:has(.online-lobby-page) .online-lobby-board-column .lobby-board {
+    width:var(--ftb-chesscom-board)!important;min-width:var(--ftb-chesscom-board)!important;max-width:var(--ftb-chesscom-board)!important;
+    height:var(--ftb-chesscom-board)!important;min-height:var(--ftb-chesscom-board)!important;max-height:var(--ftb-chesscom-board)!important;
+    aspect-ratio:1/1!important;box-sizing:border-box!important;
+  }
+  html[data-device] body:has(.online-lobby-page) .online-lobby-actions-wide {
+    flex:0 0 300px!important;width:300px!important;min-width:300px!important;max-width:300px!important;
+  }
+}
