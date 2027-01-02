@@ -9505,3 +9505,312 @@ html body:has(.online-lobby-page) .lobby-live-count {
     box-sizing:border-box!important;
   }
 }
+
+
+/* Live spectator screen: reuse the visual language and proportions of Game Review. */
+.live-watch-page {
+  width:min(100%,1320px)!important;
+  max-width:1320px!important;
+  margin:16px auto 30px!important;
+}
+.live-watch-page .history-page-heading {
+  margin:4px 0 16px!important;
+}
+.live-watch-page .history-page-heading h2 {
+  font-size:25px!important;
+  letter-spacing:-.6px!important;
+}
+.live-watch-card {
+  padding:16px!important;
+  border:1px solid var(--line)!important;
+  border-radius:18px!important;
+  background:var(--panel)!important;
+  box-shadow:0 12px 35px #0002!important;
+}
+.live-watch-result-header {
+  align-items:center!important;
+  padding:3px 2px 14px!important;
+  margin-bottom:14px!important;
+}
+.live-watch-result-header h2 {
+  margin:5px 0!important;
+  font-size:22px!important;
+  letter-spacing:-.5px!important;
+}
+.live-watch-result-header h2 span {
+  color:var(--muted)!important;
+  font-size:.65em!important;
+  font-weight:600!important;
+  margin:0 7px!important;
+}
+.live-watch-result-header p {
+  margin:0!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+}
+.live-watch-pill {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  min-height:34px!important;
+  padding:7px 12px!important;
+  border-radius:999px!important;
+  border:1px solid rgba(145,207,88,.34)!important;
+  background:rgba(111,168,65,.12)!important;
+  color:#b9e987!important;
+  font-size:10px!important;
+  font-weight:900!important;
+  letter-spacing:.7px!important;
+  white-space:nowrap!important;
+}
+.live-watch-pill.is-finished {
+  border-color:var(--line)!important;
+  background:var(--panel2)!important;
+  color:var(--muted)!important;
+}
+.live-watch-pill.small {
+  min-height:26px!important;
+  padding:5px 9px!important;
+  font-size:9px!important;
+}
+.live-watch-layout {
+  display:grid!important;
+  grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr)!important;
+  align-items:start!important;
+  gap:16px!important;
+}
+.live-watch-board {
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:10px!important;
+  min-width:0!important;
+  padding:12px!important;
+  border:1px solid var(--line)!important;
+  border-radius:14px!important;
+  background:var(--panel2)!important;
+  box-sizing:border-box!important;
+}
+.live-watch-board .review-board-heading {
+  min-height:28px!important;
+  padding:1px 3px 2px!important;
+}
+.live-watch-board .review-board-heading b {
+  font-size:13px!important;
+}
+.live-watch-board .review-board-heading small {
+  font-size:10px!important;
+}
+.live-watch-board-state {
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:23px!important;
+  padding:4px 8px!important;
+  border-radius:7px!important;
+  background:var(--panel)!important;
+  color:var(--muted)!important;
+  font-size:8px!important;
+  font-weight:900!important;
+  letter-spacing:.7px!important;
+}
+.live-watch-board-state.is-live {
+  color:#b9e987!important;
+  background:rgba(111,168,65,.12)!important;
+}
+.live-watch-board .board-with-evaluation {
+  width:min(100%,690px)!important;
+  max-width:690px!important;
+  min-width:0!important;
+  margin:0 auto!important;
+}
+.live-watch-board .board-and-score,
+.live-watch-board .board-with-evaluation .chessboard {
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+.live-watch-controls {
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:7px!important;
+  margin-top:2px!important;
+}
+.live-watch-controls button {
+  min-height:38px!important;
+  padding:8px 4px!important;
+  border:1px solid var(--line)!important;
+  border-radius:9px!important;
+  background:var(--panel)!important;
+  color:var(--text)!important;
+  font-size:12px!important;
+  font-weight:800!important;
+}
+.live-watch-controls button:disabled {
+  opacity:.36!important;
+  cursor:not-allowed!important;
+}
+.live-watch-controls .live-watch-follow {
+  border-color:var(--accent)!important;
+  background:var(--accent)!important;
+  color:var(--accentText)!important;
+}
+.live-watch-sidebar {
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:12px!important;
+}
+.live-watch-summary {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:12px!important;
+  margin:0!important;
+  padding:13px!important;
+  border:1px solid var(--line)!important;
+  border-radius:14px!important;
+  background:var(--panel2)!important;
+}
+.live-watch-summary .match-analysis-heading {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  padding:0 0 10px!important;
+  margin:0!important;
+  border-bottom:1px solid var(--line)!important;
+}
+.live-watch-summary .match-analysis-heading>div {
+  display:grid!important;
+  gap:4px!important;
+}
+.live-watch-summary .match-analysis-heading b {
+  font-size:13px!important;
+}
+.live-watch-summary .match-analysis-heading small {
+  color:var(--muted)!important;
+  font-size:10px!important;
+}
+.live-watch-player-grid {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:7px!important;
+}
+.live-watch-player-card {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-width:0!important;
+  padding:8px 9px!important;
+  border:1px solid var(--line)!important;
+  border-radius:10px!important;
+  background:var(--panel)!important;
+}
+.live-watch-player-card .match-player-row {
+  min-width:0!important;
+  width:100%!important;
+  gap:8px!important;
+}
+.live-watch-player-card .match-avatar {
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  min-height:34px!important;
+  flex-basis:34px!important;
+}
+.live-watch-player-card .match-player-copy {
+  min-width:0!important;
+}
+.live-watch-player-card .match-player-name b {
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  font-size:11px!important;
+}
+.live-watch-player-card .match-player-copy small {
+  font-size:9px!important;
+}
+.live-watch-player-card>strong {
+  min-width:58px!important;
+  padding:6px 7px!important;
+  border-radius:7px!important;
+  background:var(--panel2)!important;
+  color:var(--text)!important;
+  font-size:15px!important;
+  font-variant-numeric:tabular-nums!important;
+  text-align:center!important;
+}
+.live-watch-detail-grid {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  gap:7px 12px!important;
+  padding-top:2px!important;
+}
+.live-watch-detail-grid span {
+  color:var(--muted)!important;
+  font-size:10px!important;
+}
+.live-watch-detail-grid b {
+  font-size:10px!important;
+  text-align:right!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.live-watch-moves .modern-move-history {
+  min-height:220px!important;
+  max-height:min(520px,62dvh)!important;
+}
+.live-watch-moves .modern-move-rows {
+  max-height:min(420px,52dvh)!important;
+  overflow-y:auto!important;
+}
+@media (max-width:1120px) {
+  .live-watch-layout {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .live-watch-sidebar {
+    display:grid!important;
+    grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;
+    align-items:start!important;
+  }
+}
+@media (max-width:700px) {
+  .live-watch-page {
+    margin:8px auto 20px!important;
+  }
+  .live-watch-card {
+    padding:9px!important;
+    border-radius:13px!important;
+  }
+  .live-watch-result-header {
+    align-items:flex-start!important;
+    gap:8px!important;
+  }
+  .live-watch-result-header h2 {
+    font-size:17px!important;
+  }
+  .live-watch-pill {
+    min-height:26px!important;
+    padding:5px 8px!important;
+    font-size:8px!important;
+  }
+  .live-watch-board {
+    padding:7px!important;
+    gap:7px!important;
+  }
+  .live-watch-controls {
+    gap:4px!important;
+  }
+  .live-watch-controls button {
+    min-height:34px!important;
+    font-size:10px!important;
+  }
+  .live-watch-sidebar {
+    display:flex!important;
+  }
+  .live-watch-moves .modern-move-history {
+    min-height:180px!important;
+    max-height:320px!important;
+  }
+}
