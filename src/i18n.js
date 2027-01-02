@@ -1,6 +1,10 @@
 const LANGUAGE_OPTIONS = [
   ["auto", "🌐 Otomatik"],
   ["af", "Afrikaans"], ["sq", "Shqip"], ["am", "አማርኛ"], ["ar", "العربية"], ["hy", "Հայերեն"],
+  ["as", "অসমীয়া"], ["ay", "Aymar aru"], ["bm", "Bamanankan"], ["bho", "भोजपुरी"], ["dv", "ދިވެހި"], ["doi", "डोगरी"], ["ee", "Eʋegbe"],
+  ["gn", "Avañe’ẽ"], ["gom", "कोंकणी"], ["ilo", "Ilokano"], ["kri", "Krio"], ["lg", "Luganda"], ["ln", "Lingála"],
+  ["mai", "मैथिली"], ["mni-Mtei", "মেইতেই লোন্"], ["lus", "Mizo ṭawng"], ["om", "Afaan Oromoo"], ["qu", "Runasimi"],
+  ["sa", "संस्कृतम्"], ["nso", "Sesotho sa Leboa"], ["ti", "ትግርኛ"], ["ts", "itsonga"], ["tw", "Twi"], ["zh-HK", "繁體中文（香港）"],
   ["az", "Azərbaycanca"], ["eu", "Euskara"], ["be", "Беларуская"], ["bn", "বাংলা"], ["bs", "Bosanski"],
   ["bg", "Български"], ["ca", "Català"], ["ceb", "Cebuano"], ["zh-CN", "简体中文"], ["zh-TW", "繁體中文"],
   ["co", "Corsu"], ["hr", "Hrvatski"], ["cs", "Čeština"], ["da", "Dansk"], ["nl", "Nederlands"],
@@ -37,8 +41,10 @@ function detectLanguage() {
   const candidates = [...(navigator.languages || []), navigator.language || "tr"];
   for (const candidate of candidates) {
     const normalized = String(candidate).toLowerCase();
-    if (normalized.startsWith("zh-tw") || normalized.startsWith("zh-hk")) return "zh-TW";
+    if (normalized.startsWith("zh-hk")) return "zh-HK";
+    if (normalized.startsWith("zh-tw")) return "zh-TW";
     if (normalized.startsWith("zh")) return "zh-CN";
+    if (normalized.startsWith("mni")) return "mni-Mtei";
     const base = normalized.split("-")[0];
     if (AVAILABLE_CODES.has(base)) return base;
   }
