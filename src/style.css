@@ -8553,3 +8553,94 @@ html body:has(.room-game-layout) .room-game-info > .room-info-tab .room-info-inv
   html body:has(.room-game-layout) .room-game-info > .room-chat-box,
   html body:has(.room-game-layout) .room-game-info > .room-info-tab {min-height:0!important}
 }
+
+
+/* Stop the opponent identity row from overlaying the first rank of the live board. */
+@media (orientation:landscape) and (min-width:900px) {
+  html body:has(.room-game-layout) .room-board-panel {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:48px var(--ftb-shared-board) 48px 22px!important;
+    grid-auto-flow:row!important;
+    align-content:start!important;
+    justify-items:stretch!important;
+    align-items:center!important;
+    row-gap:7px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:0!important;
+    position:relative!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-opponent-strip {
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+    transform:none!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    align-self:center!important;
+    justify-self:stretch!important;
+    display:flex!important;
+    width:100%!important;
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    margin:0!important;
+    padding:2px 8px!important;
+    overflow:visible!important;
+    z-index:2!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    grid-column:1!important;
+    grid-row:2!important;
+    justify-self:center!important;
+    align-self:center!important;
+    margin:0 auto!important;
+    width:calc(var(--ftb-shared-board) + 18px)!important;
+    min-width:calc(var(--ftb-shared-board) + 18px)!important;
+    max-width:calc(var(--ftb-shared-board) + 18px)!important;
+    height:var(--ftb-shared-board)!important;
+    min-height:var(--ftb-shared-board)!important;
+    max-height:var(--ftb-shared-board)!important;
+    flex:0 0 auto!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation > .board-and-score,
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation > .board-and-score > .chessboard {
+    width:var(--ftb-shared-board)!important;
+    min-width:var(--ftb-shared-board)!important;
+    max-width:var(--ftb-shared-board)!important;
+    height:var(--ftb-shared-board)!important;
+    min-height:var(--ftb-shared-board)!important;
+    max-height:var(--ftb-shared-board)!important;
+    flex:0 0 var(--ftb-shared-board)!important;
+    aspect-ratio:1/1!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .room-own-strip {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    grid-column:1!important;
+    grid-row:3!important;
+    align-self:center!important;
+    justify-self:stretch!important;
+    display:flex!important;
+    width:100%!important;
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    margin:0!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  html body:has(.room-game-layout) .room-board-panel > .board-footer {
+    grid-column:1!important;
+    grid-row:4!important;
+    position:relative!important;
+    margin:0!important;
+  }
+}
