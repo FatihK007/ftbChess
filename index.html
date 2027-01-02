@@ -120,7 +120,8 @@
     </section>
     <script type="module" src="/src/main.jsx"></script>
     <style>
-      .seo-guide-footer{max-width:1200px;margin:18px auto 28px;padding:14px 22px;border-top:1px solid #34404e;color:#a9adba;font:13px 'DM Sans',sans-serif}
+      .seo-guide-footer{width:calc(100% - 248px);max-width:none;margin:18px 0 28px 248px;padding:14px 22px;border-top:1px solid #34404e;color:#a9adba;font:13px 'DM Sans',sans-serif}
+      @media(max-width:760px){.seo-guide-footer{width:100%;margin:18px 0 28px;padding:14px 18px}}
       .seo-guide-footer details>summary{cursor:pointer;color:#a9adba;font-weight:600;list-style-position:inside}
       .seo-guide-footer .seo-guide-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
       .seo-guide-footer .seo-guide-links a{color:#c6b27e;text-decoration:none;font-size:12px}
