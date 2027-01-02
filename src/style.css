@@ -8356,3 +8356,108 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
 html body:has(.room-game-layout) .room-own-strip .room-own-marker {
   display:none!important;
 }
+
+/* Structural fix: the opponent bar is a normal-flow sibling of the board. */
+@media (orientation:landscape) and (min-width:900px) {
+ html body:has(.room-game-layout) .room-game-layout {
+  --ftb-room-flow-panel:clamp(330px,29vw,410px)!important;
+  --ftb-room-flow-board:min(66dvh,calc(100dvh - 300px),600px,calc(100vw - var(--ftb-room-flow-panel) - 120px))!important;
+  display:grid!important;grid-template-columns:minmax(0,calc(var(--ftb-room-flow-board) + 24px)) minmax(0,var(--ftb-room-flow-panel))!important;
+  grid-template-rows:minmax(0,1fr)!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(18px,2vw,28px)!important;width:min(calc(100% - 32px),1440px)!important;max-width:1440px!important;
+  height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-board-panel {
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack {
+  display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+  gap:7px!important;width:min(100%,calc(var(--ftb-room-flow-board) + 24px))!important;min-width:0!important;height:auto!important;
+  margin:0 auto!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack>.room-opponent-strip {
+  display:flex!important;position:relative!important;inset:auto!important;transform:none!important;z-index:1!important;
+  flex:0 0 46px!important;align-self:stretch!important;width:100%!important;min-width:0!important;height:46px!important;
+  min-height:46px!important;max-height:46px!important;margin:0!important;padding:3px 9px!important;
+  border:1px solid rgba(138,174,224,.17)!important;border-radius:12px!important;
+  background:linear-gradient(100deg,#172a43,#132238)!important;box-shadow:0 5px 16px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.04)!important;
+  box-sizing:border-box!important;overflow:visible!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack>.board-with-evaluation {
+  display:flex!important;position:relative!important;inset:auto!important;transform:none!important;z-index:0!important;flex:0 0 auto!important;
+  align-self:center!important;width:calc(var(--ftb-room-flow-board) + 14px)!important;max-width:100%!important;
+  height:var(--ftb-room-flow-board)!important;min-height:0!important;max-height:var(--ftb-room-flow-board)!important;
+  margin:0 auto!important;padding:0!important;gap:7px!important;overflow:visible!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack>.board-with-evaluation .board-and-score,
+ html body:has(.room-game-layout) .room-board-stack>.board-with-evaluation .chessboard {
+  width:var(--ftb-room-flow-board)!important;height:var(--ftb-room-flow-board)!important;min-width:0!important;min-height:0!important;
+  max-width:var(--ftb-room-flow-board)!important;max-height:var(--ftb-room-flow-board)!important;
+  flex:0 0 var(--ftb-room-flow-board)!important;aspect-ratio:1/1!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack>.board-with-evaluation .chessboard {
+  display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;grid-template-rows:repeat(8,minmax(0,1fr))!important;overflow:hidden!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack>.board-with-evaluation .evaluation-bar {
+  flex:0 0 7px!important;width:7px!important;height:var(--ftb-room-flow-board)!important;min-height:0!important;
+ }
+ html body:has(.room-game-layout) .room-board-panel>.room-own-strip {
+  display:flex!important;position:relative!important;inset:auto!important;transform:none!important;flex:0 0 56px!important;align-self:center!important;
+  width:min(100%,calc(var(--ftb-room-flow-board) + 24px))!important;height:56px!important;min-height:56px!important;max-height:56px!important;
+  margin:0 auto!important;padding:5px 9px!important;overflow:visible!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-board-panel>.board-footer {display:none!important}
+ html body:has(.room-game-layout) .room-game-info {
+  display:flex!important;flex-direction:column!important;align-self:center!important;width:100%!important;max-width:var(--ftb-room-flow-panel)!important;
+  height:min(640px,calc(100dvh - 116px))!important;min-height:440px!important;max-height:calc(100dvh - 116px)!important;
+  margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+ }
+}
+@media (max-width:899px),(orientation:portrait) and (max-width:1200px) {
+ html body:has(.room-game-layout) .room-game-layout {
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;
+  width:100%!important;max-width:760px!important;height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0 auto!important;padding:0 12px 18px!important;overflow:visible!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-board-panel {
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:visible!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack {
+  display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;
+  width:min(100%,calc(92vw + 20px))!important;height:auto!important;margin:0 auto!important;overflow:visible!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack>.room-opponent-strip {
+  display:flex!important;position:relative!important;inset:auto!important;transform:none!important;flex:0 0 48px!important;
+  width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;margin:0!important;padding:3px 8px!important;
+  border-radius:11px!important;background:linear-gradient(100deg,#172a43,#132238)!important;box-sizing:border-box!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack>.board-with-evaluation {
+  display:flex!important;position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto!important;
+  width:min(calc(100vw - 48px),calc(74dvh + 12px),612px)!important;max-width:100%!important;height:auto!important;min-height:0!important;
+  max-height:none!important;margin:0 auto!important;gap:6px!important;
+ }
+ html body:has(.room-game-layout) .room-board-stack>.board-with-evaluation .board-and-score,
+ html body:has(.room-game-layout) .room-board-stack>.board-with-evaluation .chessboard {
+  width:min(calc(100vw - 64px),74dvh,594px)!important;max-width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;
+ }
+ html body:has(.room-game-layout) .room-board-panel>.room-own-strip {
+  width:min(100%,calc(92vw + 20px))!important;flex:0 0 54px!important;height:54px!important;min-height:54px!important;max-height:54px!important;margin:0 auto!important;
+ }
+ html body:has(.room-game-layout) .room-game-info {
+  width:min(100%,680px)!important;max-width:680px!important;min-height:440px!important;height:auto!important;max-height:none!important;overflow:visible!important;
+ }
+}
+/* Square avatar tile for both players in the live room. */
+html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-avatar {
+ display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;
+ min-width:42px!important;min-height:42px!important;border:1px solid rgba(196,215,244,.3)!important;border-radius:8px!important;
+ background:linear-gradient(145deg,#3c526e,#1b2b43)!important;clip-path:inset(0 round 8px)!important;overflow:hidden!important;
+}
+html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-avatar>img,
+html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-avatar>.avatar-art-svg {
+ display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:cover!important;border-radius:7px!important;
+}
