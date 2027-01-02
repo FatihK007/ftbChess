@@ -1,4 +1,4 @@
-const CACHE_NAME = "ftbchess-offline-v6";
+const CACHE_NAME = "ftbchess-offline-v7";
 const CACHE_PREFIX = "ftbchess-offline-";
 const ENGINE_FILES = [
   "./stockfish/stockfish-19-lite-single.js",
@@ -118,25 +118,19 @@ self.addEventListener("fetch", event => {
     url.pathname.includes("/stockfish/");
   if (!isAppAsset) return;
 
+  // Network-first for versioned JS/CSS bundles. This prevents a deployed UI
+  // fix from remaining invisible behind an older cached stylesheet.
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) {
-      event.waitUntil(fetch(request).then(async response => {
-        if (response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
-        }
-      }).catch(() => {}));
-      return cached;
-    }
     try {
-      const response = await fetch(request);
+      const response = await fetch(request, { cache: "reload" });
       if (response.ok) {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
       return response;
     } catch {
+      const cached = await caches.match(request);
+      if (cached) return cached;
       return new Response("Bu içerik çevrimdışıyken önbellekte bulunamadı.", {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8" }
