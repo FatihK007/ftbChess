@@ -9174,3 +9174,16 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
     --ftb-room-info-width:210px!important;
   }
 }
+
+
+/* Hard cap: live-room right panel must never exceed 290px on desktop/tablet. */
+@media (orientation:landscape) and (min-width:600px) {
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-info-width: min(290px, 29vw) !important;
+  }
+  body:has(.room-game-layout) .room-game-info {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 290px !important;
+  }
+}
