@@ -8347,3 +8347,23 @@ html body:has(.room-game-layout) .room-board-panel > .room-own-strip{
     flex-basis:auto!important;
   }
 }
+
+
+/* Online room board uses the exact same sizing rule as the offline 1v1 board. */
+@media (orientation:landscape) and (min-width:900px){
+  html body:has(.room-game-layout) .room-game-layout{grid-template-columns:minmax(0,600px) minmax(300px,360px)!important;justify-content:center!important;gap:clamp(14px,1.6vw,22px)!important;max-width:1120px!important}
+  html body:has(.room-game-layout) .room-board-panel{width:100%!important;max-width:600px!important}
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation{width:min(100%,600px,calc(100dvh - 220px))!important;max-width:min(100%,600px,calc(100dvh - 220px))!important;min-width:0!important;height:auto!important;flex:0 0 auto!important;margin-inline:auto!important}
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation > .board-and-score{flex:1 1 0!important;width:100%!important;min-width:0!important}
+  html body:has(.room-game-layout) .room-board-panel .chessboard{width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;aspect-ratio:1/1!important}
+  html body:has(.room-game-layout) .room-game-info{max-width:360px!important}
+}
+@media (orientation:landscape) and (min-width:900px) and (max-height:850px){
+  html body:has(.room-game-layout) .room-game-layout{grid-template-columns:minmax(0,560px) minmax(280px,340px)!important}
+  html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation{width:min(100%,560px,calc(100dvh - 220px))!important;max-width:min(100%,560px,calc(100dvh - 220px))!important}
+  html body:has(.room-game-layout) .room-game-info{max-width:340px!important}
+}
+@media(max-width:899px){
+  html body:has(.room-game-layout) .room-game-layout{grid-template-columns:minmax(0,min(92vw,600px))!important}
+  html body:has(.room-game-layout) .room-board-panel,html body:has(.room-game-layout) .room-board-panel > .board-with-evaluation{width:min(100%,600px,calc(100dvh - 260px))!important;max-width:min(100%,600px,calc(100dvh - 260px))!important}
+}
