@@ -9187,3 +9187,16 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
     max-width: 290px !important;
   }
 }
+
+
+/* Final requested live-room right panel width: maximum 250px. */
+@media (orientation:landscape) and (min-width:600px) {
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-info-width: min(250px, 27vw) !important;
+  }
+  body:has(.room-game-layout) .room-game-info {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 250px !important;
+  }
+}
