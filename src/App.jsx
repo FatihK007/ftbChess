@@ -396,7 +396,7 @@ function App() {
   },[]);
   const [token,setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
   const [user,setUser] = useState(null);
-  const [page,setPage] = useState(()=>{const pathname=window.location.pathname.replace(/\/+$/,"");if(pathname==="/yavuz")return sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login";const requested=new URLSearchParams(window.location.search).get("open");const hasToken=!!localStorage.getItem(TOKEN_KEY);if(requested==="online")return "online";if(requested==="bots")return "bots";if(["puzzle","history","friends"].includes(requested))return hasToken?requested:"auth";return hasToken?"home":"auth";});
+  const [page,setPage] = useState(()=>{const pathname=window.location.pathname.replace(/\/+$/,"");if(pathname==="/yavuz")return sessionStorage.getItem("ftbchess_admin_token")?"admin":"admin-login";const requested=new URLSearchParams(window.location.search).get("open");const hasToken=!!localStorage.getItem(TOKEN_KEY);if(requested==="online")return "online";if(requested==="bots")return "bots";if(requested==="practice")return "practice";if(requested==="leaderboard")return "leaderboard";if(["puzzle","history","friends"].includes(requested))return hasToken?requested:"auth";return hasToken?"home":"auth";});
   const [theme,setTheme] = useState(localStorage.getItem("ftbchess_theme") || "dark");
   const [language,setLanguage] = useState(getInitialLanguage);
   useEffect(()=>{try{localStorage.setItem("ftbchess_language",language);}catch{};return applyDocumentLanguage(language);},[language]);
@@ -2818,7 +2818,8 @@ function App() {
   }
   useEffect(()=>{
     const requested=new URLSearchParams(window.location.search).get("open");
-    if(!requested||requested==="online"||requested==="bots")return;
+    if(!requested||["online","bots","practice"].includes(requested))return;
+    if(requested==="leaderboard"){showLeaderboard();return;}
     if(!token){if(page!=="auth")setPage("auth");return;}
     if(requested==="puzzle"){if(page!=="puzzle")setPage("puzzle");return;}
     if(requested==="friends"){loadFriends();return;}
