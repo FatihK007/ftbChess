@@ -8,7 +8,12 @@
 <title>Ücretsiz Online Satranç Oyna | ftbChess</title>
 <meta name="description" content="ftbChess'te tarayıcıdan ücretsiz online satranç oyna. Hızlı maç başlat, rakip bul, hamlelerini takip et ve satranç pratiği yap.">
 <link rel="canonical" href="https://ftb-chess.vercel.app/online-satranc/">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<meta name="application-name" content="ftbChess">
+<meta name="author" content="ftbChess">
+<meta property="og:image" content="https://ftb-chess.vercel.app/favicon.svg">
+<meta property="og:image:alt" content="ftbChess satranç logosu">
+<meta name="twitter:image" content="https://ftb-chess.vercel.app/favicon.svg">
 <link rel="stylesheet" href="/seo-pages.css">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
@@ -23,12 +28,12 @@
 </head>
 <body>
 <header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="/" aria-label="ftbChess ana sayfa" data-ftb-no-translate><span class="brand-mark">♟</span>ftbChess</a>
+<a class="brand" href="/" aria-label="ftbChess ana sayfa" data-ftb-no-translate><img class="brand-logo" src="/favicon.svg" width="37" height="37" alt="">ftbChess</a>
 <nav class="nav" aria-label="Ana gezinme">
 <a href="/">Ana sayfa</a>
-<a href="/online-satranc/">Online satranç</a>
+<a href="/?open=online" data-online-start>Online satranç</a>
 <a href="/arkadasla-satranc/">Arkadaşla oyna</a>
-<details class="guides-menu"><summary>16 satranç rehberi ▾</summary><div class="guides-menu-list"><a href="/online-satranc/">Ücretsiz online satranç</a>
+<details class="guides-menu"><summary>16 satranç rehberi ▾</summary><div class="guides-menu-list"><a href="/?open=online" data-online-start>Ücretsiz online satranç</a>
 <a href="/arkadasla-satranc/">Arkadaşla satranç</a>
 <a href="/stockfish-satranc/">Stockfish ile satranç</a>
 <a href="/satranc-bulmaca/">Günlük satranç bulmacaları</a>
@@ -52,10 +57,10 @@
 </div></header>
 <main class="wrap">
 <div class="hero">
-<div class="eyebrow">ONLINE SATRANÇ REHBERİ</div>
-<h1>Ücretsiz online satranç nasıl oynanır?</h1>
-<p class="lead">Bilgisayarına program kurmadan tarayıcıdan satranç oyna. ftbChess'te çevrim içi rakip bulabilir, arkadaşınla özel oda kurabilir veya bilgisayara karşı pratik yapabilirsin.</p>
-<div class="actions"><a class="button primary" href="/">ftbChess'te oyna <span aria-hidden="true">→</span></a><a class="button secondary" href="/online-satranc/">Oyun rehberini gör</a></div>
+<div class="eyebrow">FTBCHESS · ONLINE 1V1</div>
+<h1>Ücretsiz online satranç oyna</h1>
+<p class="lead">Rakibini bul, oyun süresini seç ve hemen satranç oynamaya başla. ftbChess ücretsiz ve tarayıcı üzerinden çalışır.</p>
+<div class="actions"><a class="button primary" href="/?open=online" data-online-start>Online satranca başla <span aria-hidden="true">→</span></a></div>
 </div>
 <div class="content-grid">
 <article class="article">
@@ -77,14 +82,40 @@
 <a href="/stockfish-satranc/">Stockfish ile pratik</a>
 <a href="/satranc-bulmaca/">Günlük satranç bulmacası</a>
 </section>
-<section class="side-card"><h2>Oyuna başla</h2><p>Tarayıcıdan ftbChess'i aç ve satranç oynamaya başla.</p><a class="button primary" href="/">Ücretsiz oyna →</a></section>
+<section class="side-card"><h2>Oyuna başla</h2><p>Tarayıcıdan ftbChess'i aç ve satranç oynamaya başla.</p><a class="button primary" href="/?open=online" data-online-start>Online oyna →</a></section>
 </aside>
 </div>
 </main>
 <footer class="site-footer"><div class="wrap footer-inner">
 <span>© 2027 ftbChess · Ücretsiz online satranç</span>
-<div class="footer-links"><a href="/">Ana sayfa</a><a href="/online-satranc/">Online satranç</a><a href="/arkadasla-satranc/">Arkadaşla satranç</a><a href="/stockfish-satranc/">Stockfish</a><a href="/satranc-bulmaca/">Bulmacalar</a></div>
+<div class="footer-links"><a href="/">Ana sayfa</a><a href="/?open=online" data-online-start>Online satranç</a><a href="/arkadasla-satranc/">Arkadaşla satranç</a><a href="/stockfish-satranc/">Stockfish</a><a href="/satranc-bulmaca/">Bulmacalar</a></div>
 </div></footer>
+<script>
+(() => {
+  let visitorId = "";
+  try {
+    visitorId = localStorage.getItem("ftbchess_visitor_id") || "";
+    if (!visitorId) {
+      visitorId = window.crypto?.randomUUID?.() || ("v_" + Math.random().toString(36).slice(2) + Date.now().toString(36));
+      localStorage.setItem("ftbchess_visitor_id", visitorId);
+    }
+  } catch {}
+  const visitPromise = fetch("https://ftbchess.onrender.com/api/visit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ visitorId, path: "/online-satranc/" }),
+    keepalive: true
+  }).catch(() => null);
+  document.addEventListener("click", async event => {
+    const link = event.target.closest("a[data-online-start]");
+    if (!link) return;
+    event.preventDefault();
+    await Promise.race([visitPromise, new Promise(resolve => window.setTimeout(resolve, 500))]);
+    window.location.assign(link.href);
+  });
+})();
+</script>
+<style>.brand-logo{width:37px;height:37px;flex:0 0 37px;border-radius:11px;object-fit:cover;display:block}</style>
 <script src="/seo-i18n.js" defer></script>
 </body>
 </html>
