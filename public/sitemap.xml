@@ -3,5 +3,26 @@
   <url>
     <loc>https://ftb-chess.vercel.app/</loc>
     <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ftb-chess.vercel.app/online-satranc/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ftb-chess.vercel.app/arkadasla-satranc/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ftb-chess.vercel.app/stockfish-satranc/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://ftb-chess.vercel.app/satranc-bulmaca/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
   </url>
 </urlset>
