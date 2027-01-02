@@ -75,7 +75,7 @@ function shouldSkip(element) {
 function isTranslatableText(value) {
   const trimmed = value.trim();
   if (!trimmed || trimmed.length < 2 || trimmed.length > 900) return false;
-  if (/^https?:\/\//i.test(trimmed) || /^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(trimmed)) return false;
+  if (/^[\d\s.,:;!?…+\-×÷=(){}\[\]\\|♟♜♞♝♛♚♔♕♖♗♘♙]+$/u.test(trimmed)) return false;
   if (/^[\d\s.,:;!?…+\-×÷=(){}\[\]/\\|♟♜♞♝♛♚♔♕♖♗♘♙]+$/u.test(trimmed)) return false;
   if (/^[a-h][1-8](?:[+#?!])?$/i.test(trimmed)) return false;
   return true;
