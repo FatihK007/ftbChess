@@ -6549,6 +6549,215 @@ html,body,#root{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
+/* 2027-01-01: definitive responsive live-room layout.
+   Earlier experiments used fixed board/panel widths tied to the device viewport;
+   this version measures the available content column and reserves space for the
+   player bars, page heading and top bar before sizing the 8x8 board. */
+@media (orientation: landscape) and (min-width: 600px) {
+  body:has(.room-game-layout) {
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+  }
+
+  body:has(.room-game-layout) .main-content {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .main-content > .topbar {
+    flex: 0 0 64px !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+  }
+
+  body:has(.room-game-layout) .main-content > .page {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 6px 10px 10px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-info-width: clamp(230px, 34vw, 350px);
+    --ftb-room-board-fit: min(560px, calc(100dvh - 230px));
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) var(--ftb-room-info-width) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    gap: clamp(12px, 1.8vw, 22px) !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    max-width: 1240px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .room-player-strip {
+    display: flex !important;
+    flex: 0 0 42px !important;
+    width: min(100%, calc(var(--ftb-room-board-fit) + 18px)) !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 auto !important;
+    padding: 2px 4px !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    width: min(100%, calc(var(--ftb-room-board-fit) + 18px)) !important;
+    min-width: 0 !important;
+    max-width: min(100%, calc(var(--ftb-room-board-fit) + 18px)) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    gap: 8px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation .board-and-score {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation .chessboard {
+    display: grid !important;
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel .chessboard > .square {
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel .evaluation-bar {
+    flex: 0 0 9px !important;
+    width: 9px !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel .evaluation-caption {
+    display: none !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-footer {
+    display: none !important;
+  }
+
+  body:has(.room-game-layout) .room-game-info {
+    position: relative !important;
+    align-self: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: min(620px, 100%) !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-game-info > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 600px) and (max-width: 700px) {
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-info-width: 220px;
+    --ftb-room-board-fit: min(420px, calc(100dvh - 230px));
+    gap: 10px !important;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 701px) and (max-width: 1100px) {
+  body:has(.room-game-layout) .room-game-layout {
+    --ftb-room-info-width: clamp(250px, 31vw, 310px);
+    --ftb-room-board-fit: min(520px, calc(100dvh - 230px));
+  }
+}
+
+
 /* Preserve admin replay name labels independently from live-room styling. */
 .admin-match-replay .admin-replay-player{
   display:flex!important;align-items:center!important;gap:12px!important;
