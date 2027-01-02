@@ -63,8 +63,11 @@ const SKIP_SELECTOR = [
   "[data-ftb-no-translate]", "[contenteditable='true']", "script", "style", "noscript",
   "code", "pre", "svg", "canvas", "select", "option", "textarea",
   ".user-info", ".top-user", ".user-card", ".chat-messages", ".room-chat-box",
-  ".community-post", ".community-composer-user", ".lobby-avatar", ".profile-big-avatar",
-  ".avatar", ".board", ".board-panel", ".market-art-svg", ".player-name"
+  ".community-post", ".community-composer-user", ".community-feed", ".site-announcement",
+  ".admin-message", ".alert", ".news-card", ".news-detail-modal", ".profile-hero", ".profile-stat-grid",
+  ".lobby-avatar", ".lobby-opponent", ".lobby-self", ".open-room-item", ".open-room-list",
+  ".room-player-strip", ".friend-card", ".friend-row", ".friends-list", ".leaderboard-row",
+  ".admin-live-row", ".avatar", ".profile-big-avatar", ".board", ".board-panel", ".market-art-svg", ".player-name"
 ].join(",");
 
 function shouldSkip(element) {
@@ -84,7 +87,7 @@ function isTranslatableText(value) {
 async function requestTranslation(source, target) {
   const key = target + "\u0000" + source;
   if (translationCache.has(key)) return translationCache.get(key);
-  const query = new URLSearchParams({ client: "gtx", sl: "tr", tl: target, dt: "t", q: source });
+  const query = new URLSearchParams({ client: "gtx", sl: "auto", tl: target, dt: "t", q: source });
   const response = await fetch("https://translate.googleapis.com/translate_a/single?" + query.toString(), {
     method: "GET",
     mode: "cors",
