@@ -10889,3 +10889,120 @@ html body:has(.online-lobby-page) .lobby-live-count {
     font-size:14px!important;
   }
 }
+
+
+/* TABLET-LANDSCAPE ROOT FIX.
+   The earlier 700–1100px breakpoint hard-coded a 200px rail and 38px controls.
+   The 420px desktop override did not run below 900px, leaving this rule active.
+   Replace the tablet geometry as a complete two-column layout. */
+@media (orientation:landscape) and (min-width:700px) and (max-width:1100px) {
+  :root {
+    --ftb-chesscom-rail:clamp(280px,32vw,360px)!important;
+    --ftb-chesscom-board:min(282px,calc(100dvh - 180px),calc(100vw - 112px - 39px - var(--ftb-chesscom-rail) - 22px))!important;
+  }
+  body:has(.online-lobby-page) .main-content {
+    margin-left:112px!important;
+    width:calc(100% - 112px)!important;
+    min-width:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  body:has(.online-lobby-page) .main-content > .online-lobby-page,
+  body:has(.online-lobby-page) .online-lobby-page {
+    display:grid!important;
+    grid-template-columns:var(--ftb-chesscom-board) var(--ftb-chesscom-rail)!important;
+    column-gap:22px!important;
+    width:calc(var(--ftb-chesscom-board) + var(--ftb-chesscom-rail) + 22px)!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:12px 0 0 39px!important;
+    padding:0!important;
+    align-items:start!important;
+    justify-content:start!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .online-lobby-board-column,
+  body:has(.online-lobby-page) .lobby-board-wrap,
+  body:has(.online-lobby-page) .lobby-board {
+    width:var(--ftb-chesscom-board)!important;
+    min-width:var(--ftb-chesscom-board)!important;
+    max-width:var(--ftb-chesscom-board)!important;
+    height:var(--ftb-chesscom-board)!important;
+    min-height:var(--ftb-chesscom-board)!important;
+    max-height:var(--ftb-chesscom-board)!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .online-lobby-actions {
+    display:flex!important;
+    flex:0 0 var(--ftb-chesscom-rail)!important;
+    align-self:start!important;
+    width:var(--ftb-chesscom-rail)!important;
+    min-width:var(--ftb-chesscom-rail)!important;
+    max-width:var(--ftb-chesscom-rail)!important;
+    height:min(620px,calc(100dvh - 24px))!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 24px)!important;
+    margin:0!important;
+    padding:0 0 10px!important;
+    transform:none!important;
+    zoom:1!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+  }
+  body:has(.online-lobby-page) .lobby-tabs,
+  body:has(.online-lobby-page) .lobby-tabs>button {
+    height:62px!important;
+    min-height:62px!important;
+  }
+  body:has(.online-lobby-page) .lobby-tabs {
+    flex:0 0 62px!important;
+  }
+  body:has(.online-lobby-page) .lobby-time-select {
+    height:54px!important;
+    min-height:54px!important;
+    margin:14px 14px 9px!important;
+    padding:0 12px!important;
+  }
+  body:has(.online-lobby-page) .lobby-start-button {
+    width:calc(100% - 28px)!important;
+    height:60px!important;
+    min-height:60px!important;
+    margin:0 14px 9px!important;
+    padding:10px!important;
+    font-size:19px!important;
+  }
+  body:has(.online-lobby-page) .lobby-action-button {
+    width:calc(100% - 28px)!important;
+    min-height:54px!important;
+    height:auto!important;
+    margin:0 14px 8px!important;
+    padding:9px 10px!important;
+    gap:9px!important;
+    font-size:14px!important;
+    line-height:1.15!important;
+  }
+  body:has(.online-lobby-page) .lobby-action-button>span {
+    font-size:18px!important;
+  }
+  body:has(.online-lobby-page) .lobby-find-button {
+    display:block!important;
+    width:calc(100% - 28px)!important;
+    min-height:48px!important;
+    margin:0 14px 9px!important;
+    padding:9px!important;
+    font-size:13px!important;
+  }
+  body:has(.online-lobby-page) .lobby-room-tools {
+    display:block!important;
+    margin:0 14px!important;
+    padding-top:10px!important;
+  }
+  body:has(.online-lobby-page) .lobby-live-count {
+    display:block!important;
+    margin:8px 14px!important;
+    padding-top:8px!important;
+    font-size:9px!important;
+  }
+}
