@@ -407,6 +407,13 @@ function App() {
   const [form,setForm] = useState({ login:"",username:"",email:"",password:"" });
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
+  const [bugReportOpen,setBugReportOpen] = useState(false);
+  const [bugReportCategory,setBugReportCategory] = useState("bug");
+  const [bugReportTitle,setBugReportTitle] = useState("");
+  const [bugReportMessage,setBugReportMessage] = useState("");
+  const [bugReportSending,setBugReportSending] = useState(false);
+  const [bugReportError,setBugReportError] = useState("");
+
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(""),4000);return ()=>clearTimeout(timer);},[notice]);
   const [adminToken,setAdminToken] = useState(()=>sessionStorage.getItem("ftbchess_admin_token")||"");
   const [adminPassword,setAdminPassword] = useState("");
@@ -431,6 +438,9 @@ function App() {
   const [adminSettings,setAdminSettings] = useState({maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",startingRating:200,onlineGamesEnabled:true,publicRoomsEnabled:true,friendsEnabled:true,invitesEnabled:true,chatEnabled:true,leaderboardEnabled:true,practiceEnabled:true,aiEnabled:true,profileEnabled:true,showOnlinePlayers:true,maxPublicRooms:100,welcomeMessage:""});
   const [adminTournaments,setAdminTournaments] = useState([]);
   const [adminLogs,setAdminLogs] = useState([]);
+  const [adminBugReports,setAdminBugReports] = useState([]);
+  const [adminBugReportFilter,setAdminBugReportFilter] = useState("all");
+  const [adminBugReportBusy,setAdminBugReportBusy] = useState("");
   const [adminActivity,setAdminActivity] = useState([]);
   const [adminActivityUsers,setAdminActivityUsers] = useState([]);
   const [adminActivityOnlineCount,setAdminActivityOnlineCount] = useState(0);
@@ -1901,6 +1911,57 @@ function App() {
     try{const response=await fetch(API+"/api/admin/market",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},body:JSON.stringify(newMarketProduct)});const data=await response.json();if(!response.ok)throw new Error(data.error||"Ürün eklenemedi.");setNewMarketProduct({name:"",category:"avatar",description:"",price:1000,icon:"♟"});await loadAdminEconomy();setAdminMessage("Yeni market ürünü eklendi.");}
     catch(error){setAdminMessage(error.message);}
   }
+  async function submitBugReport(e){
+    e.preventDefault();
+    if(!token){setBugReportOpen(false);setNotice("Hata bildirmek için önce hesabına giriş yap.");setAuthMode("login");setPage("auth");return;}
+    if(bugReportMessage.trim().length<10){setBugReportError("Lütfen sorunu en az 10 karakterle açıkla.");return;}
+    setBugReportSending(true);setBugReportError("");
+    try{
+      const pageNames={home:"Ana sayfa",online:"Online oyun",room:"Oyun odası",history:"Maç geçmişi",game:"Bilgisayara karşı",local:"Çevrimdışı 1v1",profile:"Profil",market:"Market",friends:"Arkadaşlar",leaderboard:"Sıralama",practice:"Pratik alanı",training:"Taş alıştırması",puzzle:"Günün bulmacası",community:"Topluluk",news:"Haberler",tournaments:"Turnuvalar"};
+      const response=await fetch(API+"/api/bug-reports",{
+        method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+        body:JSON.stringify({
+          category:bugReportCategory,
+          title:bugReportTitle.trim(),
+          message:bugReportMessage.trim(),
+          page:pageNames[page]||page,
+          urlPath:window.location.pathname,
+          device:String(navigator.userAgent||"").slice(0,240)
+        })
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Bildirim gönderilemedi.");
+      setBugReportOpen(false);
+      setBugReportCategory("bug");setBugReportTitle("");setBugReportMessage("");setBugReportError("");
+      setNotice("Hata bildirimin yönetici paneline gönderildi. Teşekkür ederiz!");
+    }catch(error){setBugReportError(error.message||"Bildirim gönderilemedi.");}
+    finally{setBugReportSending(false);}
+  }
+  async function loadAdminBugReports(){
+    if(!adminToken)return;
+    try{
+      const response=await fetch(API+"/api/admin/bug-reports?limit=300",{headers:{Authorization:"Bearer "+adminToken}});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Hata bildirimleri yüklenemedi.");
+      setAdminBugReports(data.reports||[]);
+    }catch(error){setAdminMessage(error.message||"Hata bildirimleri yüklenemedi.");}
+  }
+  async function updateAdminBugReport(report,status){
+    if(!adminToken||!report?.id)return;
+    setAdminBugReportBusy(report.id);
+    try{
+      const response=await fetch(API+"/api/admin/bug-reports/"+encodeURIComponent(report.id),{
+        method:"PATCH",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+adminToken},
+        body:JSON.stringify({status})
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Bildirim durumu güncellenemedi.");
+      setAdminBugReports(items=>items.map(item=>item.id===report.id?data.report:item));
+    }catch(error){setAdminMessage(error.message||"Bildirim güncellenemedi.");}
+    finally{setAdminBugReportBusy("");}
+  }
   async function adminLogin(e){
     e.preventDefault();
     setAdminLoading(true);
@@ -1957,6 +2018,10 @@ function App() {
       setAdminMatches(matchesData.matches||[]);
       setAdminTournaments(tournamentsData.tournaments||[]);
       setAdminLogs(logsData.logs||[]);
+      const reportsResponse=await fetch(API+"/api/admin/bug-reports?limit=300",{headers});
+      const reportsData=await reportsResponse.json();
+      if(!reportsResponse.ok)throw new Error(reportsData.error||"Hata bildirimleri yüklenemedi.");
+      setAdminBugReports(reportsData.reports||[]);
       setAdminSettings(overviewData.settings||{maintenanceMode:false,registrationOpen:true,announcementEnabled:false,announcement:"",startingRating:200,onlineGamesEnabled:true,publicRoomsEnabled:true,friendsEnabled:true,invitesEnabled:true,chatEnabled:true,leaderboardEnabled:true,practiceEnabled:true,aiEnabled:true,profileEnabled:true,showOnlinePlayers:true,maxPublicRooms:100,welcomeMessage:""});
       setSiteInfo({...overviewData.settings});
     }catch(error){
@@ -3039,6 +3104,7 @@ function App() {
         <button className={page==="market"?"active":""} onClick={loadMarket}>🛍 <span>Market</span></button>
         <button onClick={showHistory}>◷ <span>Maç geçmişi</span></button>
       </nav>
+      <button className="sidebar-report-button" onClick={()=>{if(!token){setNotice("Hata bildirmek için önce hesabına giriş yap.");setAuthMode("login");setPage("auth");}else{setBugReportError("");setBugReportOpen(true);}}}>⚑ <span>Hata bildir</span></button>
       <div className="sidebar-bottom">
         <button onClick={()=>setTheme(theme==="dark"?"light":"dark")}>◐ <span>{theme==="dark"?"Açık tema":"Koyu tema"}</span></button>
         {user?(siteInfo.profileEnabled!==false?<div className="user-card">{renderPlayerAvatar(user,"♟","sidebar-avatar")}<div className="user-info"><b>{user.username}</b><small>{user.rating} ELO {user.membership?.tier?("· ftb "+(user.membership.tier==="premium"?"Premium":"Pro")):""}</small></div><button className="logout" onClick={logout}>↪</button></div>:<button onClick={logout}>↪ <span>Çıkış yap</span></button>):<button onClick={()=>{setAuthMode("login");setPage("auth")}}>⇥ <span>Giriş yap</span></button>}
@@ -3055,7 +3121,7 @@ function App() {
       {page==="admin"&&<div className="page admin-page">
         <section className="admin-hero"><div><span className="eyebrow">YÖNETİM MERKEZİ</span><h2>ftbChess kontrol merkezi</h2><p>Oyuncuları, maçları, ziyaretçileri ve sitenin çalışma ayarlarını buradan yönet.</p></div><button className="secondary" onClick={loadAdminUsers} disabled={adminLoading}>↻ Tüm verileri yenile</button></section>
         <nav className="admin-tabs">
-          {[["overview","Genel bakış"],["activity","Canlı hareketler"],["players","Oyuncular"],["matches","Maçlar"],["news","Haberler"],["tournaments","Turnuvalar"],["economy","Ekonomi & Market"],["tools","Toplu işlemler"],["settings","Site ayarları"],["backup","Yedekleme"],["security","Güvenlik"],["logs","İşlem kayıtları"]].map(([key,label])=><button key={key} className={adminTab===key?"active":""} onClick={()=>setAdminTab(key)}>{label}</button>)}
+          {[["overview","Genel bakış"],["activity","Canlı hareketler"],["players","Oyuncular"],["matches","Maçlar"],["reports","Hata bildirimleri"],["news","Haberler"],["tournaments","Turnuvalar"],["economy","Ekonomi & Market"],["tools","Toplu işlemler"],["settings","Site ayarları"],["backup","Yedekleme"],["security","Güvenlik"],["logs","İşlem kayıtları"]].map(([key,label])=><button key={key} className={adminTab===key?"active":""} onClick={()=>{setAdminTab(key);if(key==="reports")loadAdminBugReports();}}>{label}{key==="reports"&&adminBugReports.some(item=>item.status==="new")&&<i className="admin-report-unread">{adminBugReports.filter(item=>item.status==="new").length}</i>}</button>)}
         </nav>
         {adminMessage&&<p className="admin-message">{adminMessage}</p>}
         {adminTab==="overview"&&<div className="admin-section">
@@ -3199,6 +3265,26 @@ function App() {
           <section className="admin-box"><h3>Sunucu durumu</h3><div className="admin-two-column"><div className="admin-list-row"><b>Çalışma süresi</b><span>{Math.floor((adminOverview?.system?.uptimeSeconds||0)/3600)} saat</span></div><div className="admin-list-row"><b>RAM kullanımı</b><span>{adminOverview?.system?.memoryMb||0} MB</span></div><div className="admin-list-row"><b>Node sürümü</b><span>{adminOverview?.system?.nodeVersion||"-"}</span></div><div className="admin-list-row"><b>Bağlı soket</b><span>{adminOverview?.system?.sockets||0}</span></div></div></section>
         </div>}
         {adminTab==="activity"&&<section className="admin-box admin-activity-panel"><div className="admin-box-heading"><div><h3>Canlı oyuncu ve hesap hareketleri</h3><small>Giriş, çıkış ve yeni hesap kayıtları · 15 saniyede bir yenilenir</small></div><div className="activity-live-count"><i/>{adminActivityOnlineCount} çevrimiçi</div></div><div className="admin-activity-summary"><div><small>Şu an çevrimiçi</small><strong>{adminActivityOnlineCount}</strong></div><div><small>Toplam hesap</small><strong>{adminActivityUsers.length}</strong></div><div><small>Son hareket</small><strong>{adminActivity.length}</strong></div></div><h4>Şu an çevrimiçi oyuncular</h4><div className="admin-activity-users">{adminActivityUsers.filter(item=>item.online).map(item=><div className="admin-activity-user" key={item.id}><span className="activity-dot"/><b>{item.username}</b><small>{item.rating} ELO</small><time>Son giriş: {item.lastLoginAt?new Date(item.lastLoginAt).toLocaleString("tr-TR"):"-"}</time></div>)}{!adminActivityOnlineCount&&<p className="muted">Şu anda çevrimiçi oyuncu yok.</p>}</div><h4>Hesap hareketleri</h4><div className="admin-activity-feed">{adminActivity.map(item=><div className="admin-activity-event" key={item.id}><span className={"activity-type "+item.type}>{item.type==="login"?"↪":item.type==="logout"?"↩":"＋"}</span><div><b>{item.username}</b><small>{item.type==="login"?"Hesabına giriş yaptı":item.type==="logout"?"Hesabından çıkış yaptı":"Yeni hesap oluşturuldu"}{item.details?.source==="admin"?" · Yönetici tarafından":item.details?.source==="registration"?" · Kayıt formundan":""}</small></div><time>{item.at?new Date(item.at).toLocaleString("tr-TR"):"-"}</time></div>)}{!adminActivity.length&&<p className="muted">Henüz hesap hareketi kaydı yok. Yeni girişler ve kayıtlar burada görünecek.</p>}</div><button className="secondary" onClick={loadAdminActivity}>↻ Şimdi yenile</button></section>}
+        {adminTab==="reports"&&<section className="admin-box admin-bug-reports">
+          <div className="admin-box-heading"><div><h3>Oyuncu hata bildirimleri</h3><small>Oyunculardan gelen hata, görünüm ve öneriler</small></div><div className="admin-report-heading-actions"><b>{adminBugReports.filter(item=>item.status==="new").length} yeni</b><button className="secondary" onClick={loadAdminBugReports}>↻ Yenile</button></div></div>
+          <div className="admin-report-filters">
+            {[["all","Tümü"],["new","Yeni"],["read","Okundu"],["resolved","Çözüldü"]].map(([key,label])=><button key={key} className={adminBugReportFilter===key?"active":""} onClick={()=>setAdminBugReportFilter(key)}>{label}{key==="new"?" ("+adminBugReports.filter(item=>item.status==="new").length+")":""}</button>)}
+          </div>
+          <div className="admin-report-list">
+            {adminBugReports.filter(item=>adminBugReportFilter==="all"||item.status===adminBugReportFilter).map(report=><article className={"admin-report-card status-"+report.status} key={report.id}>
+              <div className="admin-report-card-head"><div><span className={"admin-report-status status-"+report.status}>{report.status==="new"?"YENİ":report.status==="read"?"OKUNDU":"ÇÖZÜLDÜ"}</span><b>{report.title||"Hata bildirimi"}</b></div><time>{report.createdAt?new Date(report.createdAt).toLocaleString("tr-TR"):"-"}</time></div>
+              <div className="admin-report-meta"><b>{report.username||"Bilinmeyen oyuncu"}</b><span>{({bug:"Hata",display:"Görünüm",performance:"Performans",suggestion:"Öneri",other:"Diğer"})[report.category]||"Diğer"}</span><span>Sayfa: {report.page||"-"}</span></div>
+              <p className="admin-report-message">{report.message}</p>
+              <details className="admin-report-context"><summary>Teknik ayrıntılar</summary><p>Adres: {report.urlPath||"-"}</p><p>Cihaz: {report.device||"-"}</p><small>Bildirim no: {report.id}</small></details>
+              <div className="admin-report-actions">
+                {report.status!=="read"&&<button className="secondary" disabled={adminBugReportBusy===report.id} onClick={()=>updateAdminBugReport(report,"read")}>Okundu işaretle</button>}
+                {report.status!=="resolved"&&<button className="primary" disabled={adminBugReportBusy===report.id} onClick={()=>updateAdminBugReport(report,"resolved")}>Çözüldü</button>}
+                {report.status==="resolved"&&<button className="secondary" disabled={adminBugReportBusy===report.id} onClick={()=>updateAdminBugReport(report,"new")}>Yeniden aç</button>}
+              </div>
+            </article>)}
+            {!adminBugReports.some(item=>adminBugReportFilter==="all"||item.status===adminBugReportFilter)&&<p className="muted">Bu filtrede hata bildirimi yok.</p>}
+          </div>
+        </section>}
         {adminTab==="logs"&&<section className="admin-box"><div className="admin-box-heading"><div><h3>Yönetici işlem kayıtları</h3><small>Son 150 yönetim işlemi</small></div><b>{adminLogs.length}</b></div>
           {(adminLogs||[]).map(log=><div className="admin-log-row" key={log.id}><div><b>{log.action}</b><small>{JSON.stringify(log.details||{})}</small></div><time>{log.at?new Date(log.at).toLocaleString("tr-TR"):"-"}</time></div>)}
           {!adminLogs.length&&<p className="muted">Henüz yönetici işlem kaydı yok.</p>}
@@ -3309,7 +3395,20 @@ function App() {
           <button type="button" className="guest-create-button" disabled={authSubmitting} onClick={createGuestAccount}>{authSubmitting?"Misafir hesabı hazırlanıyor…":"Misafir olarak devam et"} <span aria-hidden="true">→</span></button>
           <div className="auth-footnote"><span>🔒</span> Şifren güvenli biçimde şifrelenerek saklanır.</div>
         </section>
-      </main>}
+        {bugReportOpen&&<div className="bug-report-backdrop" onClick={()=>{if(!bugReportSending)setBugReportOpen(false);}}>
+        <section className="bug-report-dialog" role="dialog" aria-modal="true" aria-labelledby="bug-report-title" onClick={event=>event.stopPropagation()}>
+          <div className="bug-report-dialog-head"><div><span className="eyebrow">FTB CHESS · GERİ BİLDİRİM</span><h2 id="bug-report-title">Hata bildir</h2><p>Karşılaştığın sorunu yaz. Bildirimin doğrudan yönetici paneline ulaşacak.</p></div><button type="button" className="secondary bug-report-close" disabled={bugReportSending} onClick={()=>setBugReportOpen(false)}>×</button></div>
+          <form onSubmit={submitBugReport}>
+            <label>Bildirim türü<select value={bugReportCategory} onChange={event=>setBugReportCategory(event.target.value)}><option value="bug">Hata / çalışmayan özellik</option><option value="display">Tasarım / görünüm sorunu</option><option value="performance">Yavaşlık / performans</option><option value="suggestion">Öneri</option><option value="other">Diğer</option></select></label>
+            <label>Başlık <input maxLength="120" value={bugReportTitle} onChange={event=>setBugReportTitle(event.target.value)} placeholder="Örn. Günün bulmacası açılmıyor"/></label>
+            <label>Ne oldu? <textarea required minLength={10} maxLength={4000} rows={5} value={bugReportMessage} onChange={event=>setBugReportMessage(event.target.value)} placeholder="Ne yaparken bu sorunla karşılaştın? Beklediğin neydi, ne oldu?"/></label>
+            <div className="bug-report-page-context">Bulunduğun sayfa: <b>{page}</b> · Teknik cihaz bilgisi otomatik eklenecek.</div>
+            {bugReportError&&<p className="bug-report-error">{bugReportError}</p>}
+            <div className="bug-report-dialog-actions"><button type="button" className="secondary" disabled={bugReportSending} onClick={()=>setBugReportOpen(false)}>Vazgeç</button><button type="submit" className="primary" disabled={bugReportSending||bugReportMessage.trim().length<10}>{bugReportSending?"Gönderiliyor…":"Bildirimi gönder"}</button></div>
+          </form>
+        </section>
+      </div>}
+    </main>}
       {page==="online"&&<div className="online-lobby-page">
         <section className="online-lobby-board-column">
           <div className="lobby-opponent"><div className="lobby-avatar">♟</div><div><b>Rakip</b><small>Rakip aramaya hazır</small></div><span className="lobby-rating">— ELO</span></div>
