@@ -10674,3 +10674,110 @@ html body:has(.online-lobby-page) .lobby-live-count {
     justify-self:center!important;
   }
 }
+
+
+/* Online lobby: larger, readable desktop action panel. Keep the board square
+   and reserve a real column for the controls instead of compressing them. */
+@media (orientation:landscape) and (min-width:900px) {
+  html body:has(.online-lobby-page) .online-lobby-page {
+    width:min(100%,1280px)!important;
+    max-width:1280px!important;
+    grid-template-columns:minmax(0,1fr) 360px!important;
+    column-gap:24px!important;
+    align-items:start!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-board-column {
+    min-width:0!important;
+    max-width:680px!important;
+    width:100%!important;
+    padding:0 8px!important;
+  }
+  html body:has(.online-lobby-page) .lobby-board-wrap {
+    width:100%!important;
+    max-width:640px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions {
+    width:360px!important;
+    min-width:360px!important;
+    max-width:360px!important;
+    padding:0 0 18px!important;
+    border-radius:14px!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs,
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button {
+    height:70px!important;
+    min-height:70px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs {
+    flex-basis:70px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button {
+    gap:5px!important;
+    padding:7px 5px!important;
+    font-size:16px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-tabs>button small {
+    font-size:12px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-time-select {
+    height:58px!important;
+    min-height:58px!important;
+    margin:18px 16px 12px!important;
+    padding:0 14px!important;
+    gap:9px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-time-select select {
+    font-size:17px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-start-button {
+    width:calc(100% - 32px)!important;
+    height:64px!important;
+    min-height:64px!important;
+    margin:0 16px 12px!important;
+    padding:12px 10px!important;
+    font-size:21px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-action-button {
+    width:calc(100% - 32px)!important;
+    min-height:58px!important;
+    margin:0 16px 10px!important;
+    padding:10px 9px!important;
+    gap:10px!important;
+    font-size:15px!important;
+    line-height:1.15!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-action-button>span {
+    font-size:20px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-find-button {
+    width:calc(100% - 32px)!important;
+    min-height:50px!important;
+    margin:0 16px 10px!important;
+    padding:10px!important;
+    font-size:14px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools {
+    margin:0 16px!important;
+    padding-top:14px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools .open-rooms-head b,
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools label {
+    font-size:13px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools input {
+    min-height:44px!important;
+    font-size:14px!important;
+    padding:10px 12px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-room-tools>button {
+    min-height:44px!important;
+    font-size:14px!important;
+  }
+  html body:has(.online-lobby-page) .online-lobby-actions .lobby-live-count {
+    margin:10px 16px!important;
+    padding-top:9px!important;
+    font-size:11px!important;
+  }
+}
