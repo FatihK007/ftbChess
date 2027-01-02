@@ -11788,3 +11788,18 @@ html body:has(.online-lobby-page) .lobby-live-count {
     box-sizing:border-box!important;
   }
 }
+
+
+/* Final balance for the online lobby side rail: shorter than the board,
+   with its own scroll area so the lower controls remain reachable. */
+@media (orientation:landscape) and (min-width:700px) {
+  html body:has(.online-lobby-page) .online-lobby-actions-wide {
+    height:min(500px,calc(100dvh - 300px))!important;
+    min-height:0!important;
+    max-height:min(500px,calc(100dvh - 300px))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    align-self:start!important;
+    scrollbar-gutter:stable!important;
+  }
+}
