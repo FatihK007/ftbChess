@@ -1011,7 +1011,7 @@ function App() {
   function reviewGradeClass(label){
     return ({"Parlak":"brilliant","Harika":"great","En iyi":"best","Mükemmel":"excellent","İyi":"good","Kitabî":"book","Küçük hata":"inaccuracy","Dikkatsizlik":"inaccuracy","Hata":"mistake","Büyük hata":"blunder","Kazanma fırsatı kaçtı":"missed-win","Mat fırsatı kaçtı":"missed-mate","Tek hamle":"only-move","Zorunlu":"forced","Harika keşif":"great-find","Beraberlik fırsatı kaçtı":"missed-draw","Mükemmel savunma":"excellent-defense","Mat":"checkmate"}[label]||"pending");
   }
-  function renderMoveHistory({list=moves,reviews=[],activePly=list.length,onSelect=null}={}){
+  function renderMoveHistory({list=moves,reviews=[],activePly=list.length,onSelect=null,emptyTitle="İlk hamleni yap",emptyDescription="Hamleler burada düzenli biçimde görünecek."}={}){
     const rows=Array.from({length:Math.ceil(list.length/2)},(_,index)=>({
       number:index+1,white:list[index*2],black:list[index*2+1],
       whiteReview:reviews.find(item=>item.ply===index*2+1),
@@ -1034,7 +1034,7 @@ function App() {
           {renderCell(row.white,row.whiteReview,(row.number-1)*2+1,"w")}
           {renderCell(row.black,row.blackReview,(row.number-1)*2+2,"b")}
         </div>)}
-        {!rows.length&&<div className="modern-move-empty"><span>♟</span><b>İlk hamleni yap</b><small>Hamleler burada düzenli biçimde görünecek.</small></div>}
+        {!rows.length&&<div className="modern-move-empty"><span>♟</span><b>{emptyTitle}</b><small>{emptyDescription}</small></div>}
       </div>
     </div>;
   }
@@ -3376,7 +3376,7 @@ function App() {
                 </div>
               </section>
               <div className="history-review-moves live-watch-moves">
-                {renderMoveHistory({list:moves,activePly:roomReviewPly??moves.length,onSelect:goToRoomReviewPly})}
+                {renderMoveHistory({list:moves,activePly:roomReviewPly??moves.length,onSelect:goToRoomReviewPly,emptyTitle:"İlk hamle bekleniyor",emptyDescription:"Oyuncular hamle yaptığında burada görünecek."})}
               </div>
             </aside>
           </div>
