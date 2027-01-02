@@ -145,7 +145,7 @@ export default function DailyPuzzle({ api, token, onSolved }) {
           <div className="daily-puzzle-board">
             {board.map((row, rowIndex) => row.map((piece, colIndex) => {
               const square = String.fromCharCode(97 + colIndex) + (8 - rowIndex);
-              const dark = (rowIndex + colIndex) % 2 === 0;
+              const dark = (rowIndex + colIndex) % 2 !== 0;
               const isSelected = selected === square;
               const isTarget = selected === puzzle.from && square === puzzle.to;
               return (
