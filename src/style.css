@@ -9072,3 +9072,87 @@ html body:has(.room-game-layout) .room-board-panel .room-player-strip .match-ava
     font-size:10px!important;
   }
 }
+
+
+/* Match the live-room chat viewport to the supplied reference screenshot.
+   The message window never grows beyond the reference size; overflow scrolls inside it. */
+@media (orientation:landscape) and (min-width:900px) {
+  html body:has(.room-game-layout) .room-game-info,
+  html body:has(.room-game-layout) .room-game-info > .room-tab-content {
+    min-height:0!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:34px clamp(180px,37dvh,292px) 46px!important;
+    align-content:start!important;
+    gap:8px!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+    contain:layout paint!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box > .chat-messages {
+    grid-row:2!important;
+    height:clamp(180px,37dvh,292px)!important;
+    min-height:clamp(180px,37dvh,292px)!important;
+    max-height:clamp(180px,37dvh,292px)!important;
+    min-width:0!important;
+    margin:0!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    overflow-wrap:anywhere!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box > form {
+    grid-row:3!important;
+    height:46px!important;
+    min-height:46px!important;
+    max-height:46px!important;
+    margin:0!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab {
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+  }
+}
+@media (max-width:899px),(orientation:portrait) and (max-width:1200px) {
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:34px clamp(150px,30dvh,220px) 46px!important;
+    align-content:start!important;
+    gap:8px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:min(420px,55dvh)!important;
+    overflow:hidden!important;
+    contain:layout paint!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-chat-box > .chat-messages {
+    grid-row:2!important;
+    height:clamp(150px,30dvh,220px)!important;
+    min-height:clamp(150px,30dvh,220px)!important;
+    max-height:clamp(150px,30dvh,220px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+  }
+  html body:has(.room-game-layout) .room-tab-content > .room-info-tab {
+    max-height:min(420px,55dvh)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+}
