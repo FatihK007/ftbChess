@@ -8954,3 +8954,149 @@ html body:has(.room-game-layout) .room-game-info > .room-bottom-actions button{
   flex:1 1 0!important;min-width:0!important;min-height:38px!important;
   padding:7px 5px!important;font-size:11px!important;white-space:normal!important;
 }
+
+
+/* Re-added the room layout from the commit immediately before 46d0db0. */
+/* Final live-room layout correction: size the board from the actual content
+   column, not from the full device viewport. Keep the player strips and the
+   complete move panel visible together on landscape tablets and desktops. */
+@media (orientation: landscape) and (min-width: 600px) {
+  body:has(.room-game-layout) {
+    overflow-x: hidden !important;
+  }
+
+  body:has(.room-game-layout) .main-content {
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .page {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  body:has(.room-game-layout) .room-game-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 350px) !important;
+    gap: 24px !important;
+    width: min(100%, 1120px) !important;
+    max-width: 1120px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 8px auto 0 !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .room-player-strip {
+    display: flex !important;
+    flex: 0 0 42px !important;
+    width: 100% !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    width: min(100%, 560px, calc(100dvh - 250px)) !important;
+    min-width: 0 !important;
+    max-width: min(100%, 560px, calc(100dvh - 250px)) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation .board-and-score {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation .chessboard {
+    display: grid !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .room-player-strip .room-clock {
+    flex: 0 0 auto !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-footer {
+    display: none !important;
+  }
+
+  body:has(.room-game-layout) .room-game-info {
+    align-self: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 350px !important;
+    height: min(620px, calc(100dvh - 150px)) !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 150px) !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 600px) and (max-width: 1100px) {
+  body:has(.room-game-layout) .room-game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 310px) !important;
+    gap: 16px !important;
+  }
+
+  body:has(.room-game-layout) .room-board-panel > .board-with-evaluation {
+    width: min(100%, calc(100dvh - 250px)) !important;
+    max-width: min(100%, calc(100dvh - 250px)) !important;
+  }
+
+  body:has(.room-game-layout) .room-game-info {
+    max-width: 310px !important;
+  }
+}
